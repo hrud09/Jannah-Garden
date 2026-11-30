@@ -27,6 +27,7 @@ public class RideFeatures : MonoBehaviour
     [Header("Icons")]
     public Sprite camelIcon;
     public Sprite pegasusIcon;
+    public Sprite horseIcon;
     public Sprite orbIcon;
     public Sprite coinIcon;
 
@@ -40,16 +41,20 @@ public class RideFeatures : MonoBehaviour
         _instance = this;
     }
 
-    /// <summary>The portrait for <paramref name="animal"/>: the pegasus for fliers, the camel otherwise.</summary>
+    /// <summary>The portrait for <paramref name="animal"/>'s mount kind.</summary>
     public Sprite IconFor(GrazingAnimal animal)
     {
-        return animal != null && animal.canFly ? pegasusIcon : camelIcon;
+        if (animal != null && animal.canFly) return pegasusIcon;
+        if (animal != null && animal.animalKind == GrazingAnimal.AnimalKind.Horse) return horseIcon;
+        return camelIcon;
     }
 
-    /// <summary>The localized name of <paramref name="animal"/>'s kind ("camel" / "pegasus").</summary>
+    /// <summary>The localized name of <paramref name="animal"/>'s mount kind.</summary>
     public static string NameFor(GrazingAnimal animal)
     {
-        return Loc(animal != null && animal.canFly ? "ride.pegasus" : "ride.camel");
+        if (animal != null && animal.canFly) return Loc("ride.pegasus");
+        if (animal != null && animal.animalKind == GrazingAnimal.AnimalKind.Horse) return Loc("ride.horse");
+        return Loc("ride.camel");
     }
 
     /// <summary>Localized text, or the key itself when localization isn't up (tests, odd scenes).</summary>

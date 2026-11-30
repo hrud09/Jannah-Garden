@@ -2143,6 +2143,38 @@ MonoBehaviour:
       gridFootprintOverride: {x: 14, y: 25}
       footprintScale: 1
       itemPrice: 
+    - itemIcon: {fileID: 21300000, guid: d2e0f33574e86ce40831a26ccdcf86bf, type: 3}
+      itemName: Horse
+      itemDescription: A gentle horse that grazes near where you place it. Walk up
+        to ride through the garden.
+      itemID: animal_horse
+      acquisitionType: 1
+      noorCoinCost: 0
+      isDailyOffer: 0
+      offerCooldownHours: 24
+      iapProductId: 
+      realMoneyPriceLabel: $0.99
+      noorCoinReward: 0
+      itemCategory: 10
+      itemTier: 2
+      sortOrder: 5
+      requiredXPLevel: 1
+      itemPrefabRef:
+        m_AssetGUID: 22ad52637fe198d44b2df64d439323db
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 1
+      itemPlacementModelPrefabRef:
+        m_AssetGUID: 
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+      placementTimerDuration: 0
+      gridFootprintOverride: {x: 6, y: 18}
+      footprintScale: 1
+      itemPrice: 
   - category: 8
     maxVisibleItems: 4
     items:

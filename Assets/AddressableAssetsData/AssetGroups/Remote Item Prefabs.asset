@@ -80,6 +80,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 22ad52637fe198d44b2df64d439323db
+    m_Address: Assets/Prefabs/Shop Animals/Horse.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 24e24ea9d3622c24bb8d4f7e6b1f6ec6
     m_Address: Assets/Prefabs/Shop Items/WaterOfGarden/Pineapple_Crown_Fount.prefab
     m_ReadOnly: 0

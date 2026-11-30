@@ -1,0 +1,272 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3506566111266492051
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8139192726730123377}
+  - component: {fileID: 2124754441029513986}
+  - component: {fileID: 5557214704856197670}
+  - component: {fileID: 6855676940412833375}
+  m_Layer: 0
+  m_Name: Horse
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8139192726730123377
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3506566111266492051}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7880235024064863787}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &2124754441029513986
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3506566111266492051}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.05, y: 0.05, z: 0.05}
+  m_Center: {x: 0, y: 0.05, z: 0}
+--- !u!114 &5557214704856197670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3506566111266492051}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 104b4e05a9a2784418e250e760720e26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlaceableItem
+  placementDuration: 60
+  remainingDuration: 60
+  uniqueId: 
+  prefabName: Horse
+  sourceKind: 0
+  sourceItemId: 
+  timerHolder: {fileID: 0}
+  timerPlantDropHeight: 4
+  timerPlantSwingDistance: 0.6
+  timerPlantFallDuration: 0.35
+  timerPlantImpactDuration: 0.18
+  timerPlantImpactStrength: 0.35
+  itemRenderers: []
+  isTree: 0
+  isBuilding: 0
+  itemGFX: {fileID: 0}
+  alignGfxToGround: 0
+  alignUsingRenderersIfNoCollider: 1
+--- !u!114 &6855676940412833375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3506566111266492051}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c7923c7ab9d7384b82d273573d39243, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacedAnimal
+  animal: {fileID: 1569072466270537374}
+  returnHomeDelay: {x: 60, y: 120}
+--- !u!1001 &4026888794113358824
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 8139192726730123377}
+    m_Modifications:
+    - target: {fileID: 5905778947142631289, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      propertyPath: m_Name
+      value: Horse Body
+      objectReference: {fileID: 0}
+    - target: {fileID: 6450417533624190821, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 2b4755771f5e0fb41aee58ee3e0b4bb9, type: 2}
+    - target: {fileID: 6538762686792656323, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.7533405
+      objectReference: {fileID: 0}
+    - target: {fileID: 6538762686792656323, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.7533405
+      objectReference: {fileID: 0}
+    - target: {fileID: 6538762686792656323, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.7533405
+      objectReference: {fileID: 0}
+    - target: {fileID: 6538762686792656323, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6538762686792656323, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6538762686792656323, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6538762686792656323, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6538762686792656323, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6538762686792656323, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6538762686792656323, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6538762686792656323, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6538762686792656323, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6538762686792656323, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5905778947142631289, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1569072466270537374}
+    - targetCorrespondingSourceObject: {fileID: 5905778947142631289, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7576028979852668777}
+  m_SourcePrefab: {fileID: 100100000, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+--- !u!1 &7356604343128818833 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5905778947142631289, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+  m_PrefabInstance: {fileID: 4026888794113358824}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1569072466270537374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7356604343128818833}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42bb00e954e3fe244aca3b41fac5fabf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GrazingAnimal
+  animalKind: 1
+  idleStates:
+  - Idle
+  - GrassEating
+  walkState: Walk
+  crossFade: 0.4
+  animationSpeedRange: {x: 0.9, y: 1.1}
+  idleDuration: {x: 6, y: 16}
+  wanderRadius: 7
+  walkChance: 0.3
+  walkSpeed: 1.6
+  turnSpeed: 70
+  minWalkDistance: 2.5
+  waterLevel: 4
+  maxSlope: 25
+  personalSpace: 4
+  placedItemClearance: 1.5
+  rideable: 1
+  seatOffset: {x: 0, y: 0, z: 0}
+  autoSeatHeight: 0.74
+  autoSeatBack: 0.12
+  seatBone: {fileID: 0}
+  seatBoneName: 
+  rideWalkSpeed: 2.7
+  rideRunSpeed: 6.5
+  rideReverseSpeed: 0.8
+  rideTurnSpeed: 80
+  maxRideAnimationSpeed: 2.2
+  rideMoveState: RideMove
+  rideBackState: RideBack
+  rideIdleState: RideIdle
+  rideGaitParameter: RideGait
+  runStrideScale: 1.7
+  shuffleStrideScale: 0.5
+  canFly: 0
+  rideFlySpeed: 11
+  rideFlyBoostSpeed: 18
+  rideClimbSpeed: 5
+  rideDiveSpeed: 7
+  maxFlightAltitude: 35
+  flightPitchAngle: 18
+  flightBankAngle: 22
+  takeOffHeight: 2
+  takeOffState: TakeOff
+  flyState: FlyMove
+  flyBlendParameter: FlyBlend
+  cruiseFlapGlide: {x: 3.5, y: 2.5}
+  ambientDescentSpeed: 3
+--- !u!65 &7576028979852668777
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7356604343128818833}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.62851846, y: 2.030954, z: 2.3273766}
+  m_Center: {x: -0.011164874, y: 1.1180942, z: -0.03469181}
+--- !u!4 &7880235024064863787 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6538762686792656323, guid: 36ee5a2e95ae824409f430f7346f63f2, type: 3}
+  m_PrefabInstance: {fileID: 4026888794113358824}
+  m_PrefabAsset: {fileID: 0}

@@ -19,6 +19,12 @@ using UnityEngine;
 [RequireComponent(typeof(Animator))]
 public class GrazingAnimal : MonoBehaviour
 {
+    public enum AnimalKind { Camel, Horse }
+
+    [Header("Identity")]
+    [Tooltip("Identifies ground mounts in riding prompts. Flying animals use the pegasus identity.")]
+    public AnimalKind animalKind = AnimalKind.Camel;
+
     [Header("Animator states")]
     public string[] idleStates =
     {

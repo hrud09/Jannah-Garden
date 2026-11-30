@@ -336,7 +336,7 @@ public static class AnimalShopItemBuilder
     // Icons — a three-quarter portrait on a transparent background, like the ride prompt icons.
     // ---------------------------------------------------------------------------------------------
 
-    private static Sprite RenderIcon(GameObject prefab, string fileName)
+    internal static Sprite RenderIcon(GameObject prefab, string fileName)
     {
         const int size = 512;
         var stage = new GameObject("~AnimalIconStage");

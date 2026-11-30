@@ -661,6 +661,10 @@
             "value": "pegasus"
         },
         {
+            "key": "ride.horse",
+            "value": "horse"
+        },
+        {
             "key": "ride.watch_ad",
             "value": "Watch Ad"
         },
