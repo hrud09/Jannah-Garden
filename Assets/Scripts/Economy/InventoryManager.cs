@@ -51,6 +51,9 @@ public class InventoryManager : MonoBehaviour
     /// <summary>Fires when the inventory is replaced wholesale — a newer copy arrived from the cloud.</summary>
     public static event Action OnInventoryReloaded;
 
+    /// <summary>Fires after one item's saved quantity changes.</summary>
+    public static event Action<string> OnItemQuantityChanged;
+
     private const string SAVE_KEY = "PlayerInventory";
     private InventorySaveData _saveData;
 
@@ -132,6 +135,7 @@ public class InventoryManager : MonoBehaviour
         }
 
         SaveInventory();
+        OnItemQuantityChanged?.Invoke(itemID);
         Debug.Log($"[InventoryManager] Added {amount} of item {itemID}. Total: {_saveData.itemCounts[itemID]}");
     }
 
@@ -162,6 +166,7 @@ public class InventoryManager : MonoBehaviour
             {
                 _saveData.itemCounts[itemID] -= amount;
                 SaveInventory();
+                OnItemQuantityChanged?.Invoke(itemID);
                 Debug.Log($"[InventoryManager] Consumed {amount} of item {itemID}. Remaining: {_saveData.itemCounts[itemID]}");
                 return true;
             }

@@ -25,7 +25,7 @@ Shop HUD button
     │   └── Shop card grid
     └── Treasure Inventory view
         ├── Rarity tabs: Silver, Gold, Platinum, Diamond
-        └── Owned treasure card grid or empty state
+        └── Treasure reward catalog cards or data-unavailable state
 ```
 
 The top-level view switch is visually and functionally distinct from the category tabs. The active view uses a filled/high-contrast segment and the inactive view remains a clear button. A fixed close control stays in the same place in both views. `Treasure Inventory` is the player-facing label; use the existing `shop.tab_inventory_label` and `shop.tab_treasure_label` localization keys if the final layout needs a two-line label.
@@ -50,8 +50,8 @@ These are layout relationships, not fixed pixel coordinates. Keep the existing g
 │ Your treasure                                      3 items owned     │
 │ [Silver] [Gold] [Platinum] [Diamond]                              │
 │ ┌──────────────────────────────────────────────────────────────────┐ │
-│ │ Owned reward cards: icon, name, quantity, rarity                │ │
-│ │ Or: “No treasure in this tier yet” and a brief guidance line  │ │
+│ │ Reward cards: icon, name, current quantity, unlock state        │ │
+│ │ Show unowned rewards too, as in the original catalog            │ │
 │ └──────────────────────────────────────────────────────────────────┘ │
 └──────────────────────────────────────────────────────────────────────┘
 ```
@@ -73,10 +73,9 @@ The Shop view defaults to `PlantsAndGardens`; Treasure Inventory defaults to `Si
 
 ## Treasure Inventory content states
 
-- **Owned item:** show its icon, localized name, rarity, and current quantity. Inventory means items currently held, so the default grid contains quantities greater than zero. This screen is a browse surface in the first implementation, matching the current `InventoryItemUI` behavior; a future Place action needs its own interaction design and wiring.
-- **Empty tier:** keep the rarity tab visible and show an illustration or icon plus “No treasure in this tier yet” and “Earn rewards from treasure boxes.” Do not fill an empty inventory with zero-quantity cards.
-- **No treasure at all:** show the same guidance in the full content area and a clear total of zero. The separate Treasure Box HUD flow remains the place to open boxes.
-- **Locked reward:** do not present an unowned, level-locked reward as something the player possesses. If collection discovery is later added, place it in a clearly labeled collection view rather than the owned inventory grid.
+- **Reward catalog:** show every authored treasure box reward in its Silver, Gold, Platinum, or Diamond category, including zero-quantity items, as the original shop panel did. Each card uses its existing icon, localized name, quantity, and XP lock state. The total owned count is supplementary.
+- **No catalog items in a tier:** keep the rarity tab visible and show the illustration and guidance. A tier with authored rewards still shows its cards even when the player owns none.
+- **Locked reward:** preserve the existing locked card treatment for unowned rewards below their XP level. An owned reward remains visible even if its XP requirement later changes.
 - **New reward or quantity change:** update the relevant card/count when a box reward is granted, an item is placed or returned, or cloud inventory is reloaded. Refresh again when entering Treasure Inventory so an already-spawned panel cannot show stale counts.
 - **Data unavailable:** show a quiet empty/error message in the content area rather than a blank panel. Keep Shop and Close usable.
 
@@ -87,7 +86,7 @@ Keep inventory counts authoritative from `InventoryManager.GetItemQuantity(itemI
 1. **Prefab hierarchy:** keep the existing `In-Game Shop` canvas, `shopPanel`, shared background, and HUD open/close button. Turn `Shop Item Inventory` and `Treasure Inventory` into sibling full-area view roots beneath the shared frame. Move the persistent view switch and Close control outside those roots. Reuse the existing shop and inventory category tabs, card holders, and item prefabs.
 2. **View state:** add an explicit `ShopView`/`TreasureInventoryView` state to `InGameShopManager`. `SetShopOpen` controls the outer panel; a separate view-selection method controls which view root, category row, and card holder are active. Only one view root should receive raycasts at a time.
 3. **Category state:** keep the serialized `ShopItemCategory` values and current `categoryTabs` bindings, but maintain one selected category per view. Route category taps by `ShopTaxonomy.IsShopCategory` / the four inventory categories. Never make a rarity tab activate a shop collection or vice versa. Keep `NoorCoins` in Shop.
-4. **Card population:** continue to spawn shop cards from `ShopItemsData` and reward cards from `TreasureBoxRewardItemsData`, into their existing per-category content parents. On the inventory side, display/filter by quantity and provide the empty states above. Keep the existing first-open lazy spawn so scene startup does not instantiate the whole catalogue.
+4. **Card population:** continue to spawn shop cards from `ShopItemsData` and reward cards from `TreasureBoxRewardItemsData`, into their existing per-category content parents. On the inventory side, keep all reward cards visible and update their quantity and lock treatment. Keep the existing first-open lazy spawn so scene startup does not instantiate the whole catalogue.
 5. **Refresh:** wire inventory refresh to reward grants, placement consumption/returns, `InventoryManager.OnInventoryReloaded`, and entering Treasure Inventory. The current `TreasureBoxManager.GrantSetCompletionReward` adds to inventory but does not call `InGameShopManager.UpdateInventoryUI`, so this path needs special attention.
 6. **Motion and localization:** reuse `UIMotion` and the current tab/card cascade where appropriate. Add localized strings for the new header and empty states across supported locales. Verify long Bengali, Arabic, and Urdu labels and RTL focus/order.
 7. **Analytics and tutorial:** keep `OnShopOpened`/`OnShopClosed` tied to the outer panel, so opening Treasure Inventory does not fire a second open event. Keep `OnShopItemUsed` tied to item acquisition. Add a separate view-change event only if product analytics needs it. Check onboarding references to the Shop button after changing the header.
@@ -97,7 +96,7 @@ Keep inventory counts authoritative from `InventoryManager.GetItemQuantity(itemI
 - One tap on the existing Shop HUD button opens the Shop view; Treasure Inventory is reachable with one more tap inside it.
 - Shop and Treasure Inventory never appear or intercept touches together. Both fit phone safe areas in landscape and maintain a stable Close control.
 - Shop collections, Noor Coin offers, shop purchase/download flow, and item placement handoff still work.
-- Silver, Gold, Platinum, and Diamond show the correct owned items and quantities. Zero-owned tiers show a useful empty state.
+- Silver, Gold, Platinum, and Diamond show their authored reward cards and correct owned quantities, including when every quantity is zero.
 - A newly earned, consumed, returned, or cloud-reloaded treasure item shows the correct count without restarting the scene.
 - Returning from Treasure Inventory restores the prior Shop category and scroll position; closing and reopening starts in Shop.
 - Rapid view/category switching, time scale zero, Reduce Motion, and RTL layouts end in a single correct active state.
@@ -108,12 +107,12 @@ The images below explore the screen hierarchy and visual mood. Their item art, n
 
 - [Teal Shop view](Shop_Concepts/shop-view-teal.png): Shop selected, with the Plants & Gardens collection and purchase cards.
 - [Teal Treasure Inventory view](Shop_Concepts/treasure-inventory-teal.png): matching panel with a Silver owned-item grid.
-- [Sage empty inventory view](Shop_Concepts/treasure-empty-sage.png): a lighter alternative for the no-items state.
+- [Sage empty inventory view](Shop_Concepts/treasure-empty-sage.png): an earlier exploration of a zero-owned state; the implemented catalog shows authored rewards at quantity zero instead.
 
 ## Delivery sequence
 
-1. Build and review a static prefab layout for both views, including empty and populated inventory states.
+1. Build and review a static prefab layout for both views, including reward catalog and data-unavailable states.
 2. Implement outer-panel and view state, then separate category/scroll state and owned-item refresh.
 3. Connect localization, motion, analytics/tutorial checks, and verify the acceptance flows in Unity Play mode and on a phone-sized build.
 
-This document is the design plan. No prefab, scene, or gameplay behavior is changed by it.
+The implementation uses this plan with the updated reward catalog behavior above.

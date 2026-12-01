@@ -625,7 +625,7 @@ namespace IdyllicFantasyNature
         /// </summary>
         public void EnterInspectorMode()
         {
-            if (_isInspectorMode || _isTransitioning) return;
+            if (_isInspectorMode || _isTransitioning || _isMounted) return;
 
             // A climb in flight would keep driving the transform from Update; drop it where it is.
             if (_isClimbing)

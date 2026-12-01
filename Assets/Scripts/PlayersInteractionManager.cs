@@ -65,8 +65,8 @@ public class PlayersInteractionManager : MonoBehaviour
              "interaction buttons at start so it matches them.")]
     public Button rideInteractButton;
 
-    [Tooltip("Shown while riding. Climbs off. Left empty, one is copied from the other interaction " +
-             "buttons at start and placed just above them.")]
+    [Tooltip("Shows Land while flying and Dismount after touchdown. Left empty, one is copied from the " +
+             "other interaction buttons at start and placed just above them.")]
     public Button dismountButton;
 
     [Tooltip("Shown beside Dismount while riding. Watch an ad, then the animal tours the garden roads and the " +
@@ -133,7 +133,7 @@ public class PlayersInteractionManager : MonoBehaviour
 
         EnsureRideButtons();
         RegisterButton(rideInteractButton, OnRideButtonClicked);
-        RegisterButton(dismountButton, OnDismountButtonClicked);
+        RegisterButton(dismountButton, OnLandOrDismountButtonClicked);
         RegisterButton(autoTravelButton, OnAutoTravelButtonClicked);
         RegisterButton(orbRunButton, OnOrbRunButtonClicked);
 
@@ -147,7 +147,7 @@ public class PlayersInteractionManager : MonoBehaviour
         UnregisterButton(placedItemInteractButton, OnPlacedItemButtonClicked);
         UnregisterButton(itemInteractButton, OnSharedButtonClicked);
         UnregisterButton(rideInteractButton, OnRideButtonClicked);
-        UnregisterButton(dismountButton, OnDismountButtonClicked);
+        UnregisterButton(dismountButton, OnLandOrDismountButtonClicked);
         UnregisterButton(autoTravelButton, OnAutoTravelButtonClicked);
         UnregisterButton(orbRunButton, OnOrbRunButtonClicked);
 
@@ -203,9 +203,11 @@ public class PlayersInteractionManager : MonoBehaviour
 
     private void OnRideButtonClicked() => BeginInteraction(InteractionTargetType.Rideable);
 
-    private void OnDismountButtonClicked()
+    private void OnLandOrDismountButtonClicked()
     {
-        if (rider != null && rider.IsRiding) rider.Dismount();
+        if (rider == null || !rider.IsRiding || rider.IsTransitioning) return;
+        if (rider.IsFlying) rider.Land();
+        else rider.Dismount();
     }
 
     /// <summary>
@@ -304,6 +306,14 @@ public class PlayersInteractionManager : MonoBehaviour
                                         height * 1.2f);
         }
 
+        _dismountLabel = dismountButton.GetComponentInChildren<LocalizedText>(true);
+        if (_dismountLabel == null)
+        {
+            TMPro.TMP_Text label = dismountButton.GetComponentInChildren<TMPro.TMP_Text>(true);
+            if (label != null) _dismountLabel = label.gameObject.AddComponent<LocalizedText>();
+        }
+        if (_dismountLabel != null) _dismountLabel.SetKey("interaction.dismount_button");
+
         float step = ((RectTransform)template.transform).rect.height;
         if (step <= 0f) step = ((RectTransform)template.transform).sizeDelta.y;
 
@@ -328,6 +338,8 @@ public class PlayersInteractionManager : MonoBehaviour
         _rideRowBaseX = ((RectTransform)template.transform).anchoredPosition.x;
     }
 
+    private LocalizedText _dismountLabel;
+    private bool _dismountShowsLand;
     private LocalizedText _autoTravelLabel;
     private GameObject _autoTravelAdIcon;
     private bool _autoTravelShowsStop;
@@ -369,6 +381,13 @@ public class PlayersInteractionManager : MonoBehaviour
             _autoTravelLabel.SetKey(travelling ? "interaction.auto_travel_stop" : "interaction.auto_travel_button");
         }
         if (_autoTravelAdIcon != null) _autoTravelAdIcon.SetActive(!travelling);
+    }
+
+    private void UpdateDismountLabel(bool flying)
+    {
+        if (_dismountLabel == null || flying == _dismountShowsLand) return;
+        _dismountShowsLand = flying;
+        _dismountLabel.SetKey(flying ? "interaction.land_button" : "interaction.dismount_button");
     }
 
     private static Button CopyButton(Button template, string objectName, string labelKey, string fallbackLabel,
@@ -636,26 +655,27 @@ public class PlayersInteractionManager : MonoBehaviour
         ShowOnly(itemInteractButton, wanted);
         ShowOnly(rideInteractButton, wanted);
 
-        // Getting off is always on offer while riding, whatever else is targeted.
-        bool canDismount = rider != null && rider.IsRiding && !rider.IsTransitioning;
-        ShowOnly(dismountButton, canDismount ? dismountButton : null);
+        // The riding action lands a flying pegasus first, then offers Dismount after touchdown.
+        bool canRideAction = rider != null && rider.IsRiding && !rider.IsTransitioning;
+        UpdateDismountLabel(rider != null && rider.IsFlying);
+        ShowOnly(dismountButton, canRideAction ? dismountButton : null);
 
         bool riding = rider != null && rider.IsRiding;
         RideAutoTravel travel = riding ? rider.GetComponent<RideAutoTravel>() : null;
         bool travelling = travel != null && travel.IsTravelling;
 
         // Auto Travel stays on offer all ride long; it turns into Stop while a tour runs.
-        ShowOnly(autoTravelButton, canDismount || travelling ? autoTravelButton : null);
+        ShowOnly(autoTravelButton, canRideAction || travelling ? autoTravelButton : null);
         UpdateAutoTravelLabel(travelling);
 
-        bool canOrbRun = canDismount && JungleOrbRun.Instance != null && JungleOrbRun.Instance.CanOffer(rider);
+        bool canOrbRun = canRideAction && JungleOrbRun.Instance != null && JungleOrbRun.Instance.CanOffer(rider);
         ShowOnly(orbRunButton, canOrbRun ? orbRunButton : null);
 
         LayoutRideRow();
 
         // The altitude stick stays up for as long as the player rides something that flies, unless a
         // tour is flying it for them.
-        bool canFly = canDismount && rider.Mount != null && rider.Mount.canFly && !travelling;
+        bool canFly = canRideAction && rider.Mount != null && rider.Mount.canFly && !travelling;
         SetAltitudeStick(canFly);
     }
 

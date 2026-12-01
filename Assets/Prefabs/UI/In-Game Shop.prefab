@@ -3327,6 +3327,13 @@ MonoBehaviour:
   inventoryText: {fileID: 1667298158819386653}
   shopCategoryTabsParent: {fileID: 783839365850386793}
   inventoryCategoryTabsParent: {fileID: 1687544432092658693}
+  shopViewRoot: {fileID: 6889530346479346395}
+  treasureViewRoot: {fileID: 157364624757375905}
+  shopViewIcon: {fileID: 21300000, guid: 5e418f2f36e9420981c62aa7dda23ee4, type: 3}
+  treasureViewIcon: {fileID: 21300000, guid: 8e5f3712d41a48b18c3dfdbd51ba171f, type: 3}
+  emptyTreasureSprite: {fileID: 21300000, guid: b6c1ac0a2cbd43928940efb2d1c13bc9, type: 3}
+  viewButtonSprite: {fileID: 21300000, guid: 2f2badd73e07d2847b7dcf41da654d15, type: 3}
+  selectedViewButtonSprite: {fileID: 21300000, guid: 96c6d6a416e36db40b6ca00dd5ab15d2, type: 3}
   openCurve:
     serializedVersion: 2
     m_Curve:
@@ -4172,7 +4179,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 234482ab757d0874392a6a82996d1cee, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d5b7a0d4803e57f49bd7e180c5a3cd61, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1

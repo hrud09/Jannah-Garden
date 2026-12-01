@@ -6,9 +6,9 @@ using TMPro;
 /// UI controller for the Move to Unlocked Area button.
 /// Attach this to any GameObject in the garden canvas.
 ///
-/// Pressing the button walks the player, along the garden paths, to the unlocked area nearest to them
-/// by road (not as the crow flies) — skipping the one they are already standing in — and stops at the
-/// heart of it. The walk stops the moment the player moves the joystick, drags to look around, enters
+/// Pressing the button takes the player along the garden paths, using their current mount when riding,
+/// to the nearest unlocked area by road. It skips the area they are already in and stops at its heart.
+/// Travel stops when the player moves the joystick, drags to look around, enters
 /// Inspector Mode, or presses Return to Base. Pressing this button again mid-walk stops it too.
 ///
 /// Assign the button in the inspector. Optionally assign:

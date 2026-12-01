@@ -22,6 +22,7 @@ public class InventoryItemUI : MonoBehaviour
     public GameObject[] unlockedVisuals;
 
     public TreasureBoxRewardItemData RewardItemData { get; private set; }
+    public int QuantityOwned { get; private set; }
 
     /// <summary>
     /// Initializes the UI components with the values from a TreasureBoxRewardItemData asset,
@@ -31,6 +32,7 @@ public class InventoryItemUI : MonoBehaviour
     {
         if (data == null) return;
         RewardItemData = data;
+        QuantityOwned = quantityOwned;
 
         if (itemIcon != null && data.itemIcon != null)
         {
@@ -111,7 +113,8 @@ public class InventoryItemUI : MonoBehaviour
     {
         if (RewardItemData == null) return;
 
-        bool isLevelLocked = PlayerXPManager.Instance != null && PlayerXPManager.Instance.xpLevel < RewardItemData.unlockXPLevel;
+        bool isLevelLocked = QuantityOwned <= 0 && PlayerXPManager.Instance != null
+            && PlayerXPManager.Instance.xpLevel < RewardItemData.unlockXPLevel;
 
         if (lockedIcon != null)
         {

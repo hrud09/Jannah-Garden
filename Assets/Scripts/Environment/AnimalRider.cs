@@ -24,8 +24,8 @@ using IdyllicFantasyNature;
 /// up control is held (Space, or the on-screen up button) and sink with the down control (left Ctrl, or
 /// the down button). In the air, forward sets the airspeed, left/right banks round, and looking well up or
 /// down while flying forward climbs or dives. Flight stays inside the garden's boundary walls and under
-/// their tops, and stops short of anything solid. Sinking to the ground lands it. Getting off in the air
-/// first glides down and lands, then climbs off as usual.</para>
+/// their tops, and stops short of anything solid. The Land action brings it down with the rider still
+/// seated; Dismount is then offered on the ground. Getting off for other reasons also lands first.</para>
 ///
 /// <para>Lives on the player next to <see cref="PlayerMovement"/>, which it suspends while riding. Added
 /// on demand through <see cref="GetOrCreate"/>, so it needs no scene wiring.</para>
@@ -134,8 +134,9 @@ public class AnimalRider : MonoBehaviour
 
     public bool IsRiding => Mount != null;
 
-    /// <summary>True while climbing on or off; the Dismount button waits for this.</summary>
-    public bool IsTransitioning => _phase == Phase.Mounting || _phase == Phase.Dismounting || _landingToDismount;
+    /// <summary>True while climbing on, landing by request, or climbing off; ride actions wait for this.</summary>
+    public bool IsTransitioning => _phase == Phase.Mounting || _phase == Phase.Dismounting ||
+                                   _landingRequested || _landingToDismount;
 
     /// <summary>True while the mount is in the air.</summary>
     public bool IsFlying => IsRiding && _flying;
@@ -167,7 +168,9 @@ public class AnimalRider : MonoBehaviour
     private float _lastStridePhase = -1f;
 
     private bool _flying;
+    private bool _landingRequested;
     private bool _landingToDismount;
+    private bool _instantDismountAfterLanding;
     private float _airSpeed;
     private float _climbRate;
     private float _pitch, _bank;
@@ -295,9 +298,18 @@ public class AnimalRider : MonoBehaviour
     //  GETTING OFF
     // ═══════════════════════════════════════════════════════════════════════════
 
+    /// <summary>Brings a flying mount down while keeping the player seated for a separate dismount.</summary>
+    public void Land()
+    {
+        if (!IsRiding || !Mount.canFly || !_flying || IsTransitioning) return;
+
+        ReleaseDriver();
+        _landingRequested = true;
+    }
+
     /// <summary>
-    /// Climbs down beside the animal. <paramref name="instant"/> skips the climb, for callers that need
-    /// the player on the ground this frame (the autopilot about to plan a route from there).
+    /// Climbs down beside the animal. <paramref name="instant"/> skips the climb once grounded; an
+    /// airborne mount always lands with its rider first.
     /// </summary>
     public void Dismount(bool instant = false)
     {
@@ -305,13 +317,16 @@ public class AnimalRider : MonoBehaviour
 
         ReleaseDriver();
 
-        if (_flying && !instant)
+        if (_flying)
         {
-            // Can't climb down from the sky: glide down and land first; Steer climbs off once grounded.
+            // Even an instant request must land before the rider gets off.
             _landingToDismount = true;
+            _instantDismountAfterLanding = instant;
             return;
         }
-        if (_flying) LandMount();
+
+        _landingToDismount = false;
+        _instantDismountAfterLanding = false;
 
         _speed = 0f;
         Mount.SetRideGait(0f, 0f);
@@ -509,8 +524,7 @@ public class AnimalRider : MonoBehaviour
             if (_landingToDismount)
             {
                 // Landed on the way to getting off.
-                _landingToDismount = false;
-                Dismount();
+                Dismount(_instantDismountAfterLanding);
                 return;
             }
 
@@ -708,7 +722,9 @@ public class AnimalRider : MonoBehaviour
     private void ResetFlight()
     {
         _flying = false;
+        _landingRequested = false;
         _landingToDismount = false;
+        _instantDismountAfterLanding = false;
         _airSpeed = 0f;
         _climbRate = 0f;
         _pitch = 0f;
@@ -730,6 +746,7 @@ public class AnimalRider : MonoBehaviour
     {
         Transform t = Mount.transform;
         _flying = false;
+        _landingRequested = false;
         _speed = Mathf.Min(_airSpeed, Mount.rideRunSpeed);
         _airSpeed = 0f;
         _climbRate = 0f;
@@ -748,7 +765,7 @@ public class AnimalRider : MonoBehaviour
 
         // ── Airspeed ──
         float targetSpeed;
-        if (_landingToDismount)
+        if (_landingRequested || _landingToDismount)
         {
             targetSpeed = Mathf.Min(_airSpeed, animal.rideWalkSpeed * 1.5f);
         }
@@ -766,7 +783,7 @@ public class AnimalRider : MonoBehaviour
 
         // ── Climb and dive ──
         float targetClimb;
-        if (_landingToDismount)
+        if (_landingRequested || _landingToDismount)
         {
             targetClimb = -animal.rideDiveSpeed * 0.6f;
         }
@@ -829,6 +846,9 @@ public class AnimalRider : MonoBehaviour
             t.position = next;
             t.rotation = Quaternion.Euler(0f, yaw, 0f);
             LandMount();
+            // Only an explicit Dismount request climbs off. Land and manual descents stay mounted.
+            if (_landingToDismount)
+                Dismount(_instantDismountAfterLanding);
             return;
         }
         next.y = Mathf.Max(next.y, floor);

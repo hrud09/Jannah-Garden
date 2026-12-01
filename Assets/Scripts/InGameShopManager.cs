@@ -33,6 +33,12 @@ public class ShopTierVisuals
     public Sprite tierBadge;
 }
 
+public enum ShopPanelView
+{
+    Shop,
+    TreasureInventory
+}
+
 public class InGameShopManager : MonoBehaviour
 {
     public static InGameShopManager Instance { get; private set; }
@@ -81,6 +87,20 @@ public class InGameShopManager : MonoBehaviour
     public TMP_Text inventoryText;
     public RectTransform shopCategoryTabsParent;
     public RectTransform inventoryCategoryTabsParent;
+
+    [Header("Shop / Treasure View Layout")]
+    [SerializeField] private RectTransform shopViewRoot;
+    [SerializeField] private RectTransform treasureViewRoot;
+    [SerializeField] private Sprite shopViewIcon;
+    [SerializeField] private Sprite treasureViewIcon;
+    [SerializeField] private Sprite emptyTreasureSprite;
+    [SerializeField] private Sprite viewButtonSprite;
+    [SerializeField] private Sprite selectedViewButtonSprite;
+
+    private ShopPanelView currentView = ShopPanelView.Shop;
+    private ShopItemCategory selectedShopCategory = ShopItemCategory.PlantsAndGardens;
+    private ShopItemCategory selectedInventoryCategory = ShopItemCategory.Silver;
+    private ShopPanelViewUI viewUI;
 
     [Header("Juicy Animation Curves")]
     public AnimationCurve openCurve = new AnimationCurve(
@@ -174,6 +194,9 @@ public class InGameShopManager : MonoBehaviour
     private void Start()
     {
         DailyOfferManager.OnOffersChanged += RefreshOpenButtonIdle;
+        InventoryManager.OnItemQuantityChanged += HandleInventoryQuantityChanged;
+        InventoryManager.OnInventoryReloaded += RefreshInventoryCards;
+        LocalizationManager.OnLocaleChanged += RefreshCategoryLabels;
         // Offers come back on a clock, not only on an event, so look again now and then.
         InvokeRepeating(nameof(RefreshOpenButtonIdle), 1f, 30f);
 
@@ -188,6 +211,8 @@ public class InGameShopManager : MonoBehaviour
         {
             openCloseButton.onClick.AddListener(ToggleShop);
         }
+
+        EnsureViewUI();
 
         // Disable the shop button while Inspector Mode is active — inspecting isn't the time to shop.
         playerMovement = FindObjectOfType<IdyllicFantasyNature.PlayerMovement>();
@@ -220,7 +245,7 @@ public class InGameShopManager : MonoBehaviour
                     // here would abandon the rest of this loop, leaving every LATER tab without its
                     // onClick listener and without a measured default width, i.e. a shop whose tabs
                     // silently do nothing. A tab stuck showing its English label is far cheaper.
-                    TMP_Text txt = tab.tabButton.GetComponentInChildren<TMP_Text>();
+                    TMP_Text txt = tab.tabButton.GetComponentInChildren<TMP_Text>(true);
                     if (txt != null)
                     {
                         try
@@ -248,6 +273,7 @@ public class InGameShopManager : MonoBehaviour
 
         // Default to showing the Plants & Gardens collection initially
         FilterByCategory(defaultCategory);
+        selectedShopCategory = defaultCategory;
     }
 
     /// <summary>
@@ -354,6 +380,8 @@ public class InGameShopManager : MonoBehaviour
         {
             selectedShopItem = spawnedShopItemUIs[0];
         }
+
+        RefreshInventoryCards();
     }
 
     private void OnDisable()
@@ -388,6 +416,9 @@ public class InGameShopManager : MonoBehaviour
     private void OnDestroy()
     {
         DailyOfferManager.OnOffersChanged -= RefreshOpenButtonIdle;
+        InventoryManager.OnItemQuantityChanged -= HandleInventoryQuantityChanged;
+        InventoryManager.OnInventoryReloaded -= RefreshInventoryCards;
+        LocalizationManager.OnLocaleChanged -= RefreshCategoryLabels;
         if (openCloseButton != null)
         {
             openCloseButton.onClick.RemoveListener(ToggleShop);
@@ -438,16 +469,33 @@ public class InGameShopManager : MonoBehaviour
     /// </summary>
     public void SetShopOpen(bool open, bool smooth)
     {
+        EnsureViewUI();
         if (open)
         {
             EnsureItemsSpawned();
+            if (!isOpen)
+            {
+                if (categoryTransitionCoroutine != null)
+                {
+                    StopCoroutine(categoryTransitionCoroutine);
+                    categoryTransitionCoroutine = null;
+                }
+                currentView = ShopPanelView.Shop;
+                currentCategory = selectedShopCategory;
+                hasSelectedCategory = true;
+                ApplyImmediateState(currentCategory);
+            }
         }
 
+        bool wasOpen = isOpen;
         isOpen = open;
         RefreshOpenButtonIdle();
 
-        if (isOpen) OnShopOpened?.Invoke();
-        else OnShopClosed?.Invoke();
+        if (isOpen != wasOpen)
+        {
+            if (isOpen) OnShopOpened?.Invoke();
+            else OnShopClosed?.Invoke();
+        }
 
         // Toggle visibility of the arrows
         if (openArrow != null) openArrow.SetActive(!isOpen);
@@ -483,10 +531,7 @@ public class InGameShopManager : MonoBehaviour
             if (shopText != null) shopText.transform.localScale = innerScale;
             if (inventoryText != null) inventoryText.transform.localScale = innerScale;
 
-            if (shopItemPanel != null) shopItemPanel.gameObject.SetActive(isOpen);
-            if (inventoryItemPanel != null) inventoryItemPanel.gameObject.SetActive(isOpen);
-            if (shopCategoryTabsParent != null) shopCategoryTabsParent.gameObject.SetActive(isOpen);
-            if (inventoryCategoryTabsParent != null) inventoryCategoryTabsParent.gameObject.SetActive(isOpen);
+            viewUI?.SetOpen(isOpen, currentView);
         }
     }
 
@@ -505,19 +550,11 @@ public class InGameShopManager : MonoBehaviour
             if (shopText != null) shopText.transform.localScale = Vector3.zero;
             if (inventoryText != null) inventoryText.transform.localScale = Vector3.zero;
 
-            // Deactivate item panels while scaling up
-            if (shopItemPanel != null) shopItemPanel.gameObject.SetActive(false);
-            if (inventoryItemPanel != null) inventoryItemPanel.gameObject.SetActive(false);
-            if (shopCategoryTabsParent != null) shopCategoryTabsParent.gameObject.SetActive(false);
-            if (inventoryCategoryTabsParent != null) inventoryCategoryTabsParent.gameObject.SetActive(false);
+            viewUI?.SetOpen(false, currentView);
         }
         else
         {
-            // Deactivate item panels immediately when closing
-            if (shopItemPanel != null) shopItemPanel.gameObject.SetActive(false);
-            if (inventoryItemPanel != null) inventoryItemPanel.gameObject.SetActive(false);
-            if (shopCategoryTabsParent != null) shopCategoryTabsParent.gameObject.SetActive(false);
-            if (inventoryCategoryTabsParent != null) inventoryCategoryTabsParent.gameObject.SetActive(false);
+            viewUI?.SetOpen(false, currentView);
         }
 
         AnimationCurve curve = open ? openCurve : closeCurve;
@@ -573,10 +610,7 @@ public class InGameShopManager : MonoBehaviour
         // Activate item panels at the end of opening
         if (open)
         {
-            if (shopItemPanel != null) shopItemPanel.gameObject.SetActive(true);
-            if (inventoryItemPanel != null) inventoryItemPanel.gameObject.SetActive(true);
-            if (shopCategoryTabsParent != null) shopCategoryTabsParent.gameObject.SetActive(true);
-            if (inventoryCategoryTabsParent != null) inventoryCategoryTabsParent.gameObject.SetActive(true);
+            viewUI?.SetOpen(true, currentView);
 
             // The panel has landed: the tabs drop in one after another, then the visible cards cascade.
             int tabCount = CascadeTabs();
@@ -1008,11 +1042,71 @@ public class InGameShopManager : MonoBehaviour
         }
     }
 
+    private void RefreshCategoryLabels()
+    {
+        if (categoryTabs == null) return;
+        foreach (CategoryTab tab in categoryTabs)
+        {
+            if (tab?.tabButton == null) continue;
+            TMP_Text label = tab.tabButton.GetComponentInChildren<TMP_Text>(true);
+            if (label == null) continue;
+            try { LocalizedRendering.SetText(label, ShopTaxonomy.GetCategoryName(tab.category)); }
+            catch (System.Exception e) { Debug.LogError($"[InGameShopManager] Category label refresh failed: {e}"); }
+        }
+    }
+
+    private void EnsureViewUI()
+    {
+        if (viewUI != null || shopPanel == null) return;
+        viewUI = GetComponent<ShopPanelViewUI>();
+        if (viewUI == null) viewUI = gameObject.AddComponent<ShopPanelViewUI>();
+        viewUI.Initialize(this, shopPanel,
+            shopViewRoot != null ? shopViewRoot : shopItemPanel,
+            treasureViewRoot != null ? treasureViewRoot : inventoryItemPanel,
+            shopCategoryTabsParent, inventoryCategoryTabsParent,
+            shopText, inventoryText, shopViewIcon, treasureViewIcon,
+            emptyTreasureSprite, viewButtonSprite, selectedViewButtonSprite);
+    }
+
+    public void ShowShopView() => SelectView(ShopPanelView.Shop);
+    public void ShowTreasureInventoryView() => SelectView(ShopPanelView.TreasureInventory);
+
+    public void SelectView(ShopPanelView view)
+    {
+        if (currentView == view) return;
+        if (categoryTransitionCoroutine != null)
+        {
+            StopCoroutine(categoryTransitionCoroutine);
+            categoryTransitionCoroutine = null;
+        }
+
+        GameSfx.Play(SoundEffect.TabSwitch);
+        currentView = view;
+        currentCategory = view == ShopPanelView.Shop ? selectedShopCategory : selectedInventoryCategory;
+        lastCategory = currentCategory;
+        hasSelectedCategory = true;
+        ApplyImmediateState(currentCategory);
+        UpdateHeaderTextColors(currentCategory);
+        if (view == ShopPanelView.TreasureInventory) RefreshInventoryCards();
+        viewUI?.SetView(currentView, isOpen);
+    }
+
     /// <summary>
     /// Filters the shop UI items by the specified category and triggers smooth transitions.
     /// </summary>
     public void FilterByCategory(ShopItemCategory category)
     {
+        ShopPanelView categoryView = ShopTaxonomy.IsShopCategory(category)
+            ? ShopPanelView.Shop : ShopPanelView.TreasureInventory;
+        if (categoryView == ShopPanelView.Shop) selectedShopCategory = category;
+        else selectedInventoryCategory = category;
+
+        if (categoryView != currentView)
+        {
+            SelectView(categoryView);
+            return;
+        }
+
         GameSfx.Play(SoundEffect.TabSwitch);
         if (hasSelectedCategory && currentCategory == category) return; // Already selected
         if (hasSelectedCategory) GameEvents.ShopCategorySelected(category.ToString());
@@ -1020,6 +1114,8 @@ public class InGameShopManager : MonoBehaviour
         lastCategory = hasSelectedCategory ? currentCategory : category;
         currentCategory = category;
         hasSelectedCategory = true;
+
+        if (categoryView == ShopPanelView.TreasureInventory) RefreshInventoryCards();
 
         UpdateHeaderTextColors(category);
 
@@ -1414,15 +1510,34 @@ public class InGameShopManager : MonoBehaviour
 
     public void UpdateInventoryUI(TreasureBoxRewardItemData data)
     {
-        if (data == null) return;
-        foreach (var itemUI in spawnedInventoryItemUIs)
+        RefreshInventoryCards();
+    }
+
+    private void HandleInventoryQuantityChanged(string itemID)
+    {
+        RefreshInventoryCards();
+    }
+
+    private void RefreshInventoryCards()
+    {
+        int totalOwned = 0;
+        int activeTierItems = 0;
+        foreach (InventoryItemUI itemUI in spawnedInventoryItemUIs)
         {
-            if (itemUI != null && itemUI.RewardItemData == data)
-            {
-                int qty = InventoryManager.Instance != null ? InventoryManager.Instance.GetItemQuantity(data.itemID) : data.quantity;
-                itemUI.Initialize(data, qty);
-            }
+            if (itemUI == null || itemUI.RewardItemData == null) continue;
+            TreasureBoxRewardItemData data = itemUI.RewardItemData;
+            int quantity = InventoryManager.Instance != null
+                ? InventoryManager.Instance.GetItemQuantity(data.itemID) : data.quantity;
+            itemUI.Initialize(data, quantity);
+            // The inventory also serves as the treasure reward catalogue: keep unowned
+            // rewards visible with their original locked/quantity-zero card state.
+            if (!itemUI.gameObject.activeSelf) itemUI.gameObject.SetActive(true);
+            if (quantity > 0) totalOwned++;
+            if (data.itemCategory == selectedInventoryCategory) activeTierItems++;
         }
+
+        viewUI?.SetInventoryState(totalOwned, activeTierItems,
+            inventoryItemsDatabase != null && inventoryItemDatas != null, selectedInventoryCategory);
     }
 
     private CanvasGroup GetOrAddCanvasGroup(GameObject go)

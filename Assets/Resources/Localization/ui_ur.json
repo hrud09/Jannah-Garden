@@ -1257,6 +1257,30 @@
             "value": "خزانہ"
         },
         {
+            "key": "shop.view_treasure_inventory",
+            "value": "خزانے کی انوینٹری"
+        },
+        {
+            "key": "shop.inventory_owned_count",
+            "value": "ملکیت میں: {0}"
+        },
+        {
+            "key": "shop.inventory_empty_tier",
+            "value": "ابھی {0} خزانہ نہیں ہے"
+        },
+        {
+            "key": "shop.inventory_empty_hint",
+            "value": "خزانے کے ڈبوں سے انعامات حاصل کریں"
+        },
+        {
+            "key": "shop.inventory_unavailable",
+            "value": "خزانے کی انوینٹری دستیاب نہیں"
+        },
+        {
+            "key": "shop.inventory_try_again",
+            "value": "براہ کرم بعد میں دوبارہ کوشش کریں"
+        },
+        {
             "key": "economy.xp_unit_label",
             "value": "ایکس پی"
         },
@@ -1295,6 +1319,10 @@
         {
             "key": "interaction.dismount_button",
             "value": "اتریں"
+        },
+        {
+            "key": "interaction.land_button",
+            "value": "زمین پر اتریں"
         },
         {
             "key": "interaction.auto_travel_button",

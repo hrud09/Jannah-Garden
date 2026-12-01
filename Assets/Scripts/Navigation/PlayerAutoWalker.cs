@@ -3,21 +3,21 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Walks the player along the garden's paths to a destination, on their behalf.
+/// Takes the player along the garden's paths to a destination, on foot or on their current mount.
 ///
 /// <para>One walker serves every "take me there" button. Starting a new walk replaces whatever walk
 /// was running, so pressing Move to Unlocked Area mid-way back to base simply turns the player around
 /// — there is never a second autopilot to fight the first.</para>
 ///
-/// <para><b>The player always wins.</b> The walk ends the moment they push the joystick (or keys or
-/// gamepad), drag to look around, or enter Inspector Mode. It steers through
-/// <see cref="IdyllicFantasyNature.PlayerMovement.SetAutoMove"/>, so gravity, auto-climb, the
-/// unstick hop and footsteps all behave exactly as they do under the player's own hand.</para>
+/// <para><b>The player always wins.</b> Travel ends when they push the joystick (or keys or
+/// gamepad), drag to look around, or enter Inspector Mode. On foot it steers through
+/// <see cref="IdyllicFantasyNature.PlayerMovement.SetAutoMove"/>; while riding it feeds the route
+/// through <see cref="AnimalRider.Driver"/>.</para>
 ///
 /// <para>Lives on the player. The UI buttons find or add it through <see cref="GetOrCreate"/>, so it
 /// needs no scene wiring.</para>
 /// </summary>
-public class PlayerAutoWalker : MonoBehaviour
+public class PlayerAutoWalker : MonoBehaviour, IRideDriver
 {
     public enum Destination
     {
@@ -127,6 +127,11 @@ public class PlayerAutoWalker : MonoBehaviour
     private float _bestDistance;
     private float _stuckTimer;
     private int _repaths;
+    private AnimalRider _rider;
+    private float _rideAltitude;
+
+    private Vector3 NavigationPosition => _rider != null && _rider.IsRiding
+        ? _rider.Mount.transform.position : transform.position;
 
     // ═══════════════════════════════════════════════════════════════════════════
     //  SETUP
@@ -162,11 +167,12 @@ public class PlayerAutoWalker : MonoBehaviour
     private void OnDestroy()
     {
         if (_movement != null) _movement.OnInspectorModeChanged -= HandleInspectorModeChanged;
+        Cancel();
     }
 
     private void OnDisable()
     {
-        if (IsWalking) End(EndReason.Cancelled);
+        Cancel();
     }
 
     /// <summary>Sets where Return to Base goes, and which way the player faces on arrival.</summary>
@@ -249,13 +255,15 @@ public class PlayerAutoWalker : MonoBehaviour
 
     /// <summary>
     /// Walks the player back to where they started, then turns them to face the way they started.
-    /// Returns false when there is no way there; <see cref="WalkEnded"/> carries the reason either way.
+    /// When mounted, the animal follows the route with the player still riding it.
     /// </summary>
     public bool WalkToBase()
     {
         if (!PrepareForWalk(Destination.Base)) return false;
 
-        List<Vector3> route = _pathfinder.FindPath(transform.position, _basePosition);
+        List<Vector3> route = _pathfinder.FindPath(NavigationPosition, _basePosition);
+        if (route == null && _rider != null && _rider.IsFlying)
+            route = new List<Vector3> { NavigationPosition, _basePosition };
         if (route == null) return Fail(Destination.Base, EndReason.NoPath);
 
         TargetArea = null;
@@ -275,7 +283,7 @@ public class PlayerAutoWalker : MonoBehaviour
         GardenAreaManager areas = GardenAreaManager.Instance;
         if (areas == null || !areas.IsReady) return Fail(Destination.UnlockedArea, EndReason.NoPath);
 
-        GardenAreaDefinition here = areas.AreaAt(transform.position);
+        GardenAreaDefinition here = areas.AreaAt(NavigationPosition);
 
         var candidates = new List<GardenAreaDefinition>();
         var anchors = new List<Vector3>();
@@ -285,12 +293,24 @@ public class PlayerAutoWalker : MonoBehaviour
             if (area == null || area == here || !areas.IsUnlocked(area)) continue;
 
             candidates.Add(area);
-            anchors.Add(new Vector3(area.labelAnchor.x, transform.position.y, area.labelAnchor.y));
+            anchors.Add(new Vector3(area.labelAnchor.x, NavigationPosition.y, area.labelAnchor.y));
         }
 
         if (candidates.Count == 0) return Fail(Destination.UnlockedArea, EndReason.NoPath);
 
-        List<Vector3> route = _pathfinder.FindPathToNearest(transform.position, anchors, out int reached);
+        List<Vector3> route = _pathfinder.FindPathToNearest(NavigationPosition, anchors, out int reached);
+        if (route == null && _rider != null && _rider.IsFlying)
+        {
+            float nearest = float.MaxValue;
+            for (int i = 0; i < anchors.Count; i++)
+            {
+                float distance = FlatDistance(NavigationPosition, anchors[i]);
+                if (distance >= nearest) continue;
+                nearest = distance;
+                reached = i;
+            }
+            route = new List<Vector3> { NavigationPosition, anchors[reached] };
+        }
         if (route == null) return Fail(Destination.UnlockedArea, EndReason.NoPath);
 
         TargetArea = candidates[reached];
@@ -307,7 +327,7 @@ public class PlayerAutoWalker : MonoBehaviour
         GardenAreaManager areas = GardenAreaManager.Instance;
         if (areas == null || !areas.IsReady) return false;
 
-        GardenAreaDefinition here = areas.AreaAt(transform.position);
+        GardenAreaDefinition here = areas.AreaAt(NavigationPosition);
         if (here == null || !areas.IsUnlocked(here)) return false;
 
         foreach (GardenAreaDefinition area in areas.map.areas)
@@ -324,6 +344,11 @@ public class PlayerAutoWalker : MonoBehaviour
         if (IsWalking) End(EndReason.Cancelled);
     }
 
+    private void HandleRideStateChanged(bool riding)
+    {
+        if (!riding && IsWalking) End(EndReason.Cancelled);
+    }
+
     private bool PrepareForWalk(Destination destination)
     {
         // A new walk replaces the old one; the old one's listeners hear it was cancelled.
@@ -331,17 +356,23 @@ public class PlayerAutoWalker : MonoBehaviour
 
         if (_movement == null || !EnsurePathfinder()) return Fail(destination, EndReason.NoPath);
 
-        // Routes follow the ground, so the walk happens on foot.
         if (_movement.IsInspectorMode) _movement.ExitInspectorMode();
 
         AnimalRider rider = GetComponent<AnimalRider>();
-        if (rider != null && rider.IsRiding) rider.Dismount(instant: true);
+        if (rider != null && rider.IsRiding)
+        {
+            _rider = rider;
+            _rideAltitude = rider.IsFlying
+                ? Mathf.Max(6f, rider.Mount.transform.position.y - RideRoutes.GroundHeight(rider.Mount.transform.position))
+                : 0f;
+        }
 
         return true;
     }
 
     private bool Fail(Destination destination, EndReason reason)
     {
+        _rider = null;
         GameEvents.AutoWalkEnded(destination.ToString(), reason.ToString());
         WalkEnded?.Invoke(destination, reason);
         return false;
@@ -360,6 +391,14 @@ public class PlayerAutoWalker : MonoBehaviour
         _repaths = 0;
         ResetStuck();
 
+        if (_rider != null)
+        {
+            RideAutoTravel tour = _rider.GetComponent<RideAutoTravel>();
+            if (tour != null) tour.Stop();
+            _rider.RideStateChanged += HandleRideStateChanged;
+            _rider.Driver = this;
+        }
+
         GameEvents.AutoWalkStarted(destination.ToString());
         WalkStarted?.Invoke(destination);
     }
@@ -372,6 +411,12 @@ public class PlayerAutoWalker : MonoBehaviour
         _waypoints = null;
         _turningInPlace = false;
         if (_movement != null) _movement.ClearAutoMove();
+        if (_rider != null)
+        {
+            _rider.RideStateChanged -= HandleRideStateChanged;
+            if (_rider.Driver == (IRideDriver)this) _rider.Driver = null;
+            _rider = null;
+        }
 
         GameEvents.AutoWalkEnded(ended.ToString(), reason.ToString());
         WalkEnded?.Invoke(ended, reason);
@@ -380,6 +425,90 @@ public class PlayerAutoWalker : MonoBehaviour
     private void HandleInspectorModeChanged(bool entering)
     {
         if (entering) Cancel();
+    }
+
+    /// <summary>Follows the same route through the current animal's ride controls.</summary>
+    public bool Drive(AnimalRider rider, out Vector2 move, out bool runHeld, out float vertical)
+    {
+        move = Vector2.zero;
+        runHeld = false;
+        vertical = 0f;
+        if (!IsWalking || rider != _rider || rider.Mount == null) return false;
+
+        if (_movement.ReadMoveInput(out _) != Vector2.zero ||
+            (cancelOnLookInput && _camera != null && _camera.HasLookInput))
+        {
+            End(EndReason.Cancelled);
+            return false;
+        }
+
+        // Mounting and a requested landing own the animal until their animation is complete.
+        if (rider.IsTransitioning) return true;
+
+        Vector3 position = rider.Mount.transform.position;
+        if (_turningInPlace)
+        {
+            float turn = Mathf.DeltaAngle(rider.Mount.transform.eulerAngles.y, _finalYaw);
+            move.x = Mathf.Clamp(turn / 35f, -1f, 1f);
+            Face(_finalYaw, _finalPitch);
+            bool yawDone = Mathf.Abs(turn) < 0.5f;
+            bool pitchDone = _camera == null || Mathf.Abs(_camera.Pitch - _finalPitch) < 0.5f;
+            if (yawDone && pitchDone)
+            {
+                End(EndReason.Arrived);
+                return false;
+            }
+            return true;
+        }
+
+        float reach = rider.IsFlying ? 6f : Mathf.Max(2.2f, waypointRadius);
+        while (_waypointIndex < _waypoints.Count - 1 && FlatDistance(position, _waypoints[_waypointIndex]) <= reach)
+        {
+            _waypointIndex++;
+            ResetStuck();
+        }
+
+        Vector3 target = _waypoints[_waypointIndex];
+        bool last = _waypointIndex == _waypoints.Count - 1;
+        float distance = FlatDistance(position, target);
+        if (last && distance <= (rider.IsFlying ? 3f : Mathf.Max(1.8f, arriveRadius)))
+        {
+            if (_hasFinalFacing) _turningInPlace = true;
+            else End(EndReason.Arrived);
+            return IsWalking;
+        }
+
+        // Look ahead across the small pathfinder cells so a large animal can follow broad bends.
+        Vector3 aim = target;
+        float lookAhead = rider.IsFlying ? 10f : 4f;
+        for (int i = _waypointIndex; i < _waypoints.Count - 1 && FlatDistance(position, aim) < lookAhead; i++)
+            aim = _waypoints[i + 1];
+
+        Vector3 toAim = aim - position;
+        toAim.y = 0f;
+        float yaw = toAim.sqrMagnitude > 0.01f ? Quaternion.LookRotation(toAim).eulerAngles.y
+            : rider.Mount.transform.eulerAngles.y;
+        float off = Mathf.DeltaAngle(rider.Mount.transform.eulerAngles.y, yaw);
+        move.x = Mathf.Clamp(off / 35f, -1f, 1f);
+        move.y = Mathf.Clamp(distance / 2f, 0.25f, 0.9f)
+            * Mathf.Lerp(1f, 0.15f, Mathf.InverseLerp(30f, 90f, Mathf.Abs(off)));
+        runHeld = run && !last;
+        Face(yaw, walkingPitch);
+
+        if (rider.IsFlying)
+        {
+            float ground = Mathf.Max(RideRoutes.GroundHeight(position), RideRoutes.GroundHeight(aim));
+            vertical = Mathf.Clamp((ground + _rideAltitude - position.y) / 4f, -0.6f, 1f);
+        }
+
+        TrackProgress(distance);
+        return IsWalking;
+    }
+
+    private static float FlatDistance(Vector3 a, Vector3 b)
+    {
+        a.y = b.y = 0f;
+        return Vector3.Distance(a, b);
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
@@ -391,11 +520,14 @@ public class PlayerAutoWalker : MonoBehaviour
         if (!IsWalking) return;
 
         if (_movement == null || _movement.IsInspectorMode || _movement.HasManualMoveInput ||
-            (cancelOnLookInput && _camera != null && _camera.HasLookInput))
+            (cancelOnLookInput && _camera != null && _camera.HasLookInput) ||
+            (_rider != null && (!_rider.IsRiding || _rider.Driver != (IRideDriver)this)))
         {
             End(EndReason.Cancelled);
             return;
         }
+
+        if (_rider != null) return; // AnimalRider asks Drive for this frame's route controls.
 
         if (_turningInPlace)
         {
@@ -509,7 +641,7 @@ public class PlayerAutoWalker : MonoBehaviour
 
         _repaths++;
 
-        List<Vector3> route = _pathfinder.FindPath(transform.position, _goal);
+        List<Vector3> route = _pathfinder.FindPath(NavigationPosition, _goal);
         if (route == null)
         {
             End(EndReason.Blocked);

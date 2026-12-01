@@ -6,8 +6,10 @@ using UnityEngine.EventSystems;
 /// dial (with only its up and down arrows) and teal knob, sitting in the bottom-right corner as the
 /// joystick's mirror image.
 ///
-/// Drag the knob up to climb (or take off) and down to sink (or land); how far it is pushed sets how
-/// hard. Letting go springs it back to the middle and holds the height. It feeds the same vertical
+/// Drag the knob up to climb (or take off) and down to sink; touchdown leaves the rider mounted.
+/// The Land button starts a controlled descent, then changes to Dismount once grounded. How far the
+/// knob is pushed sets how hard it sinks. Letting go springs it back to the middle and holds the height.
+/// It feeds the same vertical
 /// input Space / left Ctrl do on the keyboard (<see cref="IdyllicFantasyNature.PlayerMovement.SetInspectorVerticalInput"/>).
 ///
 /// Shown only while riding something that can fly; <see cref="PlayersInteractionManager"/> toggles it.

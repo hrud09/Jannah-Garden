@@ -601,6 +601,30 @@
             "value": "Treasure"
         },
         {
+            "key": "shop.view_treasure_inventory",
+            "value": "Treasure Inventory"
+        },
+        {
+            "key": "shop.inventory_owned_count",
+            "value": "Owned: {0}"
+        },
+        {
+            "key": "shop.inventory_empty_tier",
+            "value": "No {0} treasure yet"
+        },
+        {
+            "key": "shop.inventory_empty_hint",
+            "value": "Earn rewards from treasure boxes"
+        },
+        {
+            "key": "shop.inventory_unavailable",
+            "value": "Treasure inventory unavailable"
+        },
+        {
+            "key": "shop.inventory_try_again",
+            "value": "Please try again later"
+        },
+        {
             "key": "economy.xp_unit_label",
             "value": "XP"
         },
@@ -639,6 +663,10 @@
         {
             "key": "interaction.dismount_button",
             "value": "dismount"
+        },
+        {
+            "key": "interaction.land_button",
+            "value": "land"
         },
         {
             "key": "interaction.auto_travel_button",

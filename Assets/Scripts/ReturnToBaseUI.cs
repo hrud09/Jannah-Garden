@@ -6,10 +6,10 @@ using TMPro;
 /// UI controller for the Return to Base button.
 /// Attach this to any GameObject in the garden canvas.
 ///
-/// Pressing the button walks the player back to where they started — along the garden paths — and
-/// turns them to face the way they started. The walk stops the moment the player moves the joystick,
-/// drags to look around, enters Inspector Mode, or presses Move to Unlocked Area. Pressing this button
-/// again mid-walk stops it too.
+/// Pressing the button takes the player back to where they started along the garden paths, using
+/// their current mount when riding, then turns them to face the way they started. Travel stops when
+/// the player moves, looks around, enters Inspector Mode, or presses Move to Unlocked Area. Pressing
+/// this button again while returning stops it too.
 ///
 /// Assign the button in the inspector. Optionally assign:
 /// - A label (TMP or legacy Text) that reads "Return to Base" / "Stop"

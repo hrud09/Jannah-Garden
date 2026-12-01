@@ -1257,6 +1257,30 @@
             "value": "ট্রেজার"
         },
         {
+            "key": "shop.view_treasure_inventory",
+            "value": "ট্রেজার ইনভেন্টরি"
+        },
+        {
+            "key": "shop.inventory_owned_count",
+            "value": "সংগ্রহে: {0}"
+        },
+        {
+            "key": "shop.inventory_empty_tier",
+            "value": "এখনও কোনো {0} ট্রেজার নেই"
+        },
+        {
+            "key": "shop.inventory_empty_hint",
+            "value": "ট্রেজার বক্স থেকে পুরস্কার অর্জন করুন"
+        },
+        {
+            "key": "shop.inventory_unavailable",
+            "value": "ট্রেজার ইনভেন্টরি এখন উপলব্ধ নয়"
+        },
+        {
+            "key": "shop.inventory_try_again",
+            "value": "পরে আবার চেষ্টা করুন"
+        },
+        {
             "key": "economy.xp_unit_label",
             "value": "এক্সপি"
         },
@@ -1295,6 +1319,10 @@
         {
             "key": "interaction.dismount_button",
             "value": "নামুন"
+        },
+        {
+            "key": "interaction.land_button",
+            "value": "অবতরণ করুন"
         },
         {
             "key": "interaction.auto_travel_button",

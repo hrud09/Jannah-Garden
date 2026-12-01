@@ -270,6 +270,10 @@ public static class ShopTaxonomy
             case ShopItemCategory.CelestialAndLight: return Localized("shop.category.celestial_light", "Celestial & Light");
             case ShopItemCategory.Animals: return Localized("shop.category.animals", "Animals");
             case ShopItemCategory.NoorCoins: return Localized("shop.category.noor_coins", "Noor Coins");
+            case ShopItemCategory.Silver: return TreasureBoxData.GetLocalizedShortTierName(TreasureBoxTier.Silver);
+            case ShopItemCategory.Gold: return TreasureBoxData.GetLocalizedShortTierName(TreasureBoxTier.Gold);
+            case ShopItemCategory.Platinum: return TreasureBoxData.GetLocalizedShortTierName(TreasureBoxTier.Platinum);
+            case ShopItemCategory.Diamond: return TreasureBoxData.GetLocalizedShortTierName(TreasureBoxTier.Diamond);
             default: return category.ToString();
         }
     }

@@ -1257,6 +1257,30 @@
             "value": "الكنز"
         },
         {
+            "key": "shop.view_treasure_inventory",
+            "value": "مخزون الكنوز"
+        },
+        {
+            "key": "shop.inventory_owned_count",
+            "value": "المقتنيات: {0}"
+        },
+        {
+            "key": "shop.inventory_empty_tier",
+            "value": "لا توجد كنوز من فئة {0} بعد"
+        },
+        {
+            "key": "shop.inventory_empty_hint",
+            "value": "اكسب المكافآت من صناديق الكنوز"
+        },
+        {
+            "key": "shop.inventory_unavailable",
+            "value": "مخزون الكنوز غير متاح"
+        },
+        {
+            "key": "shop.inventory_try_again",
+            "value": "يرجى المحاولة لاحقًا"
+        },
+        {
             "key": "economy.xp_unit_label",
             "value": "نقاط الخبرة"
         },
@@ -1295,6 +1319,10 @@
         {
             "key": "interaction.dismount_button",
             "value": "انزل"
+        },
+        {
+            "key": "interaction.land_button",
+            "value": "اهبط"
         },
         {
             "key": "interaction.auto_travel_button",

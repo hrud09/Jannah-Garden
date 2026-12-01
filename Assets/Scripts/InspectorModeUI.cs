@@ -71,7 +71,7 @@ public class InspectorModeUI : MonoBehaviour
         }
 
         // Initialize UI state
-        UpdateUI(false);
+        UpdateUI(playerMovement != null && playerMovement.IsInspectorMode);
     }
 
     private void OnDestroy()
@@ -82,11 +82,18 @@ public class InspectorModeUI : MonoBehaviour
         }
     }
 
+    private void Update()
+    {
+        // AnimalRider can be added after this UI starts, so read the movement state directly.
+        if (toggleButton != null)
+            toggleButton.interactable = playerMovement != null && !playerMovement.IsMounted;
+    }
+
     // ─── Toggle Button ───────────────────────────────────────────────
 
     private void OnToggleClicked()
     {
-        if (playerMovement == null) return;
+        if (playerMovement == null || playerMovement.IsMounted) return;
 
         playerMovement.ToggleInspectorMode();
     }
