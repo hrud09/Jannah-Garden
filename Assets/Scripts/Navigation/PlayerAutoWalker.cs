@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -356,7 +356,13 @@ public class PlayerAutoWalker : MonoBehaviour, IRideDriver
 
         if (_movement == null || !EnsurePathfinder()) return Fail(destination, EndReason.NoPath);
 
-        if (_movement.IsInspectorMode) _movement.ExitInspectorMode();
+        if (_movement.IsInspectorMode)
+        {
+            _movement.ExitInspectorMode();
+
+            // A flight-only scene refuses to leave Inspector Mode, and there is no walking to do there.
+            if (_movement.IsInspectorMode) return Fail(destination, EndReason.NoPath);
+        }
 
         AnimalRider rider = GetComponent<AnimalRider>();
         if (rider != null && rider.IsRiding)

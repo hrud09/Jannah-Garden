@@ -119,6 +119,10 @@ namespace IdyllicFantasyNature
         [Range(1f, 5f)]
         public float inspectorModeBoostMultiplier = 2.5f;
 
+        [Tooltip("Scenes where the player is always in Inspector Mode: they fly the whole time and " +
+                 "there is no walking at all. Matched against the active scene's name.")]
+        public string[] inspectorModeOnlyScenes = { "Outer Garden" };
+
         // ─── Inspector Mode Runtime State ────────────────────────────
         private bool _isInspectorMode = false;
         private bool _isTransitioning = false;
@@ -129,6 +133,12 @@ namespace IdyllicFantasyNature
 
         /// <summary>Whether Inspector Mode is currently active.</summary>
         public bool IsInspectorMode => _isInspectorMode;
+
+        /// <summary>
+        /// True in the scenes listed in <see cref="inspectorModeOnlyScenes"/>: Inspector Mode is entered
+        /// on load and can never be left, so the player only ever flies there.
+        /// </summary>
+        public bool IsInspectorModeLocked { get; private set; }
 
         /// <summary>Fired when Inspector Mode is toggled. True = entering, False = exiting.</summary>
         public event Action<bool> OnInspectorModeChanged;
@@ -194,6 +204,30 @@ namespace IdyllicFantasyNature
             _breathingSource.playOnAwake = false;
             _breathingSource.loop = true;
             _breathingSource.spatialBlend = 0f; // 2D player audio
+
+            IsInspectorModeLocked = IsInspectorModeOnlyScene();
+            if (IsInspectorModeLocked)
+            {
+                EnterInspectorMode();
+            }
+        }
+
+        /// <summary>True when the active scene is one of <see cref="inspectorModeOnlyScenes"/>.</summary>
+        private bool IsInspectorModeOnlyScene()
+        {
+            if (inspectorModeOnlyScenes == null || inspectorModeOnlyScenes.Length == 0) return false;
+
+            string sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            foreach (string name in inspectorModeOnlyScenes)
+            {
+                if (!string.IsNullOrEmpty(name) &&
+                    string.Equals(name, sceneName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         // Update is called once per frame
@@ -609,6 +643,7 @@ namespace IdyllicFantasyNature
         public void ToggleInspectorMode()
         {
             if (_isTransitioning) return; // Don't toggle during transition
+            if (IsInspectorModeLocked) return; // This scene is flight-only — there is nothing to toggle.
 
             if (_isInspectorMode)
             {
@@ -662,6 +697,7 @@ namespace IdyllicFantasyNature
         public void ExitInspectorMode()
         {
             if (!_isInspectorMode) return;
+            if (IsInspectorModeLocked) return; // Flight-only scene: walking is never available here.
 
             _isInspectorMode = false;
             

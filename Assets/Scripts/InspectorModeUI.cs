@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -37,6 +37,10 @@ public class InspectorModeUI : MonoBehaviour
 
     // Camera reference for pitch unlock
     private IdyllicFantasyNature.CameraMovement _cameraMovement;
+
+    // What the UI is currently showing, so Update can re-sync if PlayerMovement.Start ran first
+    // (script order is undefined, and in a flight-only scene the mode is set there).
+    private bool _shownMode;
 
     private void Start()
     {
@@ -84,9 +88,23 @@ public class InspectorModeUI : MonoBehaviour
 
     private void Update()
     {
-        // AnimalRider can be added after this UI starts, so read the movement state directly.
-        if (toggleButton != null)
-            toggleButton.interactable = playerMovement != null && !playerMovement.IsMounted;
+        if (playerMovement == null) return;
+
+        if (playerMovement.IsInspectorModeLocked)
+        {
+            // Flight-only scene: the player never walks, so there is nothing to toggle.
+            if (toggleButton != null && toggleButton.gameObject.activeSelf)
+                toggleButton.gameObject.SetActive(false);
+        }
+        else if (toggleButton != null)
+        {
+            // AnimalRider can be added after this UI starts, so read the movement state directly.
+            toggleButton.interactable = !playerMovement.IsMounted;
+        }
+
+        // Catch a mode set before this UI subscribed.
+        if (playerMovement.IsInspectorMode != _shownMode)
+            UpdateUI(playerMovement.IsInspectorMode);
     }
 
     // ─── Toggle Button ───────────────────────────────────────────────
@@ -116,16 +134,20 @@ public class InspectorModeUI : MonoBehaviour
 
     private void UpdateUI(bool isInspectorMode)
     {
+        _shownMode = isInspectorMode;
+
         if (toggleButtonText != null)
         {
             LocalizedRendering.SetText(toggleButtonText, LocalizationManager.Instance.Get(
                 isInspectorMode ? "interaction.inspector_mode_on" : "interaction.inspector_mode_off"));
         }
 
-        // Show/hide active mode label
+        // Show/hide active mode label. In a flight-only scene it would never turn off, so it is
+        // just clutter there and stays hidden.
+        bool locked = playerMovement != null && playerMovement.IsInspectorModeLocked;
         if (activeModeLabel != null)
         {
-            UIToggleMotion.SetActive(activeModeLabel, isInspectorMode, 0f, new Vector2(0f, -14f));
+            UIToggleMotion.SetActive(activeModeLabel, isInspectorMode && !locked, 0f, new Vector2(0f, -14f));
         }
 
         // Show/hide vertical control buttons: up rises into place, down drops into place, a beat apart.
