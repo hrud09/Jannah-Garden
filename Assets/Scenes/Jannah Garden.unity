@@ -117461,7 +117461,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2531667858752797858, guid: a3af83311772f6f42825f33d87641a66, type: 3}
       propertyPath: m_CullingMask.m_Bits
-      value: 1379383
+      value: 3476535
       objectReference: {fileID: 0}
     - target: {fileID: 2531667858752797860, guid: a3af83311772f6f42825f33d87641a66, type: 3}
       propertyPath: m_RenderPostProcessing
@@ -119705,7 +119705,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 40.42627, y: -38.66864}
+  m_AnchoredPosition: {x: 40.42627, y: -38.6687}
   m_SizeDelta: {x: 175.76656, y: 175.76656}
   m_Pivot: {x: 0, y: 0}
 --- !u!114 &530302208
@@ -371437,7 +371437,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: -40.42627, y: -38.66864}
+  m_AnchoredPosition: {x: -40.42627, y: -38.6687}
   m_SizeDelta: {x: 175.76656, y: 175.76656}
   m_Pivot: {x: 0, y: 0}
 --- !u!114 &1653270635
@@ -477197,7 +477197,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6107051593006915305, guid: 7914c64c9edcb4a4390d460858e8ddae, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: 216.87
       objectReference: {fileID: 0}
     - target: {fileID: 6107051593006915305, guid: 7914c64c9edcb4a4390d460858e8ddae, type: 3}
       propertyPath: m_AnchoredPosition.x
