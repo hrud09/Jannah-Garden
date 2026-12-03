@@ -43,7 +43,7 @@ param(
     # Fill these two in once the bucket exists. Neither is a secret, so they live in the repo; the
     # PublicUrlBase must match the Addressables profile's Remote.LoadPath or the check below will fail.
     [string]$Bucket        = 'jannah-garden-assets',
-    [string]$PublicUrlBase = 'https://pub-75d7b134df7e4a8b9c0d8b53a01dd824.r2.dev',
+    [string]$PublicUrlBase = 'https://pub-b0e1feab39f1404f89ca9605fa5ce4bb.r2.dev',
 
     [string]$RcloneRemote = 'r2',
     [switch]$Prune
