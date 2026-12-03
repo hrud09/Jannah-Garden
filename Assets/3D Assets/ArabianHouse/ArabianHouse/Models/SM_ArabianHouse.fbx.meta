@@ -12,8 +12,23 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_ArabianHouseGold
+    second: {fileID: 2100000, guid: a056b50123379f1428d3610de21973fe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_ArabianHouseInterior
     second: {fileID: 2100000, guid: 98989009611c07a438e0f99e29db5b1a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_ArabianHouseInteriorGold
+    second: {fileID: 2100000, guid: 16d897787faf8d04186f46cc8fec1fe7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_ArabianHouseLattice
+    second: {fileID: 2100000, guid: 2421e5bda789eb24ead76ae46393e5d8, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0
