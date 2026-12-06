@@ -128,11 +128,13 @@ public class GardenAreaBanner : MonoBehaviour
     private float _alpha;
     private float _targetAlpha;
 
-    /// <summary>The card, built on first use. Null while <see cref="buildCard"/> is off.</summary>
-    private RectTransform _card;
-    private Image _accent;
-    private TMP_Text _nameText;
-    private TMP_Text _statusText;
+    [Header("Card parts (built in edit mode)")]
+    [Tooltip("The card, laid out in the scene by 'Build Zone Card' on this component's context menu. " +
+             "Nothing is spawned at runtime; while this is empty the legacy single line is used.")]
+    [SerializeField] private RectTransform _card;
+    [SerializeField] private Image _accent;
+    [SerializeField] private TMP_Text _nameText;
+    [SerializeField] private TMP_Text _statusText;
 
     /// <summary>The reading direction the card was last laid out for, so the mirror below only runs
     /// when the language actually changes rather than on every render.</summary>
@@ -141,6 +143,7 @@ public class GardenAreaBanner : MonoBehaviour
 
     private void Start()
     {
+        EnsureCard();
         SetContentActive(false);
         SetAlphaImmediate(0f);
     }
@@ -331,32 +334,62 @@ public class GardenAreaBanner : MonoBehaviour
     // ═══════════════════════════════════════════════════════════════════════════
 
     /// <summary>
-    /// Builds the card the first time something asks for it, and retires the legacy single line.
-    ///
-    /// <para>Built in code rather than laid out in the scene so the card travels with the component:
-    /// the onboarding and the unlock celebration both point at this object, and a prefab variant that
-    /// had drifted from the script's expectations would show them an empty rectangle.</para>
+    /// Readies the card that already sits in the scene, and retires the legacy single line. Nothing
+    /// is created here: the card is built once in edit mode (<see cref="BuildCardInEditor"/>) and
+    /// saved with the scene, so play never pays for spawning UI.
     /// </summary>
+    private bool _cardReady;
+
     private void EnsureCard()
     {
-        if (!buildCard || _card != null) return;
+        if (_cardReady) return;
+        _cardReady = true;
 
-        var self = transform as RectTransform;
-        if (self == null) return;
+        if (!buildCard || _card == null || _accent == null || _nameText == null || _statusText == null)
+        {
+            if (buildCard && _card == null)
+                Debug.LogWarning("[GardenAreaBanner] Zone Card is not built in the scene; using the legacy line. " +
+                                 "Run 'Build Zone Card' from the component's context menu.", this);
+            _card = null;
+            return;
+        }
 
         // The old line is left in the scene but switched off: nothing else references it, and deleting
         // it would make this change impossible to back out of by unticking one box.
         if (content != null) content.SetActive(false);
         if (lineText != null && lineText.gameObject != content) lineText.gameObject.SetActive(false);
 
+        _hasLayout = false;
+
+        LocalizationManager loc = LocalizationManager.Instance;
+        ApplyDirection(loc != null && loc.IsRightToLeft);
+    }
+
+#if UNITY_EDITOR
+    /// <summary>
+    /// Builds (or rebuilds) the two-line card as children of this object, in edit mode, and wires the
+    /// serialized references. Save the scene afterwards.
+    /// </summary>
+    [ContextMenu("Build Zone Card")]
+    public void BuildCardInEditor()
+    {
+        var self = transform as RectTransform;
+        if (self == null) return;
+
+        if (_card != null) UnityEditor.Undo.DestroyObjectImmediate(_card.gameObject);
+        Transform stale = self.Find("Zone Card");
+        if (stale != null) UnityEditor.Undo.DestroyObjectImmediate(stale.gameObject);
+
         var go = new GameObject("Zone Card", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        UnityEditor.Undo.RegisterCreatedObjectUndo(go, "Build Zone Card");
+        go.layer = gameObject.layer;
         go.transform.SetParent(self, false);
 
-        _card = go.GetComponent<RectTransform>();
-        _card.anchorMin = Vector2.zero;
-        _card.anchorMax = Vector2.one;
-        _card.offsetMin = Vector2.zero;
-        _card.offsetMax = Vector2.zero;
+        var card = go.GetComponent<RectTransform>();
+        card.anchorMin = Vector2.zero;
+        card.anchorMax = Vector2.one;
+        card.offsetMin = Vector2.zero;
+        card.offsetMax = Vector2.zero;
 
         var background = go.GetComponent<Image>();
         background.sprite = cardSprite;
@@ -365,25 +398,51 @@ public class GardenAreaBanner : MonoBehaviour
         background.raycastTarget = false;
 
         var accentGo = new GameObject("Accent", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        accentGo.transform.SetParent(_card, false);
-        _accent = accentGo.GetComponent<Image>();
-        _accent.raycastTarget = false;
+        accentGo.layer = gameObject.layer;
+        accentGo.transform.SetParent(card, false);
+        var accent = accentGo.GetComponent<Image>();
+        accent.raycastTarget = false;
+        accent.color = yoursColor;
 
         TMP_FontAsset font = lineText != null ? lineText.font : null;
 
-        _nameText = BuildLine(_card, "Name", font, nameFontSize, TMPro.FontWeight.Bold);
-        _statusText = BuildLine(_card, "Status", font, statusFontSize, TMPro.FontWeight.Medium);
+        UnityEditor.Undo.RecordObject(this, "Build Zone Card");
+        _card = card;
+        _accent = accent;
+        _nameText = BuildLine(card, "Name", font, nameFontSize, TMPro.FontWeight.Bold);
+        _statusText = BuildLine(card, "Status", font, statusFontSize, TMPro.FontWeight.Medium);
+        _nameText.color = nameColor;
+        _statusText.color = yoursColor;
 
         _hasLayout = false;
+        ApplyDirection(false);
 
-        LocalizationManager loc = LocalizationManager.Instance;
-        ApplyDirection(loc != null && loc.IsRightToLeft);
+        // Left visible in edit mode with sample text so the card can be seen and laid out in the
+        // scene; Start() hides it until the first zone resolves.
+        _nameText.text = "Zone Name";
+        _statusText.text = "3 of 12 planted";
+        accent.color = yoursColor;
+
+        if (content != null) { UnityEditor.Undo.RecordObject(content, "Build Zone Card"); content.SetActive(false); }
+        if (lineText != null && lineText.gameObject != content)
+        {
+            UnityEditor.Undo.RecordObject(lineText.gameObject, "Build Zone Card");
+            lineText.gameObject.SetActive(false);
+        }
+        if (group != null) { UnityEditor.Undo.RecordObject(group, "Build Zone Card"); group.alpha = 1f; }
+
+        UnityEditor.Undo.RecordObject(self, "Build Zone Card");
+        self.sizeDelta = new Vector2(self.sizeDelta.x, Mathf.Max(cardHeight, MinimumCardHeight()));
+
+        UnityEditor.EditorUtility.SetDirty(this);
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
     }
 
     private static TMP_Text BuildLine(RectTransform parent, string objectName, TMP_FontAsset font,
                                       float size, TMPro.FontWeight weight)
     {
         var go = new GameObject(objectName, typeof(RectTransform));
+        go.layer = parent.gameObject.layer;
         go.transform.SetParent(parent, false);
 
         var text = go.AddComponent<TextMeshProUGUI>();
@@ -397,6 +456,7 @@ public class GardenAreaBanner : MonoBehaviour
 
         return text;
     }
+#endif
 
     /// <summary>
     /// Lays the card's parts out for the reading direction: spine on the leading edge, text running
