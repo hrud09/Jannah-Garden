@@ -70,11 +70,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 1d985827dc2f0a94fbb84d96fdf353fa
-    m_Address: Assets/Prefabs/Treasurebox Reward Items/Rock_Big_02.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1e3e3497af7128842941de6845aa4b42
     m_Address: Assets/Prefabs/Shop Items/Architecture/Arabic_Script_Archway.prefab
     m_ReadOnly: 0
@@ -197,11 +192,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7708db588ca39844ebd86a6a78795c4f
     m_Address: Assets/Prefabs/Shop Items/PlantsAndGardens/Tree_of_Light.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 78f4fda6b7fccb646bf8ac8de2537205
-    m_Address: Assets/Prefabs/Treasurebox Reward Items/Stone_Big_01.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
