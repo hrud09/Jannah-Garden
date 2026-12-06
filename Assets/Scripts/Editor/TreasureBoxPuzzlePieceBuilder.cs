@@ -113,11 +113,63 @@ public static class TreasureBoxPuzzlePieceBuilder
         visual.transform.localScale *= k;
         visual.transform.localPosition = (visual.transform.localPosition - b.center) * k;
 
+        // Glowing outline: a copy of the mesh drawn with outline materials built from the source materials.
+        var outline = new GameObject("Outline");
+        outline.transform.SetParent(visual.transform, false);
+        outline.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
+        var or = outline.AddComponent<MeshRenderer>();
+        var srcMats = lod0.sharedMaterials;
+        var outlineMats = new Material[srcMats.Length];
+        for (int m = 0; m < srcMats.Length; m++) outlineMats[m] = OutlineMaterialFor(srcMats[m]);
+        or.sharedMaterials = outlineMats;
+        or.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        or.receiveShadows = false;
+
         root.AddComponent<TreasurePieceReveal>();
 
         string path = $"{PieceFolder}/{pieceName}.prefab";
         var saved = PrefabUtility.SaveAsPrefabAsset(root, path);
         Object.DestroyImmediate(root);
         return saved;
+    }
+
+    private const string OutlineShaderName = "Jannah/TreasurePieceOutline";
+
+    /// <summary>
+    /// One outline material per source material, cached as an asset. Alpha-cut sources (leaf cards)
+    /// pass their texture and a lower cutoff so the glow hugs and slightly widens the leaf shapes.
+    /// </summary>
+    private static Material OutlineMaterialFor(Material src)
+    {
+        string folder = PieceFolder + "/Outline Materials";
+        if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder(PieceFolder, "Outline Materials");
+
+        string path = $"{folder}/{(src != null ? src.name : "Default")}_Outline.mat";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (mat == null)
+        {
+            mat = new Material(Shader.Find(OutlineShaderName));
+            AssetDatabase.CreateAsset(mat, path);
+        }
+        mat.shader = Shader.Find(OutlineShaderName);
+
+        Texture tex = null;
+        bool clip = false;
+        float cutoff = 0.5f;
+        if (src != null)
+        {
+            foreach (var prop in new[] { "_BaseMap", "_MainTex", "_Texture" })
+                if (src.HasProperty(prop) && src.GetTexture(prop) != null) { tex = src.GetTexture(prop); break; }
+            clip = src.IsKeywordEnabled("_ALPHATEST_ON") || (src.HasProperty("_AlphaClip") && src.GetFloat("_AlphaClip") > 0.5f);
+            foreach (var prop in new[] { "_AlphaCutoff", "_Alpha_Cutoff", "_Cutoff" })
+                if (src.HasProperty(prop)) { cutoff = src.GetFloat(prop); break; }
+        }
+        clip &= tex != null;
+        mat.SetTexture("_BaseMap", tex);
+        mat.SetFloat("_Cutoff", Mathf.Clamp01(cutoff * 0.4f));
+        mat.SetFloat("_AlphaClip", clip ? 1f : 0f);
+        if (clip) mat.EnableKeyword("_ALPHATEST_ON"); else mat.DisableKeyword("_ALPHATEST_ON");
+        EditorUtility.SetDirty(mat);
+        return mat;
     }
 }

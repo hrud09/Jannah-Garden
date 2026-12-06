@@ -11,9 +11,9 @@ using UnityEngine;
 public class TreasurePieceReveal : MonoBehaviour
 {
     [SerializeField] private float riseHeight = 2.6f;
-    [SerializeField] private float riseDuration = 0.6f;
-    [SerializeField] private float holdDuration = 2.2f;
-    [SerializeField] private float outroDuration = 0.35f;
+    [SerializeField] private float riseDuration = 1.2f;
+    [SerializeField] private float holdDuration = 4.4f;
+    [SerializeField] private float outroDuration = 0.7f;
     [SerializeField] private Color glowColor = new Color(1f, 0.82f, 0.35f, 0.85f);
     [SerializeField] private Color rayColor = new Color(1f, 0.93f, 0.6f, 0.45f);
 
@@ -25,6 +25,9 @@ public class TreasurePieceReveal : MonoBehaviour
     private Transform _glow, _rays, _model;
     private SpriteRenderer _glowRenderer, _rayRenderer;
     private Coroutine _running;
+    private Renderer _outline;
+    private MaterialPropertyBlock _outlineBlock;
+    private static readonly int FadeId = Shader.PropertyToID("_Fade");
 
     public void Play(Vector3 origin)
     {
@@ -98,6 +101,14 @@ public class TreasurePieceReveal : MonoBehaviour
     private void SetScale(float s)
     {
         _model.localScale = Vector3.one * s;
+        // Outline width is in screen space, so shrink it with the piece or it lingers as a dot.
+        if (_outline != null)
+        {
+            _outlineBlock ??= new MaterialPropertyBlock();
+            _outline.GetPropertyBlock(_outlineBlock);
+            _outlineBlock.SetFloat(FadeId, Mathf.Clamp01(s));
+            _outline.SetPropertyBlock(_outlineBlock);
+        }
         float g = Mathf.Max(0f, s) * 2.6f;
         _glow.localScale = Vector3.one * g;
         _rays.localScale = Vector3.one * g * 1.35f;
@@ -128,11 +139,21 @@ public class TreasurePieceReveal : MonoBehaviour
             if (child != _model) child.SetParent(_model, false);
         }
 
+        var outlineTf = FindDeep(_model, "Outline");
+        if (outlineTf != null) _outline = outlineTf.GetComponent<Renderer>();
+
         if (s_glowSprite == null) s_glowSprite = MakeSprite(128, GlowAlpha);
         if (s_raySprite == null) s_raySprite = MakeSprite(256, RayAlpha);
 
         _glow = MakeBillboard("Glow", s_glowSprite, 0, out _glowRenderer);
         _rays = MakeBillboard("Rays", s_raySprite, -1, out _rayRenderer);
+    }
+
+    private static Transform FindDeep(Transform t, string name)
+    {
+        foreach (var c in t.GetComponentsInChildren<Transform>(true))
+            if (c.name == name) return c;
+        return null;
     }
 
     private Transform MakeBillboard(string name, Sprite sprite, int order, out SpriteRenderer sr)
