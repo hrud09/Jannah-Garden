@@ -647,6 +647,23 @@ public class ShopItemUI : MonoBehaviour
             return;
         }
 
+        // Road sections: buyable once, and only while the player stands on/near that road.
+        if (ItemData.IsRoadSection && RoadDecorationManager.Instance != null)
+        {
+            RoadDecorationManager.PurchaseState road = RoadDecorationManager.Instance.GetPurchaseState(ItemData.roadSectionId);
+            if (road != RoadDecorationManager.PurchaseState.Available)
+            {
+                bool paved = road == RoadDecorationManager.PurchaseState.AlreadyPaved;
+                SetButtonLabel(LocalizationManager.Instance != null
+                    ? LocalizationManager.Instance.Get(paved ? "shop.road_paved_label" : "shop.road_visit_label")
+                    : (paved ? "Paved" : "Visit Road"));
+                // Paved is final; "Visit Road" stays tappable so the tap can say where to go.
+                SetButtonInteractable(!paved);
+                RefreshPriceLabel();
+                return;
+            }
+        }
+
         SetButtonLabel(ItemData.acquisitionType == ShopAcquisitionType.RewardedAd ? watchAdLabel : selectLabel);
 
         // A claimed daily offer is the only idle state that locks the card — an item the player cannot

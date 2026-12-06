@@ -1899,6 +1899,30 @@
         {
             "key": "item.animal_horse.desc",
             "value": "حصان هادئ يرعى قرب المكان الذي تضعه فيه. اقترب منه واركبه للتجول في الحديقة."
+        },
+        {
+            "key": "shop.category.roads",
+            "value": "الطرق"
+        },
+        {
+            "key": "shop.road_already_paved",
+            "value": "هذا الطريق مرصوف بالفعل."
+        },
+        {
+            "key": "shop.road_paved",
+            "value": "تم رصف {0}!"
+        },
+        {
+            "key": "shop.road_go_there",
+            "value": "امشِ إلى طريق {0} لرصفه."
+        },
+        {
+            "key": "shop.road_paved_label",
+            "value": "مرصوف"
+        },
+        {
+            "key": "shop.road_visit_label",
+            "value": "زر الطريق"
         }
     ]
 }

@@ -1187,6 +1187,30 @@
         {
             "key": "shop.category.animals",
             "value": "Animals"
+        },
+        {
+            "key": "shop.category.roads",
+            "value": "Roads"
+        },
+        {
+            "key": "shop.road_already_paved",
+            "value": "This road is already paved."
+        },
+        {
+            "key": "shop.road_paved",
+            "value": "{0} paved!"
+        },
+        {
+            "key": "shop.road_go_there",
+            "value": "Walk onto the {0} road to pave it."
+        },
+        {
+            "key": "shop.road_paved_label",
+            "value": "Paved"
+        },
+        {
+            "key": "shop.road_visit_label",
+            "value": "Visit Road"
         }
     ]
 }

@@ -1899,6 +1899,30 @@
         {
             "key": "item.animal_horse.desc",
             "value": "শান্ত ঘোড়াটি যেখানে রাখবে তার কাছেই চরে। বাগান ঘুরে দেখতে কাছে গিয়ে চড়ে বসো।"
+        },
+        {
+            "key": "shop.category.roads",
+            "value": "রাস্তা"
+        },
+        {
+            "key": "shop.road_already_paved",
+            "value": "এই রাস্তা আগেই বাঁধানো হয়েছে।"
+        },
+        {
+            "key": "shop.road_paved",
+            "value": "{0} বাঁধানো হলো!"
+        },
+        {
+            "key": "shop.road_go_there",
+            "value": "{0} রাস্তায় গিয়ে দাঁড়ান, তারপর বাঁধান।"
+        },
+        {
+            "key": "shop.road_paved_label",
+            "value": "বাঁধানো"
+        },
+        {
+            "key": "shop.road_visit_label",
+            "value": "রাস্তায় যান"
         }
     ]
 }

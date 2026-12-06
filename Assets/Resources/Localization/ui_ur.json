@@ -1899,6 +1899,30 @@
         {
             "key": "item.animal_horse.desc",
             "value": "نرم مزاج گھوڑا جہاں رکھیں اسی کے آس پاس چرتا ہے۔ قریب جا کر اس پر سوار ہوں اور باغ کی سیر کریں۔"
+        },
+        {
+            "key": "shop.category.roads",
+            "value": "راستے"
+        },
+        {
+            "key": "shop.road_already_paved",
+            "value": "یہ راستہ پہلے ہی پکا ہو چکا ہے۔"
+        },
+        {
+            "key": "shop.road_paved",
+            "value": "{0} پکا ہو گیا!"
+        },
+        {
+            "key": "shop.road_go_there",
+            "value": "اسے پکا کرنے کے لیے {0} راستے پر جائیں۔"
+        },
+        {
+            "key": "shop.road_paved_label",
+            "value": "پکا"
+        },
+        {
+            "key": "shop.road_visit_label",
+            "value": "راستے پر جائیں"
         }
     ]
 }

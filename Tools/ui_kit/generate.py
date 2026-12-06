@@ -711,6 +711,26 @@ def icon_animals():
     return out
 
 
+def icon_roads():
+    """A receding run of paving slabs with a jewelled hexagonal centre stone."""
+    img = _icon_canvas()
+    d = ImageDraw.Draw(img)
+    s = ICON * SS
+    slabs = [
+        (IVORY, [(0.52, 0.09), (0.77, 0.09), (0.79, 0.20), (0.46, 0.20)]),
+        (IVORY, [(0.44, 0.24), (0.79, 0.24), (0.82, 0.37), (0.36, 0.37)]),
+        (GOLD_MID, [(0.39, 0.42), (0.75, 0.42), (0.84, 0.52),
+                    (0.76, 0.64), (0.30, 0.64), (0.26, 0.54)]),
+        (IVORY, [(0.22, 0.69), (0.51, 0.69), (0.45, 0.91), (0.07, 0.91)]),
+        (IVORY, [(0.55, 0.69), (0.85, 0.69), (0.91, 0.91), (0.49, 0.91)]),
+    ]
+    for color, vertices in slabs:
+        d.polygon([(x * s, y * s) for x, y in vertices], fill=color)
+    img = _finish(img)
+    gem(img, 0.55 * ICON, 0.53 * ICON, 0.055 * ICON)
+    return img
+
+
 CATEGORY_ICONS = {
     "jg_cat_plants": icon_plants,
     "jg_cat_water": icon_water,
@@ -718,6 +738,7 @@ CATEGORY_ICONS = {
     "jg_cat_decor": icon_decor,
     "jg_cat_celestial": icon_celestial,
     "jg_cat_animals": icon_animals,
+    "jg_cat_roads": icon_roads,
 }
 
 
