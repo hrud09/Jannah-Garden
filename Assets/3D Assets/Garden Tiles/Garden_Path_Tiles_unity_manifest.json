@@ -1,0 +1,37 @@
+{
+  "asset": "Garden_Path_Tiles",
+  "model": "PathTile_Rectangle.fbx",
+  "models": [
+    "PathTile_Rectangle.fbx",
+    "PathTile_RoundedSquare.fbx",
+    "PathTile_Round.fbx",
+    "PathTile_Hexagon.fbx",
+    "PathTile_Flagstone.fbx"
+  ],
+  "addMeshCollider": true,
+  "lights": [],
+  "materials": [
+    {
+      "name": "M_PathStone",
+      "mode": "opaque",
+      "doubleSided": false,
+      "baseColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.18,
+      "baseMap": "Textures/PathStone_BaseColor.png",
+      "normalMap": "Textures/PathStone_Normal.png",
+      "metallicSmoothnessMap": "",
+      "emissionColor": [
+        0,
+        0,
+        0
+      ],
+      "emissionMap": ""
+    }
+  ]
+}
