@@ -195,8 +195,6 @@ public class TreasureBox : MonoBehaviour
         Quaternion lidEndRot = boxLid != null ? lidStartRot * Quaternion.Euler(-110f, 0, 0) : Quaternion.identity;
 
         GameObject spawnedPiece = null;
-        Vector3 pieceStartPos = Vector3.zero;
-        Vector3 pieceEndPos = Vector3.zero;
 
         while (elapsed < duration)
         {
@@ -248,21 +246,14 @@ public class TreasureBox : MonoBehaviour
                 boxLid.transform.localRotation = Quaternion.LerpUnclamped(lidStartRot, lidEndRot, elasticT);
             }
 
-            // 5. Reveal puzzle piece
+            // 5. Reveal the reward piece; it runs its own showcase so it outlives the box.
             if (puzzlePiecePrefab != null && t > 0.4f && spawnedPiece == null)
             {
-                spawnedPiece = Objectpool.Instance.Spawn(puzzlePiecePrefab, transform.position, Quaternion.identity);
-                pieceStartPos = transform.position;
-                pieceEndPos = pieceStartPos + Vector3.up * 2.5f; // Pop out above the box
-                Objectpool.Instance.Despawn(spawnedPiece, 5f);
-            }
-
-            if (spawnedPiece != null)
-            {
-                float pieceT = Mathf.Clamp01((t - 0.4f) / 0.6f);
-                float pieceEase = 1f - Mathf.Pow(1f - pieceT, 3f); // Ease out
-                spawnedPiece.transform.position = Vector3.Lerp(pieceStartPos, pieceEndPos, pieceEase);
-                spawnedPiece.transform.Rotate(Vector3.up, 360f * Time.deltaTime);
+                spawnedPiece = Objectpool.Instance.Spawn(puzzlePiecePrefab, startPos, Quaternion.identity);
+                var reveal = spawnedPiece.GetComponent<TreasurePieceReveal>();
+                if (reveal == null) reveal = spawnedPiece.AddComponent<TreasurePieceReveal>();
+                reveal.Play(startPos);
+                Objectpool.Instance.Despawn(spawnedPiece, reveal.TotalDuration + 0.1f);
             }
 
             yield return null;
