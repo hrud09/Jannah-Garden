@@ -481545,6 +481545,30 @@ PrefabInstance:
       propertyPath: minimapCamera
       value: 
       objectReference: {fileID: 1584342953}
+    - target: {fileID: 6289923678791611349, guid: a03cb9e3bf543d742a63e9347cf5242c, type: 3}
+      propertyPath: nameColor.b
+      value: 0.13207549
+      objectReference: {fileID: 0}
+    - target: {fileID: 6289923678791611349, guid: a03cb9e3bf543d742a63e9347cf5242c, type: 3}
+      propertyPath: nameColor.g
+      value: 0.13207549
+      objectReference: {fileID: 0}
+    - target: {fileID: 6289923678791611349, guid: a03cb9e3bf543d742a63e9347cf5242c, type: 3}
+      propertyPath: nameColor.r
+      value: 0.13207549
+      objectReference: {fileID: 0}
+    - target: {fileID: 6289923678791611349, guid: a03cb9e3bf543d742a63e9347cf5242c, type: 3}
+      propertyPath: yoursColor.b
+      value: 0.10729183
+      objectReference: {fileID: 0}
+    - target: {fileID: 6289923678791611349, guid: a03cb9e3bf543d742a63e9347cf5242c, type: 3}
+      propertyPath: yoursColor.g
+      value: 0.2830189
+      objectReference: {fileID: 0}
+    - target: {fileID: 6289923678791611349, guid: a03cb9e3bf543d742a63e9347cf5242c, type: 3}
+      propertyPath: yoursColor.r
+      value: 0.07876469
+      objectReference: {fileID: 0}
     - target: {fileID: 9163683240308011074, guid: a03cb9e3bf543d742a63e9347cf5242c, type: 3}
       propertyPath: m_Name
       value: Minimap Holder
