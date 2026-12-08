@@ -155,7 +155,12 @@ public class TreasureBox : MonoBehaviour
     /// <summary>Seconds the box rattles before it bursts open (callers delay despawn and coins by it).</summary>
     public const float RattleDuration = 0.35f;
 
-    public IEnumerator PlayOpenAnimation(GameObject puzzlePiecePrefab = null)
+    /// <summary>
+    /// Opens the box and shows the reward. <paramref name="rewardStage"/> is this box's 0-based slot in
+    /// its tier: the reveal draws the whole reward model and colours in that many of its parts, so the
+    /// player sees the finished thing from box 1 and watches it fill in.
+    /// </summary>
+    public IEnumerator PlayOpenAnimation(GameObject puzzlePiecePrefab = null, int rewardStage = 0)
     {
         if (vfxObject != null)
         {
@@ -252,7 +257,7 @@ public class TreasureBox : MonoBehaviour
                 spawnedPiece = Objectpool.Instance.Spawn(puzzlePiecePrefab, startPos, Quaternion.identity);
                 var reveal = spawnedPiece.GetComponent<TreasurePieceReveal>();
                 if (reveal == null) reveal = spawnedPiece.AddComponent<TreasurePieceReveal>();
-                reveal.Play(startPos);
+                reveal.Play(startPos, rewardStage);
                 Objectpool.Instance.Despawn(spawnedPiece, reveal.TotalDuration + 0.1f);
             }
 

@@ -33,7 +33,7 @@ Material:
     - _AlphaClip: 1
     - _Cutoff: 0.2
     - _Fade: 1
-    - _OutlineWidth: 0.012
+    - _OutlineWidth: 0.0035
     - _PulseAmount: 0.35
     - _PulseSpeed: 3
     m_Colors:

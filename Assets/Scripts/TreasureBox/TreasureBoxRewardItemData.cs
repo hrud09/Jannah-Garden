@@ -56,6 +56,12 @@ public class TreasureBoxRewardItemData
 
 
     [Header("Puzzle Data")]
+    [Tooltip("The whole reward model, built by Jannah/Treasure Box/Build Reveal Models. Every box of the " +
+             "tier shows this same complete model; the parts already earned are drawn in their real " +
+             "materials and the rest as ghosts, so box 1/2/3 reads as 1/3, 2/3 and 3/3 of one reward.")]
+    public GameObject revealModel;
+
+    [Tooltip("Legacy: one isolated split piece per box. Only used as a fallback when revealModel is empty.")]
     public GameObject[] puzzlePieces;
 
     /// <summary>True if claiming this reward hands the player something to place in the garden.</summary>

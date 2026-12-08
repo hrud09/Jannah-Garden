@@ -793,9 +793,17 @@ public class TreasureBoxManager : MonoBehaviour
                     TreasureBoxData rd = GetBoxData(tier);
                     TreasureBoxRewardItemData rewardItem = GetCurrentCycleReward(tier);
                     GameObject puzzlePiecePrefab = null;
-                    if (rd != null && rewardItem != null && rewardItem.puzzlePieces != null && i < rewardItem.puzzlePieces.Length)
+                    if (rd != null && rewardItem != null)
                     {
-                        puzzlePiecePrefab = rewardItem.puzzlePieces[i];
+                        // One whole-model reveal for every box; the stage decides how much of it is
+                        // in colour. Older items with only split pieces still fall back to those.
+                        // This path opens all three boxes at once, so showing a reveal per box would
+                        // stack three copies of the same model on top of each other: show only the last,
+                        // which is the finished reward in full colour.
+                        if (rewardItem.revealModel != null)
+                            puzzlePiecePrefab = i == SLOTS_PER_TIER - 1 ? rewardItem.revealModel : null;
+                        else if (rewardItem.puzzlePieces != null && i < rewardItem.puzzlePieces.Length)
+                            puzzlePiecePrefab = rewardItem.puzzlePieces[i];
                     }
                     
                     // Destroy the spawned box
@@ -806,7 +814,7 @@ public class TreasureBoxManager : MonoBehaviour
                             if (_spawnedBoxes[j].gameObject != null)
                             {
                                 TreasureBox tb = _spawnedBoxes[j].boxScript;
-                                if (tb != null) tb.StartCoroutine(tb.PlayOpenAnimation(puzzlePiecePrefab));
+                                if (tb != null) tb.StartCoroutine(tb.PlayOpenAnimation(puzzlePiecePrefab, i));
                                 Objectpool.Instance.Despawn(_spawnedBoxes[j].gameObject, 2f + TreasureBox.RattleDuration);
                             }
                             _spawnedBoxes.RemoveAt(j);
@@ -887,9 +895,14 @@ public class TreasureBoxManager : MonoBehaviour
 
         GameObject puzzlePiecePrefab = null;
         TreasureBoxRewardItemData rewardItem = GetCurrentCycleReward(tier);
-        if (rewardData != null && rewardItem != null && rewardItem.puzzlePieces != null && slotIndex < rewardItem.puzzlePieces.Length)
+        if (rewardData != null && rewardItem != null)
         {
-            puzzlePiecePrefab = rewardItem.puzzlePieces[slotIndex];
+            // One whole-model reveal for every box; the stage decides how much of it is in colour.
+            // Older items with only split pieces still fall back to those.
+            if (rewardItem.revealModel != null)
+                puzzlePiecePrefab = rewardItem.revealModel;
+            else if (rewardItem.puzzlePieces != null && slotIndex < rewardItem.puzzlePieces.Length)
+                puzzlePiecePrefab = rewardItem.puzzlePieces[slotIndex];
         }
 
         // Destroy the spawned box
@@ -900,7 +913,7 @@ public class TreasureBoxManager : MonoBehaviour
                 if (_spawnedBoxes[i].gameObject != null)
                 {
                     TreasureBox tb = _spawnedBoxes[i].boxScript;
-                    if (tb != null) tb.StartCoroutine(tb.PlayOpenAnimation(puzzlePiecePrefab));
+                    if (tb != null) tb.StartCoroutine(tb.PlayOpenAnimation(puzzlePiecePrefab, slotIndex));
                     GameSfx.PlayAt(SoundEffect.TreasureBoxLidOpen, _spawnedBoxes[i].gameObject.transform.position);
                     Objectpool.Instance.Despawn(_spawnedBoxes[i].gameObject, 2f + TreasureBox.RattleDuration);
                 }
