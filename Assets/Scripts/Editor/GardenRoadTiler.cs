@@ -149,6 +149,11 @@ public static class GardenRoadTiler
             report.Add($"{section.id}: {section.displayName} — {tiles.Count} tiles in {section.chunks.Count} draws");
         }
 
+        // The player's own paving snaps tiles against each other's outlines, so the outlines have to be
+        // re-measured whenever the mesh set changes — here, rather than as a step someone has to
+        // remember.
+        RoadTileFootprintBaker.Bake(layout);
+
         EditorUtility.SetDirty(layout);
         AssetDatabase.SaveAssets();
 

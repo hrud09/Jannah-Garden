@@ -1,4 +1,4 @@
-{
+﻿{
     "entries": [
         {
             "key": "shop.finish_placing_first",
@@ -267,6 +267,18 @@
         {
             "key": "treasurebox.progress_all_complete",
             "value": "{0} of {1} completed! Your full reward is unlocked!"
+        },
+        {
+            "key": "treasurebox.reveal_progress",
+            "value": "{0} of {1} unlocked"
+        },
+        {
+            "key": "treasurebox.reveal_claim",
+            "value": "Claim"
+        },
+        {
+            "key": "treasurebox.reveal_continue",
+            "value": "Continue"
         },
         {
             "key": "treasurebox.set_complete",
@@ -1211,6 +1223,74 @@
         {
             "key": "shop.road_visit_label",
             "value": "Visit Road"
+        },
+        {
+            "key": "roads.paving.open",
+            "value": "Pave a path"
+        },
+        {
+            "key": "roads.paving.title",
+            "value": "Paving"
+        },
+        {
+            "key": "roads.paving.step_choose.title",
+            "value": "Choose your stone"
+        },
+        {
+            "key": "roads.paving.step_choose.hint",
+            "value": "Each stone costs Noor coins to lay."
+        },
+        {
+            "key": "roads.paving.step_lay.title",
+            "value": "Lay the stones"
+        },
+        {
+            "key": "roads.paving.step_lay.hint",
+            "value": "Aim beside a stone already down and the next one snaps against its corner."
+        },
+        {
+            "key": "roads.paving.snapped",
+            "value": "Snapped to the stone beside it."
+        },
+        {
+            "key": "roads.paving.block.overlaps",
+            "value": "There is already a stone there."
+        },
+        {
+            "key": "roads.paving.block.too_far",
+            "value": "Walk closer to lay a stone there."
+        },
+        {
+            "key": "roads.paving.block.coins",
+            "value": "Not enough Noor coins for this stone."
+        },
+        {
+            "key": "roads.paving.block.limit",
+            "value": "You have laid as many stones as the garden holds."
+        },
+        {
+            "key": "roads.paving.change_tile",
+            "value": "Change stone"
+        },
+        {
+            "key": "roads.paving.lay",
+            "value": "Lay"
+        },
+        {
+            "key": "roads.paving.lift",
+            "value": "Lift"
+        },
+        {
+            "key": "roads.paving.undo",
+            "value": "Undo"
+        },
+        {
+            "key": "roads.paving.block.too_steep",
+            "value": "The ground is too uneven there."
+        },
+        {
+            "key": "roads.paving.block.off_terrain",
+            "value": "Aim at the ground to lay a stone."
         }
     ]
 }

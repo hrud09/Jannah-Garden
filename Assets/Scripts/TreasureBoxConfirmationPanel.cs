@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -377,8 +377,14 @@ public class TreasureBoxConfirmationPanel : MonoBehaviour
                 if (descriptionText != null) LocalizedRendering.SetText(descriptionText, reward.LocalizedDescription);
                 if (rewardIcon != null)
                 {
-                    rewardIcon.sprite = reward.itemIcon;
-                    rewardIcon.gameObject.SetActive(reward.itemIcon != null);
+                    // Shown as the same silhouette the reveal fills in, uncovered as far as this tier
+                    // is already open - the panel should not hand over in full colour what the player
+                    // still has boxes left to earn.
+                    TreasureBoxTierState tierState = TreasureBoxManager.Instance.GetTierState(tier);
+                    int opened = tierState != null ? tierState.openedCount : 0;
+                    bool hasArt = TreasureRewardSilhouette.Apply(rewardIcon, reward, opened,
+                                                                TreasureBoxManager.SLOTS_PER_TIER);
+                    rewardIcon.gameObject.SetActive(hasArt);
                 }
                 if (rarityBgImage != null)
                 {

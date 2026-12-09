@@ -156,11 +156,11 @@ public class TreasureBox : MonoBehaviour
     public const float RattleDuration = 0.35f;
 
     /// <summary>
-    /// Opens the box and shows the reward. <paramref name="rewardStage"/> is this box's 0-based slot in
-    /// its tier: the reveal draws the whole reward model and colours in that many of its parts, so the
-    /// player sees the finished thing from box 1 and watches it fill in.
+    /// Opens the box: it rattles, bursts, spins up and the lid flies back. The reward itself is no
+    /// longer shown here - TreasureBoxManager raises TreasureRewardRevealPanel over this animation,
+    /// so progress is read in UI rather than off a model spinning over bright sand.
     /// </summary>
-    public IEnumerator PlayOpenAnimation(GameObject puzzlePiecePrefab = null, int rewardStage = 0)
+    public IEnumerator PlayOpenAnimation()
     {
         if (vfxObject != null)
         {
@@ -198,8 +198,6 @@ public class TreasureBox : MonoBehaviour
         Quaternion lidStartRot = boxLid != null ? boxLid.transform.localRotation : Quaternion.identity;
         // Assume lid opens by rotating -110 on X local axis for an exaggerated open
         Quaternion lidEndRot = boxLid != null ? lidStartRot * Quaternion.Euler(-110f, 0, 0) : Quaternion.identity;
-
-        GameObject spawnedPiece = null;
 
         while (elapsed < duration)
         {
@@ -249,16 +247,6 @@ public class TreasureBox : MonoBehaviour
                 float lidT = (t - 0.3f) / 0.7f;
                 float elasticT = 1f - Mathf.Exp(-8f * lidT) * Mathf.Cos(15f * lidT);
                 boxLid.transform.localRotation = Quaternion.LerpUnclamped(lidStartRot, lidEndRot, elasticT);
-            }
-
-            // 5. Reveal the reward piece; it runs its own showcase so it outlives the box.
-            if (puzzlePiecePrefab != null && t > 0.4f && spawnedPiece == null)
-            {
-                spawnedPiece = Objectpool.Instance.Spawn(puzzlePiecePrefab, startPos, Quaternion.identity);
-                var reveal = spawnedPiece.GetComponent<TreasurePieceReveal>();
-                if (reveal == null) reveal = spawnedPiece.AddComponent<TreasurePieceReveal>();
-                reveal.Play(startPos, rewardStage);
-                Objectpool.Instance.Despawn(spawnedPiece, reveal.TotalDuration + 0.1f);
             }
 
             yield return null;

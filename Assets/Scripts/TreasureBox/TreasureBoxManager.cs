@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 
@@ -789,23 +790,7 @@ public class TreasureBoxManager : MonoBehaviour
                 {
                     state.slotOpened[i] = true;
                     state.openedCount++;
-                    
-                    TreasureBoxData rd = GetBoxData(tier);
-                    TreasureBoxRewardItemData rewardItem = GetCurrentCycleReward(tier);
-                    GameObject puzzlePiecePrefab = null;
-                    if (rd != null && rewardItem != null)
-                    {
-                        // One whole-model reveal for every box; the stage decides how much of it is
-                        // in colour. Older items with only split pieces still fall back to those.
-                        // This path opens all three boxes at once, so showing a reveal per box would
-                        // stack three copies of the same model on top of each other: show only the last,
-                        // which is the finished reward in full colour.
-                        if (rewardItem.revealModel != null)
-                            puzzlePiecePrefab = i == SLOTS_PER_TIER - 1 ? rewardItem.revealModel : null;
-                        else if (rewardItem.puzzlePieces != null && i < rewardItem.puzzlePieces.Length)
-                            puzzlePiecePrefab = rewardItem.puzzlePieces[i];
-                    }
-                    
+
                     // Destroy the spawned box
                     for (int j = _spawnedBoxes.Count - 1; j >= 0; j--)
                     {
@@ -814,7 +799,7 @@ public class TreasureBoxManager : MonoBehaviour
                             if (_spawnedBoxes[j].gameObject != null)
                             {
                                 TreasureBox tb = _spawnedBoxes[j].boxScript;
-                                if (tb != null) tb.StartCoroutine(tb.PlayOpenAnimation(puzzlePiecePrefab, i));
+                                if (tb != null) tb.StartCoroutine(tb.PlayOpenAnimation());
                                 Objectpool.Instance.Despawn(_spawnedBoxes[j].gameObject, 2f + TreasureBox.RattleDuration);
                             }
                             _spawnedBoxes.RemoveAt(j);
@@ -839,6 +824,10 @@ public class TreasureBoxManager : MonoBehaviour
             // The purchase opens all 3 at once, so the per-box progress toasts would be three messages
             // fighting over one slot; report the finished set instead.
             ShowSetProgressToast(SLOTS_PER_TIER);
+
+            // One reveal for the whole purchase, filling 0 -> 3 in a single sweep; one per box would
+            // stack three panels on top of each other.
+            ShowReveal(GetCurrentCycleReward(tier), tier, 0, SLOTS_PER_TIER);
 
             // Finishing a carried-over tier is what lets the new day's sequence start.
             TickCycleResets();
@@ -893,17 +882,9 @@ public class TreasureBoxManager : MonoBehaviour
         Debug.Log($"[TreasureBoxManager] Opened {tier} slot {slotIndex}. " +
                   $"({state.openedCount}/{SLOTS_PER_TIER} this cycle)");
 
-        GameObject puzzlePiecePrefab = null;
+        // The reward is no longer spawned into the world: TreasureRewardRevealPanel raises it in UI
+        // over the box animation and fills it in to however much of this tier is now unlocked.
         TreasureBoxRewardItemData rewardItem = GetCurrentCycleReward(tier);
-        if (rewardData != null && rewardItem != null)
-        {
-            // One whole-model reveal for every box; the stage decides how much of it is in colour.
-            // Older items with only split pieces still fall back to those.
-            if (rewardItem.revealModel != null)
-                puzzlePiecePrefab = rewardItem.revealModel;
-            else if (rewardItem.puzzlePieces != null && slotIndex < rewardItem.puzzlePieces.Length)
-                puzzlePiecePrefab = rewardItem.puzzlePieces[slotIndex];
-        }
 
         // Destroy the spawned box
         for (int i = _spawnedBoxes.Count - 1; i >= 0; i--)
@@ -913,7 +894,7 @@ public class TreasureBoxManager : MonoBehaviour
                 if (_spawnedBoxes[i].gameObject != null)
                 {
                     TreasureBox tb = _spawnedBoxes[i].boxScript;
-                    if (tb != null) tb.StartCoroutine(tb.PlayOpenAnimation(puzzlePiecePrefab, slotIndex));
+                    if (tb != null) tb.StartCoroutine(tb.PlayOpenAnimation());
                     GameSfx.PlayAt(SoundEffect.TreasureBoxLidOpen, _spawnedBoxes[i].gameObject.transform.position);
                     Objectpool.Instance.Despawn(_spawnedBoxes[i].gameObject, 2f + TreasureBox.RattleDuration);
                 }
@@ -937,10 +918,41 @@ public class TreasureBoxManager : MonoBehaviour
             TickCycleResets();
         }
 
-        ShowSetProgressToast(openedCountForToast);
+        // The reveal panel states the same progress in front of the player, so the toast would only
+        // repeat it; it stays for the purchase path, which opens the whole tier without one.
+        ShowReveal(rewardItem, tier, openedCountForToast - 1, openedCountForToast);
 
         OnStateChanged?.Invoke();
         onResult?.Invoke(true, null);
+    }
+
+    /// <summary>
+    /// Raises <see cref="TreasureRewardRevealPanel"/> for a box that has just been opened, once the box
+    /// itself has finished bursting open - the panel is the payoff for that animation, not a cut over
+    /// the top of it. <paramref name="fromCount"/> and <paramref name="toCount"/> are how many of the
+    /// tier's boxes were open before and after this one, so the panel can fill between the two.
+    /// </summary>
+    private void ShowReveal(TreasureBoxRewardItemData reward, TreasureBoxTier tier, int fromCount, int toCount)
+    {
+        if (reward == null) return;
+        StartCoroutine(ShowRevealAfterBox(reward, tier, fromCount, toCount));
+    }
+
+    private IEnumerator ShowRevealAfterBox(TreasureBoxRewardItemData reward, TreasureBoxTier tier,
+                                           int fromCount, int toCount)
+    {
+        yield return new WaitForSeconds(TreasureBox.RattleDuration + 1.1f);
+
+        // Only a finished set has anything to claim, and only then does placement follow.
+        System.Action onClaimed = toCount >= SLOTS_PER_TIER
+            ? () => BeginRewardPlacement(reward)
+            : (System.Action)null;
+
+        bool shown = TreasureRewardRevealPanel.Show(reward, tier, fromCount, toCount, SLOTS_PER_TIER, onClaimed);
+
+        // A reward with no artwork cannot be revealed, and without the panel there is no Claim to wait
+        // on - hand it straight to placement rather than stranding it.
+        if (!shown && onClaimed != null) onClaimed();
     }
 
     /// <summary>
@@ -1008,14 +1020,35 @@ public class TreasureBoxManager : MonoBehaviour
             Debug.LogWarning("[TreasureBoxManager] Reward item is missing an itemID! Cannot save to inventory.");
         }
 
-        if (ItemPlacementManager.Instance != null)
+        // Placement is deliberately NOT started here. The item is the player's the moment the set is
+        // complete - it is in their inventory and survives a quit - but dropping them into placement
+        // mode while the reveal panel is still filling in would take the garden out from under the
+        // panel. BeginRewardPlacement runs instead when they press Claim.
+    }
+
+    /// <summary>
+    /// Hands the finished set's reward to placement mode. Called when the player presses Claim on the
+    /// reveal panel, once that panel has closed, so the ghost appears in a garden they can see.
+    /// </summary>
+    private void BeginRewardPlacement(TreasureBoxRewardItemData reward)
+    {
+        if (reward == null) return;
+
+        if (ItemPlacementManager.Instance == null)
         {
-            ItemPlacementManager.Instance.PreparePlacement(reward);
+            Debug.LogWarning("[TreasureBoxManager] ItemPlacementManager instance not found. " +
+                             "The reward stays in the inventory to be placed from there.");
+            return;
         }
-        else
+
+        if (!reward.IsPlaceable)
         {
-            Debug.LogWarning("[TreasureBoxManager] ItemPlacementManager instance not found. Cannot automatically place item.");
+            // Coins and other non-placeables have already been granted; there is nothing to position.
+            Debug.Log($"[TreasureBoxManager] Claimed {reward.itemID}; nothing to place.");
+            return;
         }
+
+        ItemPlacementManager.Instance.PreparePlacement(reward);
     }
 
     /// <summary>

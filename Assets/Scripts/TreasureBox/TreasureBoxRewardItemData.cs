@@ -55,13 +55,18 @@ public class TreasureBoxRewardItemData
     public Vector2Int gridFootprintOverride = Vector2Int.zero;
 
 
-    [Header("Puzzle Data")]
-    [Tooltip("The whole reward model, built by Jannah/Treasure Box/Build Reveal Models. Every box of the " +
-             "tier shows this same complete model; the parts already earned are drawn in their real " +
-             "materials and the rest as ghosts, so box 1/2/3 reads as 1/3, 2/3 and 3/3 of one reward.")]
+    [Header("Reveal Data")]
+    [Tooltip("Flat artwork of the finished reward, shown in the treasure reward reveal panel: a dark " +
+             "silhouette that fills in with this sprite as the tier's boxes are opened. Baked from " +
+             "revealModel by Jannah/Treasure Box/Bake Reveal Sprites; falls back to itemIcon when empty.")]
+    public Sprite revealSprite;
+
+    [Tooltip("The whole reward model. Source art for the baked revealSprite - it is no longer spawned " +
+             "in the world when a box opens.")]
     public GameObject revealModel;
 
-    [Tooltip("Legacy: one isolated split piece per box. Only used as a fallback when revealModel is empty.")]
+    [Tooltip("Legacy: one isolated split piece per box, from the retired 3D puzzle-piece reveal. " +
+             "Unused - kept only so existing authored data is not lost.")]
     public GameObject[] puzzlePieces;
 
     /// <summary>True if claiming this reward hands the player something to place in the garden.</summary>

@@ -29,6 +29,54 @@ public class RoadTileLayout : ScriptableObject
     [Tooltip("Metres from the camera beyond which a chunk is not drawn at all.")]
     public float cullDistance = 160f;
 
+    [Tooltip("Ground outline of each tile, same indexing as nearMeshes. Baked from the meshes; the " +
+             "player's own paving snaps tiles against these outlines.")]
+    public RoadTileFootprint[] footprints;
+
+    [Tooltip("Display names of each tile, same indexing as nearMeshes.")]
+    public string[] tileNames;
+
+    [Tooltip("What one tile of each type costs in Noor coins when the player lays it by hand, same " +
+             "indexing as nearMeshes. A type priced 0 or missing falls back to defaultTileCost.")]
+    public int[] tileCosts;
+
+    [Tooltip("Price of a hand-laid tile whose type has no entry in tileCosts.")]
+    public int defaultTileCost = 12;
+
+    [Tooltip("Most tiles the player may lay by hand in total. Guards the instanced draw and the save " +
+             "file from a garden paved stone by stone for a week.")]
+    public int handTileLimit = 6000;
+
+    public int CostOf(int tileType)
+    {
+        if (tileCosts != null && tileType >= 0 && tileType < tileCosts.Length && tileCosts[tileType] > 0)
+            return tileCosts[tileType];
+        return Mathf.Max(1, defaultTileCost);
+    }
+
+    public RoadTileFootprint FootprintOf(int tileType)
+    {
+        if (footprints == null || tileType < 0 || tileType >= footprints.Length) return null;
+        RoadTileFootprint f = footprints[tileType];
+        return f != null && f.IsValid ? f : null;
+    }
+
+    public string NameOf(int tileType)
+    {
+        if (tileNames != null && tileType >= 0 && tileType < tileNames.Length && !string.IsNullOrEmpty(tileNames[tileType]))
+            return tileNames[tileType];
+        return "Tile " + tileType;
+    }
+
+    /// <summary>How many tile types this layout can lay — the shortest of the arrays that matter.</summary>
+    public int TileTypeCount => nearMeshes != null ? nearMeshes.Length : 0;
+
+    [Tooltip("Grout left between two tiles the player lays by hand, metres. Matches the baked roads.")]
+    public float handGap = 0.05f;
+
+    [Tooltip("How far a hand-laid tile sits above the terrain, metres. Matches the baked roads.")]
+    public float handLift = 0.045f;
+
     public List<RoadTileSection> sections = new List<RoadTileSection>();
 
     public RoadTileSection Find(string id)
@@ -58,4 +106,24 @@ public class RoadTileChunk
     public int tileType;
     public Bounds bounds;
     public Matrix4x4[] matrices;
+}
+
+/// <summary>
+/// One tile's footprint on the ground: the convex outline of its mesh seen from above, in the tile's
+/// own local XZ, metres, wound counter-clockwise.
+///
+/// <para>The baked roads never needed this — their matrices already encode a finished pattern. The
+/// player's own paving does: <see cref="RoadTileSnapper"/> fits a tile against its neighbours edge to
+/// edge and corner to corner, which means knowing where a hexagon's six corners actually are rather
+/// than approximating every tile with a box.</para>
+/// </summary>
+[Serializable]
+public class RoadTileFootprint
+{
+    public Vector2[] points = Array.Empty<Vector2>();
+
+    /// <summary>Distance from the tile's centre to its furthest corner — the broad-phase radius.</summary>
+    public float radius;
+
+    public bool IsValid => points != null && points.Length >= 3;
 }

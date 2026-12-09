@@ -38,6 +38,7 @@ MonoBehaviour:
       noorCoinAmount: 250
       placementTimerDuration: 30
       gridFootprintOverride: {x: 0, y: 0}
+      revealSprite: {fileID: 21300000, guid: 32a5ddd99c5c8824d804bed4849b096c, type: 3}
       revealModel: {fileID: 5905262566411746522, guid: d7d8c25e151d9d24f9f814dc0220ed19, type: 3}
       puzzlePieces:
       - {fileID: 2078806562411755755, guid: d7cf7dcb5f10c194cbedd86bdbdfeb99, type: 3}
@@ -66,6 +67,7 @@ MonoBehaviour:
       noorCoinAmount: 250
       placementTimerDuration: 30
       gridFootprintOverride: {x: 0, y: 0}
+      revealSprite: {fileID: 21300000, guid: df20a1bdd1f75894d81ffebf475ce211, type: 3}
       revealModel: {fileID: 9106664846066170284, guid: 6bfb3fbddc437c94f9b287dc895b1ed8, type: 3}
       puzzlePieces:
       - {fileID: 3343846980241430770, guid: 48c78b64ec5435342ba4eda06b22c13e, type: 3}
@@ -94,6 +96,7 @@ MonoBehaviour:
       noorCoinAmount: 250
       placementTimerDuration: 30
       gridFootprintOverride: {x: 0, y: 0}
+      revealSprite: {fileID: 21300000, guid: 842f5e8bdd63d97438316b989c4e2f25, type: 3}
       revealModel: {fileID: 1528668171818473061, guid: fe3d71c2334623141a601041a1d2f0e8, type: 3}
       puzzlePieces:
       - {fileID: 8604952446873147839, guid: 5553e843a54eb6f4ea3886afd38e992a, type: 3}
@@ -122,6 +125,7 @@ MonoBehaviour:
       noorCoinAmount: 250
       placementTimerDuration: 30
       gridFootprintOverride: {x: 0, y: 0}
+      revealSprite: {fileID: 21300000, guid: 135c71979d0126f4ab043e2c9d67582e, type: 3}
       revealModel: {fileID: 7904611654974370638, guid: 783baaef97a3125438d90ffd928b1df5, type: 3}
       puzzlePieces:
       - {fileID: 3118193169466340650, guid: a34ae87c94344b14cb39ad95e797484a, type: 3}
@@ -150,6 +154,7 @@ MonoBehaviour:
       noorCoinAmount: 250
       placementTimerDuration: 30
       gridFootprintOverride: {x: 0, y: 0}
+      revealSprite: {fileID: 21300000, guid: 58285ee37ae073b4598877572582f7d3, type: 3}
       revealModel: {fileID: 571456676643824723, guid: de12200007f7851419efeb28ea43e065, type: 3}
       puzzlePieces:
       - {fileID: 3973861735278052291, guid: d9a82cb9c8d46724a938a5a2145a01b0, type: 3}
@@ -180,6 +185,7 @@ MonoBehaviour:
       noorCoinAmount: 250
       placementTimerDuration: 30
       gridFootprintOverride: {x: 0, y: 0}
+      revealSprite: {fileID: 21300000, guid: 0b22c607fb05e134f9080499b33d280f, type: 3}
       revealModel: {fileID: 1089757533414120856, guid: 92e3316472847ec4894e7a96b7b1951c, type: 3}
       puzzlePieces:
       - {fileID: 6555485946611142272, guid: a1dc6e56be084d7448c3e6907595436c, type: 3}
@@ -208,6 +214,7 @@ MonoBehaviour:
       noorCoinAmount: 250
       placementTimerDuration: 30
       gridFootprintOverride: {x: 0, y: 0}
+      revealSprite: {fileID: 21300000, guid: 52e2edd1acf744b4aa64d62fab8bcdfa, type: 3}
       revealModel: {fileID: 1781711329219914602, guid: c885743afe0aa73448e57c2cb8843500, type: 3}
       puzzlePieces:
       - {fileID: 6225877793653607573, guid: 58e48990d31595a4498c13fe254f072f, type: 3}
@@ -236,6 +243,7 @@ MonoBehaviour:
       noorCoinAmount: 250
       placementTimerDuration: 30
       gridFootprintOverride: {x: 0, y: 0}
+      revealSprite: {fileID: 21300000, guid: 77be974ee3a918b458cdad5ff4a7c41c, type: 3}
       revealModel: {fileID: 8528336100157723367, guid: 699756d2504491c488e571960ba0b321, type: 3}
       puzzlePieces:
       - {fileID: 2523568833335602408, guid: 79cbd215478da644cbf80f0a2ff17e91, type: 3}
@@ -264,6 +272,7 @@ MonoBehaviour:
       noorCoinAmount: 250
       placementTimerDuration: 30
       gridFootprintOverride: {x: 0, y: 0}
+      revealSprite: {fileID: 21300000, guid: 713351acee3cbf642a7ee1e1c3bc1dd2, type: 3}
       revealModel: {fileID: 4237894844100827705, guid: 10e8b241d7e44f44e85e4614759be6de, type: 3}
       puzzlePieces:
       - {fileID: 5344984095168971384, guid: c28e82e46f1b5f146af0cda2c3bcc525, type: 3}
@@ -294,6 +303,7 @@ MonoBehaviour:
       noorCoinAmount: 250
       placementTimerDuration: 30
       gridFootprintOverride: {x: 0, y: 0}
+      revealSprite: {fileID: 21300000, guid: 7a7c94f462abf8f4e8f7ce2ecb1304d8, type: 3}
       revealModel: {fileID: 3243691578521300912, guid: cec8bdd551310414d9872e268a01e6ba, type: 3}
       puzzlePieces:
       - {fileID: 3462468317032169386, guid: 06dd6695ca53e0345b7110c9b9ca0c52, type: 3}
@@ -322,6 +332,7 @@ MonoBehaviour:
       noorCoinAmount: 250
       placementTimerDuration: 30
       gridFootprintOverride: {x: 0, y: 0}
+      revealSprite: {fileID: 21300000, guid: f26a9b6d56f79b04781d6a32101c71a1, type: 3}
       revealModel: {fileID: 4629722028942562310, guid: fe197d631c296444ebb570fd6b4386ba, type: 3}
       puzzlePieces:
       - {fileID: 6951448486021187543, guid: 8e172ef06a4dcce49a0f38a36f2573ee, type: 3}
@@ -350,6 +361,7 @@ MonoBehaviour:
       noorCoinAmount: 250
       placementTimerDuration: 30
       gridFootprintOverride: {x: 0, y: 0}
+      revealSprite: {fileID: 21300000, guid: 74dbd28b0283e4e4ca8373914c46c58d, type: 3}
       revealModel: {fileID: 1345925013200305679, guid: eb0446e32efea1d4e9eba5441960d922, type: 3}
       puzzlePieces:
       - {fileID: 7034591379249040498, guid: b79b0dd51563a5240a225eb78ca93d3b, type: 3}
@@ -378,6 +390,7 @@ MonoBehaviour:
       noorCoinAmount: 250
       placementTimerDuration: 30
       gridFootprintOverride: {x: 0, y: 0}
+      revealSprite: {fileID: 21300000, guid: 072d53e7216ac9d489c555d8426eeed0, type: 3}
       revealModel: {fileID: 1607934284517318869, guid: 4e6e3fd54a0b3ec4a9be211bad7af1ae, type: 3}
       puzzlePieces:
       - {fileID: 4936926198609127595, guid: dd088da9a3c211d43be7c7ead8ba9586, type: 3}
@@ -408,6 +421,7 @@ MonoBehaviour:
       noorCoinAmount: 250
       placementTimerDuration: 30
       gridFootprintOverride: {x: 0, y: 0}
+      revealSprite: {fileID: 21300000, guid: bfc1d85305e76c345a69aea022612b30, type: 3}
       revealModel: {fileID: 3885799098493681840, guid: dbdba179e835bdb4eb0488ac7dff5141, type: 3}
       puzzlePieces:
       - {fileID: 2228382449652012507, guid: 6a24e6ba027c16646a567e4fd2478e06, type: 3}
@@ -436,6 +450,7 @@ MonoBehaviour:
       noorCoinAmount: 250
       placementTimerDuration: 30
       gridFootprintOverride: {x: 0, y: 0}
+      revealSprite: {fileID: 21300000, guid: 44ac1d2ba4b39d746b49e9a6bd1ae2b0, type: 3}
       revealModel: {fileID: 482112466970049797, guid: 6f7c9cdad69a1a04ab9d738025a5733b, type: 3}
       puzzlePieces:
       - {fileID: 3516102195318317144, guid: 97a40060f2795bc4a971efd6e8ae07e1, type: 3}
