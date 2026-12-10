@@ -14,6 +14,7 @@ public class MinimapMapBaker : EditorWindow
 {
     private const string MinimapLayerName = "Minimap";
     private const string DefaultOutputPath = "Assets/Minimap/JannahGarden_BakedMap.png";
+    private const string DefaultIllustratedPath = "Assets/Minimap/JannahGarden_IllustratedMinimap.png";
     private const string BakedMapObjectName = "Minimap Baked Map";
 
     private Terrain targetTerrain;
@@ -31,6 +32,63 @@ public class MinimapMapBaker : EditorWindow
         var window = GetWindow<MinimapMapBaker>("Minimap Map Baker");
         window.minSize = new Vector2(380f, 360f);
         window.InitializeDefaults();
+    }
+
+    [MenuItem("Tools/Jannah Garden/Minimap/Apply Illustrated Minimap")]
+    public static void ApplyIllustratedMinimap()
+    {
+        ApplyTextureAsset(DefaultIllustratedPath, 0.5f, -100);
+        OptimizeSceneCameras();
+    }
+
+    public static void ApplyTextureAsset(string assetPath, float spriteY = 0.5f, int sortingOrder = -100)
+    {
+        int minimapLayer = LayerMask.NameToLayer(MinimapLayerName);
+        if (minimapLayer < 0)
+        {
+            Debug.LogError($"[MinimapMapBaker] Layer '{MinimapLayerName}' does not exist in TagManager.");
+            return;
+        }
+
+        Terrain terrain = Terrain.activeTerrain != null
+            ? Terrain.activeTerrain
+            : Object.FindFirstObjectByType<Terrain>();
+        if (terrain == null || terrain.terrainData == null)
+        {
+            Debug.LogError("[MinimapMapBaker] No active Terrain found in the scene.");
+            return;
+        }
+
+        var importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+        if (importer == null)
+        {
+            Debug.LogError($"[MinimapMapBaker] Texture asset not found at '{assetPath}'.");
+            return;
+        }
+
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePixelsPerUnit = 100f;
+        importer.mipmapEnabled = true;
+        importer.wrapMode = TextureWrapMode.Clamp;
+        importer.filterMode = FilterMode.Bilinear;
+        importer.maxTextureSize = 2048;
+        importer.SaveAndReimport();
+
+        Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+        if (sprite == null)
+        {
+            Debug.LogError($"[MinimapMapBaker] Failed to load sprite at '{assetPath}'.");
+            return;
+        }
+
+        Vector3 terrainPos = terrain.transform.position;
+        Vector3 terrainSize = terrain.terrainData.size;
+        Vector3 center = terrainPos + new Vector3(terrainSize.x * 0.5f, 0f, terrainSize.z * 0.5f);
+        float maxSide = Mathf.Max(terrainSize.x, terrainSize.z);
+
+        PlaceBakedSpriteInScene(sprite, center, maxSide, minimapLayer, spriteY, sortingOrder);
+        Debug.Log($"[MinimapMapBaker] Applied '{assetPath}' to '{BakedMapObjectName}' aligned with terrain (center={center}, size={maxSide}).");
     }
 
     private void OnEnable()
@@ -199,11 +257,11 @@ public class MinimapMapBaker : EditorWindow
             return;
         }
 
-        PlaceBakedSpriteInScene(bakedSprite, center, maxSide, minimapLayer);
+        PlaceBakedSpriteInScene(bakedSprite, center, maxSide, minimapLayer, mapSpriteY, mapSortingOrder);
         Debug.Log($"[MinimapMapBaker] Baked map sprite to '{outputPath}' and placed '{BakedMapObjectName}' in scene.");
     }
 
-    private void PlaceBakedSpriteInScene(Sprite sprite, Vector3 worldCenter, float worldSize, int minimapLayer)
+    private static void PlaceBakedSpriteInScene(Sprite sprite, Vector3 worldCenter, float worldSize, int minimapLayer, float spriteY, int sortingOrder)
     {
         GameObject mapGo = GameObject.Find(BakedMapObjectName);
         if (mapGo == null)
@@ -217,13 +275,13 @@ public class MinimapMapBaker : EditorWindow
         }
 
         mapGo.layer = minimapLayer;
-        mapGo.transform.position = new Vector3(worldCenter.x, mapSpriteY, worldCenter.z);
+        mapGo.transform.position = new Vector3(worldCenter.x, spriteY, worldCenter.z);
         mapGo.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
 
         SpriteRenderer sr = mapGo.GetComponent<SpriteRenderer>();
         if (sr == null) sr = mapGo.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
-        sr.sortingOrder = mapSortingOrder;
+        sr.sortingOrder = sortingOrder;
         sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         sr.receiveShadows = false;
 
@@ -238,7 +296,7 @@ public class MinimapMapBaker : EditorWindow
         Selection.activeGameObject = mapGo;
     }
 
-    private void OptimizeSceneCameras()
+    private static void OptimizeSceneCameras()
     {
         int minimapLayer = LayerMask.NameToLayer(MinimapLayerName);
         if (minimapLayer < 0)
