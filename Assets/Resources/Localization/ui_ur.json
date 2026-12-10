@@ -1,4 +1,4 @@
-{
+﻿{
     "entries": [
         {
             "key": "shop.finish_placing_first",
@@ -1333,10 +1333,6 @@
             "value": "سفر روکیں"
         },
         {
-            "key": "interaction.orb_run_button",
-            "value": "اورب دوڑ"
-        },
-        {
             "key": "ride.camel",
             "value": "اونٹ"
         },
@@ -1423,6 +1419,14 @@
         {
             "key": "orb_run.note",
             "value": "اورب جمع کرنے کے لیے پیدل یا سواری پر اس میں سے گزریں"
+        },
+        {
+            "key": "orb_run.reward",
+            "value": "{0}"
+        },
+        {
+            "key": "orb_run.reward_note",
+            "value": "اشتہار دیکھ کر دوگنا کریں"
         },
         {
             "key": "orb_run.start",

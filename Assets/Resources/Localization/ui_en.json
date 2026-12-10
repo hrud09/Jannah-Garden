@@ -689,10 +689,6 @@
             "value": "stop travel"
         },
         {
-            "key": "interaction.orb_run_button",
-            "value": "orb run"
-        },
-        {
             "key": "ride.camel",
             "value": "camel"
         },
@@ -779,6 +775,14 @@
         {
             "key": "orb_run.note",
             "value": "Walk or ride through an orb to collect it"
+        },
+        {
+            "key": "orb_run.reward",
+            "value": "{0}"
+        },
+        {
+            "key": "orb_run.reward_note",
+            "value": "Double it with an ad"
         },
         {
             "key": "orb_run.start",

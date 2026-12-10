@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Linq;
 using TMPro;
 using UnityEditor;
@@ -6,6 +6,7 @@ using UnityEditor.Animations;
 using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
@@ -16,7 +17,11 @@ using UnityEngine.UI;
 /// its up and down arrows, and its teal knob, in the bottom-right corner as the joystick's mirror.</item>
 /// <item><b>Ride Prompt Panel</b> — the popup for ride ads, Auto Travel and the Orb Run, copied from the
 /// treasure-box confirmation panel so it matches the other popups.</item>
-/// <item><b>Orb Run HUD</b> — orbs collected and time left, top centre, on a deep ribbon.</item>
+/// <item><b>Orb Run HUD</b> — the prize on offer, orbs collected and time left, top centre, on a deep
+/// ribbon.</item>
+/// <item><b>Orb Collect Burst</b> — the firework an orb bursts into: motes, a ring and a flash.</item>
+/// <item><b>Orb Run Edge Glow</b> — the full-screen edge gradient that flashes on every pick-up.</item>
+/// <item><b>Orb Run Start Button</b> — the corner button beside Pave Path that starts a run.</item>
 /// <item><b>Jungle Orb</b> prefab — the question-mark orb's glow without the question mark.</item>
 /// <item>Portrait icons of the camel, pegasus and orb, rendered from their prefabs.</item>
 /// <item><b>Ride Features</b> — the scene object holding <see cref="RideFeatures"/> and
@@ -34,6 +39,8 @@ public static class RideFeaturesBuilder
     private const string TreasurePanelPath = "Assets/Prefabs/UI/Tresure Box Open Confirmation Panel.prefab";
     private const string CamelPrefabPath = "Assets/3D Assets/Camel ypdate/Camel.prefab";
     private const string PegasusPrefabPath = "Assets/3D Assets/Unity_Export_Pegasus/Pegasus.prefab";
+    private const string VfxFolder = "Assets/2D Assets/VFX";
+    private const string MaterialFolder = "Assets/Materials";
     private const string FontPath = "Assets/Packs and Plugins/GUI-CasualFantasy/ResourcesData/Fonts/TMP_LINESeedSans.asset";
 
     private static readonly Color Cream = new Color32(0xFA, 0xF6, 0xEE, 0xFF);
@@ -63,7 +70,9 @@ public static class RideFeaturesBuilder
 
         RidePromptPanel panel = BuildPromptPanel(popUp);
         AltitudeStick stick = BuildAltitudeStick(buttons);
-        (GameObject hudRoot, TMP_Text count, TMP_Text timer) = BuildOrbHud(hud, orbIcon);
+        OrbHud orbHud = BuildOrbHud(hud, orbIcon, coinIcon);
+        BuildEdgeGlow(hud);
+        Button startButton = BuildStartButton(buttons, orbIcon);
 
         GameObject managers = GameObject.Find("All Managing Scripts");
         Transform parent = managers != null ? managers.transform : null;
@@ -79,15 +88,25 @@ public static class RideFeaturesBuilder
 
         JungleOrbRun run = GetOrAdd<JungleOrbRun>(hub);
         run.orbPrefab = orbPrefab;
-        run.hud = hudRoot;
-        run.countText = count;
-        run.timerText = timer;
+        run.hud = orbHud.Root;
+        run.countText = orbHud.Count;
+        run.timerText = orbHud.Timer;
+        run.rewardText = orbHud.Reward;
+        run.rewardNote = orbHud.RewardNote;
+
+        BuildBurst(hub);
+
+        // The watcher lives here, not on the button: the button is off most of the game, and an object
+        // that is off runs no code, so it could never switch itself back on.
+        OrbRunStartButton starter = GetOrAdd<OrbRunStartButton>(hub);
+        starter.button = startButton;
+        EditorUtility.SetDirty(starter);
 
         EditorUtility.SetDirty(features);
         EditorUtility.SetDirty(run);
         EditorSceneManager.MarkSceneDirty(hub.scene);
         AssetDatabase.SaveAssets();
-        Debug.Log("[RideFeaturesBuilder] Built the altitude stick, ride prompt panel, Orb Run HUD, Jungle Orb and icons. Save the scene.");
+        Debug.Log("[RideFeaturesBuilder] Built the altitude stick, ride prompt panel, Orb Run HUD and start button, the collect burst and edge glow, the Jungle Orb and the icons. Save the scene.");
     }
 
     // ─── Altitude stick ─────────────────────────────────────────────────────────
@@ -235,26 +254,85 @@ public static class RideFeaturesBuilder
 
     // ─── Orb Run HUD ────────────────────────────────────────────────────────────
 
-    private static (GameObject, TMP_Text, TMP_Text) BuildOrbHud(Transform canvas, Sprite orbIcon)
+    /// <summary>The pieces of the Orb Run HUD the run drives.</summary>
+    private readonly struct OrbHud
+    {
+        public readonly GameObject Root;
+        public readonly TMP_Text Count, Timer, Reward, RewardNote;
+
+        public OrbHud(GameObject root, TMP_Text count, TMP_Text timer, TMP_Text reward, TMP_Text rewardNote)
+        {
+            Root = root; Count = count; Timer = timer; Reward = reward; RewardNote = rewardNote;
+        }
+    }
+
+    /// <summary>
+    /// The HUD along the top of the screen while a run is on: the prize on a ribbon of its own, with the
+    /// orbs collected and the time left under it.
+    ///
+    /// <para>The prize sits above rather than beside the count because it is the one line that never
+    /// changes during a run — it is the reason the player is running, and it stays legible while the two
+    /// numbers under it tick.</para>
+    /// </summary>
+    private static OrbHud BuildOrbHud(Transform canvas, Sprite orbIcon, Sprite coinIcon)
     {
         DestroyChild(canvas, "Orb Run HUD");
         var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
 
-        var root = new GameObject("Orb Run HUD", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var root = new GameObject("Orb Run HUD", typeof(RectTransform));
         var rt = (RectTransform)root.transform;
         rt.SetParent(canvas, false);
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
         rt.pivot = new Vector2(0.5f, 1f);
         rt.anchoredPosition = new Vector2(0f, -28f);
-        rt.sizeDelta = new Vector2(460f, 100f);
-        var bg = root.GetComponent<Image>();
+        rt.sizeDelta = new Vector2(460f, 206f);
+
+        // ── Prize ribbon ──
+        var prize = new GameObject("Prize", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var prt = (RectTransform)prize.transform;
+        prt.SetParent(rt, false);
+        prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 1f);
+        prt.pivot = new Vector2(0.5f, 1f);
+        prt.anchoredPosition = Vector2.zero;
+        prt.sizeDelta = new Vector2(400f, 96f);
+        var pbg = prize.GetComponent<Image>();
+        pbg.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(KitFolder + "/jg_ribbon_deep.png");
+        pbg.type = Image.Type.Sliced;
+        pbg.raycastTarget = false;
+
+        var coin = new GameObject("Coin Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var crt = (RectTransform)coin.transform;
+        crt.SetParent(prt, false);
+        crt.anchorMin = crt.anchorMax = crt.pivot = new Vector2(0.5f, 0.5f);
+        crt.anchoredPosition = new Vector2(-70f, 14f);
+        crt.sizeDelta = new Vector2(60f, 60f);
+        var cimg = coin.GetComponent<Image>();
+        cimg.sprite = coinIcon;
+        cimg.preserveAspect = true;
+        cimg.raycastTarget = false;
+
+        // Coin then figure, as a centred pair: the icon ends at -40 and the figure starts at -25.
+        TMP_Text reward = MakeText(prt, "Reward Text", font, 40f, new Vector2(75f, 14f), new Vector2(200f, 56f), Gold);
+        reward.alignment = TextAlignmentOptions.Left;
+        TMP_Text rewardNote = MakeText(prt, "Reward Note", font, 24f, new Vector2(0f, -28f), new Vector2(380f, 34f),
+                                       new Color(Cream.r, Cream.g, Cream.b, 0.75f));
+
+        // ── Count and clock ──
+        var bar = new GameObject("Progress", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var brt = (RectTransform)bar.transform;
+        brt.SetParent(rt, false);
+        brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 1f);
+        brt.pivot = new Vector2(0.5f, 1f);
+        brt.anchoredPosition = new Vector2(0f, -106f);
+        brt.sizeDelta = new Vector2(460f, 100f);
+        var bg = bar.GetComponent<Image>();
         bg.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(KitFolder + "/jg_ribbon_deep.png");
         bg.type = Image.Type.Sliced;
         bg.raycastTarget = false;
 
         var icon = new GameObject("Orb Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         var irt = (RectTransform)icon.transform;
-        irt.SetParent(rt, false);
+        irt.SetParent(brt, false);
         irt.anchorMin = irt.anchorMax = irt.pivot = new Vector2(0.5f, 0.5f);
         irt.anchoredPosition = new Vector2(-165f, 2f);
         irt.sizeDelta = new Vector2(78f, 78f);
@@ -263,22 +341,24 @@ public static class RideFeaturesBuilder
         iimg.preserveAspect = true;
         iimg.raycastTarget = false;
 
-        TMP_Text count = MakeText(rt, "Count Text", font, 44f, new Vector2(-45f, 4f), new Vector2(170f, 70f), Cream);
+        TMP_Text count = MakeText(brt, "Count Text", font, 44f, new Vector2(-45f, 4f), new Vector2(170f, 70f), Cream);
         var divider = new GameObject("Divider", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         var drt = (RectTransform)divider.transform;
-        drt.SetParent(rt, false);
+        drt.SetParent(brt, false);
         drt.anchorMin = drt.anchorMax = drt.pivot = new Vector2(0.5f, 0.5f);
         drt.anchoredPosition = new Vector2(50f, 2f);
         drt.sizeDelta = new Vector2(3f, 50f);
         divider.GetComponent<Image>().color = new Color(Gold.r, Gold.g, Gold.b, 0.8f);
         divider.GetComponent<Image>().raycastTarget = false;
-        TMP_Text timer = MakeText(rt, "Timer Text", font, 40f, new Vector2(135f, 4f), new Vector2(150f, 70f), Cream);
+        TMP_Text timer = MakeText(brt, "Timer Text", font, 40f, new Vector2(135f, 4f), new Vector2(150f, 70f), Cream);
 
         LocalizedRendering.SetPlainText(count, "0 / 10");
         LocalizedRendering.SetPlainText(timer, "4:00");
+        LocalizedRendering.SetPlainText(reward, "50");
+        LocalizedRendering.SetPlainText(rewardNote, "Double it with an ad");
 
         root.SetActive(false);
-        return (root, count, timer);
+        return new OrbHud(root, count, timer, reward, rewardNote);
     }
 
     private static TMP_Text MakeText(RectTransform parent, string name, TMP_FontAsset font, float size,
@@ -298,6 +378,348 @@ public static class RideFeaturesBuilder
         t.textWrappingMode = TextWrappingModes.NoWrap;
         t.raycastTarget = false;
         return t;
+    }
+
+    // ─── Edge glow ──────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// The full-screen edge gradient an Orb Run flashes. It is drawn last in the HUD canvas so it sits
+    /// over the numbers, and never hit-tested, so it cannot swallow a tap.
+    /// </summary>
+    private static void BuildEdgeGlow(Transform canvas)
+    {
+        DestroyChild(canvas, "Orb Run Edge Glow");
+
+        var go = new GameObject("Orb Run Edge Glow", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(canvas, false);
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
+        rt.SetAsLastSibling();
+
+        var img = go.GetComponent<Image>();
+        img.sprite = EdgeGradientSprite();
+        img.type = Image.Type.Simple;
+        img.raycastTarget = false;
+        img.color = new Color(1f, 1f, 1f, 0f);
+        img.enabled = false;
+
+        var glow = go.AddComponent<OrbRunEdgeGlow>();
+        glow.image = img;
+    }
+
+    /// <summary>
+    /// A white square that is opaque at the frame and clear in the middle, so tinting the image tints
+    /// the edge of the screen. Written once and reused.
+    /// </summary>
+    private static Sprite EdgeGradientSprite()
+    {
+        string path = VfxFolder + "/jg_edge_glow.png";
+        var existing = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        if (existing != null) return existing;
+
+        EnsureFolder(VfxFolder);
+
+        const int size = 256;
+        // How far in from the edge the glow reaches, as a fraction of the shorter side.
+        const float reach = 0.3f;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float u = (x + 0.5f) / size, v = (y + 0.5f) / size;
+                // Distance to the nearest edge, 0 at the frame and 0.5 in the middle.
+                float edge = Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v));
+                float t = Mathf.Clamp01(1f - edge / reach);
+                // Squared so the glow hugs the frame instead of washing across the screen.
+                byte a = (byte)Mathf.RoundToInt(t * t * 255f);
+                pixels[y * size + x] = new Color32(255, 255, 255, a);
+            }
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply();
+        File.WriteAllBytes(path, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+
+        AssetDatabase.ImportAsset(path);
+        var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.alphaIsTransparency = true;
+        importer.mipmapEnabled = false;
+        importer.wrapMode = TextureWrapMode.Clamp;
+        importer.maxTextureSize = 256;
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+    }
+
+    // ─── Start button ───────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// The Orb Run button, placed in the corner beside Pave Path by copying that button, so it carries
+    /// the same art, size and anchoring however the canvas is scaled — only its x shifts, by one button
+    /// width plus the gap the paving button itself leaves against the shop.
+    /// </summary>
+    private static Button BuildStartButton(Transform buttons, Sprite orbIcon)
+    {
+        RectTransform pave = FindInScene("Pave Path Button");
+        Transform parent = pave != null ? pave.parent : buttons;
+        DestroyChild(parent, "Orb Run Start Button");
+        DestroyChild(buttons, "Orb Run Start Button");
+
+        if (pave == null)
+        {
+            Debug.LogWarning("[RideFeaturesBuilder] No 'Pave Path Button' in the scene — run " +
+                             "Jannah > Roads > Build Road Paving first, then this again, so the Orb Run " +
+                             "button can be placed beside it.");
+            return null;
+        }
+
+        var clone = (GameObject)Object.Instantiate(pave.gameObject, parent);
+        clone.name = "Orb Run Start Button";
+        var rt = (RectTransform)clone.transform;
+        Vector2 size = pave.rect.size;
+        rt.anchoredPosition = pave.anchoredPosition - new Vector2(size.x + 20f, 0f);
+        rt.SetSiblingIndex(pave.GetSiblingIndex());
+
+        // The copy must not inherit the paving panel's wiring, or opening the Orb Run would also open
+        // the stone tray.
+        var button = clone.GetComponent<Button>();
+        if (button != null) ClearPersistent(button);
+
+        Transform icon = clone.transform.Find("Icon");
+        if (icon != null && icon.TryGetComponent(out Image iconImage) && orbIcon != null)
+        {
+            iconImage.sprite = orbIcon;
+            iconImage.preserveAspect = true;
+        }
+
+        clone.SetActive(false);
+        return button;
+    }
+
+    // ─── Collect burst ──────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// The firework an orb bursts into. Two world-space systems that never play on their own — the run
+    /// moves them to the burst point and emits — plus a light that flashes with them. Nothing here is
+    /// instantiated per burst, so a full field costs no allocation.
+    /// </summary>
+    private static void BuildBurst(GameObject hub)
+    {
+        DestroyChild(hub.transform, "Orb Collect Burst");
+
+        var root = new GameObject("Orb Collect Burst");
+        root.transform.SetParent(hub.transform, false);
+
+        Material moteMaterial = BurstMaterial("Orb Burst Mote", DotSprite());
+        Material ringMaterial = BurstMaterial("Orb Burst Ring", RingSprite());
+
+        ParticleSystem motes = BurstSystem(root.transform, "Motes", moteMaterial);
+        ParticleSystem.MainModule m = motes.main;
+        m.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.75f);
+        m.startSpeed = new ParticleSystem.MinMaxCurve(3.5f, 7f);
+        m.startSize = new ParticleSystem.MinMaxCurve(0.14f, 0.3f);
+        m.gravityModifier = 0.35f;
+        m.startColor = new ParticleSystem.MinMaxGradient(
+            new Color(1f, 0.87f, 0.48f), new Color(0.47f, 0.93f, 0.74f));
+        m.maxParticles = 400;
+
+        // Thrown out as a cone along the blast, so the burst reads as the orb carrying on forward.
+        ParticleSystem.ShapeModule shape = motes.shape;
+        shape.enabled = true;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 55f;
+        shape.radius = 0.12f;
+
+        ParticleSystem.LimitVelocityOverLifetimeModule drag = motes.limitVelocityOverLifetime;
+        drag.enabled = true;
+        drag.dampen = 0.22f;
+
+        ParticleSystem.SizeOverLifetimeModule moteSize = motes.sizeOverLifetime;
+        moteSize.enabled = true;
+        moteSize.size = new ParticleSystem.MinMaxCurve(1f, Shrink());
+
+        ParticleSystem.ColorOverLifetimeModule moteFade = motes.colorOverLifetime;
+        moteFade.enabled = true;
+        moteFade.color = new ParticleSystem.MinMaxGradient(FadeOut());
+
+        ParticleSystem ring = BurstSystem(root.transform, "Ring", ringMaterial);
+        ParticleSystem.MainModule rm = ring.main;
+        rm.startLifetime = 0.4f;
+        rm.startSpeed = 0f;
+        rm.startSize = 0.6f;
+        rm.gravityModifier = 0f;
+        rm.startColor = new Color(0.86f, 0.98f, 0.88f);
+        rm.maxParticles = 16;
+
+        ParticleSystem.SizeOverLifetimeModule ringSize = ring.sizeOverLifetime;
+        ringSize.enabled = true;
+        ringSize.size = new ParticleSystem.MinMaxCurve(5f, Grow());
+
+        ParticleSystem.ColorOverLifetimeModule ringFade = ring.colorOverLifetime;
+        ringFade.enabled = true;
+        ringFade.color = new ParticleSystem.MinMaxGradient(FadeOut());
+
+        var lightGo = new GameObject("Flash");
+        lightGo.transform.SetParent(root.transform, false);
+        var light = lightGo.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.range = 9f;
+        light.color = new Color(1f, 0.9f, 0.6f);
+        light.shadows = LightShadows.None;
+        light.enabled = false;
+
+        var burst = root.AddComponent<OrbCollectBurst>();
+        burst.motes = motes;
+        burst.ring = ring;
+        burst.flash = light;
+    }
+
+    /// <summary>A system that sits still and waits to be emitted from.</summary>
+    private static ParticleSystem BurstSystem(Transform parent, string name, Material material)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        var ps = go.AddComponent<ParticleSystem>();
+
+        ParticleSystem.MainModule main = ps.main;
+        main.loop = false;
+        main.playOnAwake = false;
+        // World space: a burst that has gone off stays where it went off, even though the system itself
+        // is moved to the next orb straight afterwards.
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+        ParticleSystem.EmissionModule emission = ps.emission;
+        emission.enabled = false;
+
+        var renderer = go.GetComponent<ParticleSystemRenderer>();
+        renderer.renderMode = ParticleSystemRenderMode.Billboard;
+        renderer.sharedMaterial = material;
+        renderer.alignment = ParticleSystemRenderSpace.View;
+        renderer.shadowCastingMode = ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
+        renderer.sortingOrder = 10;
+        return ps;
+    }
+
+    private static AnimationCurve Shrink() =>
+        new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.35f, 0.9f), new Keyframe(1f, 0f));
+
+    private static AnimationCurve Grow() =>
+        new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(1f, 1f));
+
+    private static Gradient FadeOut()
+    {
+        var g = new Gradient();
+        g.SetKeys(
+            new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.85f, 0.45f), new GradientAlphaKey(0f, 1f) });
+        return g;
+    }
+
+    /// <summary>
+    /// An additive unlit particle material. Additive and unlit on purpose: the garden's phone render
+    /// path has no depth texture, so soft particles are off and nothing here may want one.
+    /// </summary>
+    private static Material BurstMaterial(string name, Sprite sprite)
+    {
+        EnsureFolder(MaterialFolder);
+        string path = MaterialFolder + "/" + name + ".mat";
+
+        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (shader == null) shader = Shader.Find("Sprites/Default");
+
+        var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (material == null)
+        {
+            material = new Material(shader);
+            AssetDatabase.CreateAsset(material, path);
+        }
+        material.shader = shader;
+
+        if (sprite != null) material.mainTexture = sprite.texture;
+        if (material.HasProperty("_BaseMap") && sprite != null) material.SetTexture("_BaseMap", sprite.texture);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", Color.white);
+
+        // Transparent + additive, depth-write off, soft particles off.
+        if (material.HasProperty("_Surface")) material.SetFloat("_Surface", 1f);
+        if (material.HasProperty("_Blend")) material.SetFloat("_Blend", 1f);
+        if (material.HasProperty("_SrcBlend")) material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+        if (material.HasProperty("_DstBlend")) material.SetFloat("_DstBlend", (float)BlendMode.One);
+        if (material.HasProperty("_ZWrite")) material.SetFloat("_ZWrite", 0f);
+        if (material.HasProperty("_SoftParticlesEnabled")) material.SetFloat("_SoftParticlesEnabled", 0f);
+        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        material.DisableKeyword("_SOFTPARTICLES_ON");
+        material.renderQueue = (int)RenderQueue.Transparent;
+
+        EditorUtility.SetDirty(material);
+        return material;
+    }
+
+    /// <summary>A soft round mote: white, falling off to nothing at its rim.</summary>
+    private static Sprite DotSprite() => RadialSprite("jg_burst_dot", 0f);
+
+    /// <summary>A soft ring: brightest part-way out, clear at the centre and at the rim.</summary>
+    private static Sprite RingSprite() => RadialSprite("jg_burst_ring", 0.72f);
+
+    /// <summary>
+    /// A white radial sprite. <paramref name="peak"/> 0 makes a filled dot brightest at its centre;
+    /// above 0 it makes a ring brightest at that fraction of the radius.
+    /// </summary>
+    private static Sprite RadialSprite(string fileName, float peak)
+    {
+        string path = VfxFolder + "/" + fileName + ".png";
+        var existing = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        if (existing != null) return existing;
+
+        EnsureFolder(VfxFolder);
+
+        const int size = 128;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x + 0.5f) / size * 2f - 1f;
+                float dy = (y + 0.5f) / size * 2f - 1f;
+                float r = Mathf.Sqrt(dx * dx + dy * dy);
+
+                float a;
+                if (peak <= 0f)
+                {
+                    a = Mathf.Clamp01(1f - r);
+                    a *= a;
+                }
+                else
+                {
+                    // Falls away on both sides of the peak, and is clipped flat outside the circle.
+                    float width = Mathf.Min(peak, 1f - peak);
+                    a = r > 1f ? 0f : Mathf.Clamp01(1f - Mathf.Abs(r - peak) / width);
+                    a *= a;
+                }
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+            }
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply();
+        File.WriteAllBytes(path, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+
+        AssetDatabase.ImportAsset(path);
+        var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.alphaIsTransparency = true;
+        importer.mipmapEnabled = true;
+        importer.wrapMode = TextureWrapMode.Clamp;
+        importer.maxTextureSize = 128;
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
     // ─── Orb prefab ─────────────────────────────────────────────────────────────
@@ -472,6 +894,27 @@ public static class RideFeaturesBuilder
         importer.textureType = TextureImporterType.Sprite;
         importer.spriteImportMode = SpriteImportMode.Single;
         importer.SaveAndReimport();
+    }
+
+    /// <summary>Creates <paramref name="folder"/> (one level under an existing one) if it isn't there.</summary>
+    private static void EnsureFolder(string folder)
+    {
+        if (AssetDatabase.IsValidFolder(folder)) return;
+        int cut = folder.LastIndexOf('/');
+        AssetDatabase.CreateFolder(folder.Substring(0, cut), folder.Substring(cut + 1));
+    }
+
+    /// <summary>The first rect transform called <paramref name="name"/> anywhere in the open scene.</summary>
+    private static RectTransform FindInScene(string name)
+    {
+        foreach (GameObject root in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+        {
+            foreach (RectTransform rt in root.GetComponentsInChildren<RectTransform>(true))
+            {
+                if (rt.name == name) return rt;
+            }
+        }
+        return null;
     }
 
     private static void DestroyChild(Transform parent, string name)

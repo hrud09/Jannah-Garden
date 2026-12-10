@@ -1,4 +1,4 @@
-{
+﻿{
     "entries": [
         {
             "key": "shop.finish_placing_first",
@@ -1333,10 +1333,6 @@
             "value": "ভ্রমণ থামান"
         },
         {
-            "key": "interaction.orb_run_button",
-            "value": "অর্ব দৌড়"
-        },
-        {
             "key": "ride.camel",
             "value": "উট"
         },
@@ -1423,6 +1419,14 @@
         {
             "key": "orb_run.note",
             "value": "অর্ব সংগ্রহ করতে হেঁটে বা চড়ে তার মধ্য দিয়ে যান"
+        },
+        {
+            "key": "orb_run.reward",
+            "value": "{0}"
+        },
+        {
+            "key": "orb_run.reward_note",
+            "value": "বিজ্ঞাপন দেখে দ্বিগুণ করুন"
         },
         {
             "key": "orb_run.start",

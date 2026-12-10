@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 #if ENABLE_INPUT_SYSTEM
@@ -74,10 +74,6 @@ public class PlayersInteractionManager : MonoBehaviour
              "from the ad-carrying interaction button at start.")]
     public Button autoTravelButton;
 
-    [Tooltip("Shown beside Dismount while riding a camel in the jungle. Starts the Jungle Orb Run. Left empty, " +
-             "one is copied from the other interaction buttons at start.")]
-    public Button orbRunButton;
-
     [Tooltip("Shown beside Dismount/Auto Travel while riding a Pegasus. Watch an ad to fly to Cloud Blossom Island, " +
              "then tap again to return to Jannah Garden. Left empty, copied from the ad template button.")]
     public Button cloudTravelButton;
@@ -139,7 +135,6 @@ public class PlayersInteractionManager : MonoBehaviour
         RegisterButton(rideInteractButton, OnRideButtonClicked);
         RegisterButton(dismountButton, OnLandOrDismountButtonClicked);
         RegisterButton(autoTravelButton, OnAutoTravelButtonClicked);
-        RegisterButton(orbRunButton, OnOrbRunButtonClicked);
         RegisterButton(cloudTravelButton, OnCloudTravelButtonClicked);
 
         EnsurePlacedItemActionsUI();
@@ -154,7 +149,6 @@ public class PlayersInteractionManager : MonoBehaviour
         UnregisterButton(rideInteractButton, OnRideButtonClicked);
         UnregisterButton(dismountButton, OnLandOrDismountButtonClicked);
         UnregisterButton(autoTravelButton, OnAutoTravelButtonClicked);
-        UnregisterButton(orbRunButton, OnOrbRunButtonClicked);
         UnregisterButton(cloudTravelButton, OnCloudTravelButtonClicked);
 
         if (Instance == this) Instance = null;
@@ -264,11 +258,6 @@ public class PlayersInteractionManager : MonoBehaviour
             }),
             null, null,
             null);
-    }
-
-    private void OnOrbRunButtonClicked()
-    {
-        if (rider != null && JungleOrbRun.Instance != null) JungleOrbRun.Instance.Offer(rider);
     }
 
     private void OnCloudTravelButtonClicked()
@@ -385,12 +374,6 @@ public class PlayersInteractionManager : MonoBehaviour
             _autoTravelAdIcon = adIcon != null ? adIcon.gameObject : null;
         }
 
-        if (orbRunButton == null)
-        {
-            orbRunButton = CopyButton(template, "Orb Run Button", "interaction.orb_run_button", "orb run",
-                                      step * 1.2f);
-        }
-
         if (cloudTravelButton == null)
         {
             Button adTemplate = treasureBoxInteractButton != null ? treasureBoxInteractButton : template;
@@ -469,13 +452,12 @@ public class PlayersInteractionManager : MonoBehaviour
     private readonly System.Collections.Generic.List<Button> _rideRow = new System.Collections.Generic.List<Button>(4);
 
     /// <summary>
-    /// Lines up whichever riding buttons are showing (Orb Run, Dismount, Auto Travel, Cloud Travel) side by side,
+    /// Lines up whichever riding buttons are showing (Dismount, Auto Travel, Cloud Travel) side by side,
     /// centred where Dismount sits, so none overlaps whatever else is on screen.
     /// </summary>
     private void LayoutRideRow()
     {
         _rideRow.Clear();
-        if (orbRunButton != null && orbRunButton.gameObject.activeSelf) _rideRow.Add(orbRunButton);
         if (dismountButton != null && dismountButton.gameObject.activeSelf) _rideRow.Add(dismountButton);
         if (autoTravelButton != null && autoTravelButton.gameObject.activeSelf) _rideRow.Add(autoTravelButton);
         if (cloudTravelButton != null && cloudTravelButton.gameObject.activeSelf) _rideRow.Add(cloudTravelButton);
@@ -836,9 +818,6 @@ public class PlayersInteractionManager : MonoBehaviour
         ShowOnly(cloudTravelButton, showCloudButton ? cloudTravelButton : null);
         UpdateCloudTravelLabel(onCloud);
 
-        bool canOrbRun = canRideAction && !cloudLocked && JungleOrbRun.Instance != null && JungleOrbRun.Instance.CanOffer(rider);
-        ShowOnly(orbRunButton, canOrbRun ? orbRunButton : null);
-
         LayoutRideRow();
 
         // The altitude stick stays up for as long as the player rides something that flies, unless
@@ -1021,7 +1000,6 @@ public class PlayersInteractionManager : MonoBehaviour
         HideAllButtons();
         ShowOnly(dismountButton, null);
         ShowOnly(autoTravelButton, null);
-        ShowOnly(orbRunButton, null);
         ShowOnly(cloudTravelButton, null);
         SetAltitudeStick(false);
     }

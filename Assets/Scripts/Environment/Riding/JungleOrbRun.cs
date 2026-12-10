@@ -3,14 +3,19 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// The Jungle Orb Run: a mini-game played on camelback in the jungle.
+/// The Jungle Orb Run: a mini-game played on foot or on camelback in the jungle.
 ///
-/// <para>Whenever the player is in the jungle (on foot or riding) a field of <see cref="orbCount"/>
-/// glowing orbs is laid out around them. Walking or riding through an orb collects it; the first one
-/// collected starts a <see cref="timeLimit"/>-second timer. Collecting every orb in time wins
-/// <see cref="rewardCoins"/> Noor Coins, with the offer to double them by watching an ad. When time runs
-/// out the field is cleared and, after a short pause, a fresh one is laid out. Riding a camel also puts an
-/// "Orb Run" button beside Dismount that lays out a fresh field and starts the clock straight away.</para>
+/// <para>It never starts on its own. Standing or riding in the jungle puts an Orb Run button in the
+/// corner beside Pave Path (<see cref="OrbRunStartButton"/>); pressing it lays a field of
+/// <see cref="orbCount"/> glowing orbs around the player and starts the <see cref="timeLimit"/>-second
+/// clock straight away. Walking or riding through an orb blasts it out in front of the player, where it
+/// bursts. Collecting every orb in time wins <see cref="rewardCoins"/> Noor Coins, with the offer to
+/// double them by watching an ad; running out of time, or leaving the jungle, ends the run.</para>
+///
+/// <para>While a run is on, the prize is on screen the whole time — the HUD carries the coins at stake
+/// above the count and clock — and every orb collected flashes
+/// <see cref="OrbRunEdgeGlow">a glow around the edge of the screen</see>, which turns to a red pulse
+/// over the last ten seconds.</para>
 ///
 /// <para>Orbs are placed among the trees (not only on the road) within <see cref="fieldRadius"/> of the
 /// player, never inside a tree, rock or any other collider, off water and steep slopes, spread apart and
@@ -34,11 +39,14 @@ public class JungleOrbRun : MonoBehaviour
     [Range(3, 40)]
     public int orbCount = 20;
 
-    [Tooltip("Time allowed for one run (seconds), counted from the first orb collected.")]
+    [Tooltip("Time allowed for one run (seconds), counted from the moment the player starts it.")]
     public float timeLimit = 60f;
 
     [Tooltip("Noor Coins for collecting every orb (doubled by watching an ad).")]
     public int rewardCoins = 50;
+
+    [Tooltip("Seconds left when the clock and the screen edge turn urgent.")]
+    public float urgentSeconds = 10f;
 
     [Tooltip("How close (metres, measured flat) the player, or their mount's back, must pass to collect an orb.")]
     public float collectRadius = 2.5f;
@@ -59,10 +67,7 @@ public class JungleOrbRun : MonoBehaviour
     [Tooltip("Free space needed around an orb (metres) — keeps orbs out of trees, rocks and props.")]
     public float clearance = 1.5f;
 
-    [Tooltip("Seconds after a run ends (won or timed out) before a fresh field is laid out.")]
-    public float respawnDelay = 8f;
-
-    [Tooltip("An untouched field is cleared once the player has been out of the jungle this long (seconds).")]
+    [Tooltip("A run ends once the player has been out of the jungle this long (seconds).")]
     public float leaveJungleGrace = 3f;
 
     [Header("Art")]
@@ -74,10 +79,16 @@ public class JungleOrbRun : MonoBehaviour
     public TMP_Text countText;
     public TMP_Text timerText;
 
+    [Tooltip("The prize on offer, kept on screen for the whole run.")]
+    public TMP_Text rewardText;
+
+    [Tooltip("The 'double it with an ad' line under the prize. Localised here, not baked at build time.")]
+    public TMP_Text rewardNote;
+
     /// <summary>True while the clock is running.</summary>
     public bool IsRunning { get; private set; }
 
-    /// <summary>True while a field of orbs is out (waiting for the first pick-up, or mid-run).</summary>
+    /// <summary>True while a field of orbs is out.</summary>
     public bool HasField => _orbs.Count > 0 || IsRunning;
 
     private readonly List<GameObject> _orbs = new List<GameObject>();
@@ -87,9 +98,9 @@ public class JungleOrbRun : MonoBehaviour
     private int _collected;
     private int _total;
     private int _lastSecond = -1;
-    private float _nextFieldTime;
     private float _outOfJungleSince = -1f;
     private float _nextPlayerLookup;
+    private bool _urgent;
 
     private void Awake()
     {
@@ -102,25 +113,28 @@ public class JungleOrbRun : MonoBehaviour
         if (hud != null) hud.SetActive(false);
     }
 
-    /// <summary>Whether the Orb Run button belongs on screen: riding a camel (not a flier) in the jungle.</summary>
-    public bool CanOffer(AnimalRider rider)
+    /// <summary>
+    /// Whether the Orb Run button belongs on screen: in the jungle, nothing already running, and not
+    /// being steered by Auto Travel.
+    /// </summary>
+    public bool CanStart()
     {
-        if (IsRunning || rider == null || !rider.IsRiding || rider.IsTransitioning) return false;
-        if (_collected > 0) return false; // A field is mid-collection (the clock starts on the first orb).
-        if (rider.Mount == null || rider.Mount.canFly) return false;
-        if (rider.Driver != null) return false; // Not during Auto Travel.
-        return RideRoutes.InJungle(rider.Mount.transform.position);
+        if (HasField) return false;
+        if (!ResolveCollector(out Vector3 collector, out _, out bool autoDriven)) return false;
+        if (autoDriven) return false;
+        if (_rider != null && _rider.IsTransitioning) return false;
+        return RideRoutes.InJungle(collector);
     }
 
     /// <summary>Shows the rules and a Start button.</summary>
-    public void Offer(AnimalRider rider)
+    public void Offer()
     {
-        if (!CanOffer(rider)) return;
+        if (!CanStart()) return;
 
         RidePromptPanel panel = RidePromptPanel.Instance;
         if (panel == null)
         {
-            Begin(rider);
+            Begin();
             return;
         }
 
@@ -130,31 +144,31 @@ public class JungleOrbRun : MonoBehaviour
             RideFeatures.Loc("orb_run.body", orbCount, Mathf.RoundToInt(timeLimit), rewardCoins),
             RideFeatures.Loc("orb_run.note"),
             features != null ? features.orbIcon : null,
-            RideFeatures.Loc("orb_run.start"), false, () => Begin(rider),
+            RideFeatures.Loc("orb_run.start"), false, () => Begin(),
             RideFeatures.Loc("orb_run.not_now"), null,
             null);
     }
 
-    /// <summary>Lays out a fresh field around the camel and starts the clock straight away.</summary>
-    public void Begin(AnimalRider rider)
+    /// <summary>Lays a fresh field around the player and starts the clock straight away.</summary>
+    public void Begin()
     {
-        if (!CanOffer(rider)) return;
-        _rider = rider;
-        if (!LayField(rider.Mount.transform.position, false)) return;
+        if (!CanStart()) return;
+        if (!ResolveCollector(out Vector3 collector, out _, out _)) return;
+        if (!LayField(collector)) return;
         StartClock();
         RideFeatures.Toast(RideFeatures.Loc("orb_run.go"), ToastTone.Info);
     }
 
     /// <summary>
-    /// Places <see cref="orbCount"/> orbs around <paramref name="centre"/> and shows the HUD with the full
-    /// time still on it. False (with a toast unless <paramref name="quiet"/>) when there was no room.
+    /// Places <see cref="orbCount"/> orbs around <paramref name="centre"/> and shows the HUD. False
+    /// (with a toast) when there was no room.
     /// </summary>
-    private bool LayField(Vector3 centre, bool quiet)
+    private bool LayField(Vector3 centre)
     {
         List<Vector3> spots = PickSpots(centre);
         if (spots.Count < 3)
         {
-            if (!quiet) RideFeatures.Toast(RideFeatures.Loc("orb_run.no_spots"), ToastTone.Warning);
+            RideFeatures.Toast(RideFeatures.Loc("orb_run.no_spots"), ToastTone.Warning);
             return false;
         }
 
@@ -168,6 +182,7 @@ public class JungleOrbRun : MonoBehaviour
         _outOfJungleSince = -1f;
 
         if (hud != null) UIToggleMotion.SetActive(hud, true, 0f, new Vector2(0f, 40f));
+        RefreshReward();
         RefreshHud(true);
         GameSfx.Play(SoundEffect.OrbAppear);
         return true;
@@ -178,27 +193,14 @@ public class JungleOrbRun : MonoBehaviour
         _endTime = Time.time + timeLimit;
         _lastSecond = -1;
         IsRunning = true;
+        SetUrgent(false);
         RefreshHud(true);
     }
 
     private void Update()
     {
-        if (!ResolveCollector(out Vector3 collector, out bool autoDriven)) return;
-
-        bool inJungle = RideRoutes.InJungle(collector);
-
-        // No field out: lay one when the player is in the jungle and the pause after the last run is over.
-        if (!HasField)
-        {
-            if (inJungle && !autoDriven && Time.time >= _nextFieldTime)
-            {
-                if (LayField(collector, true))
-                    RideFeatures.Toast(RideFeatures.Loc("orb_run.field_hint", _total, Mathf.RoundToInt(timeLimit)), ToastTone.Info);
-                else
-                    _nextFieldTime = Time.time + respawnDelay; // No room here; try again in a bit.
-            }
-            return;
-        }
+        if (!HasField) return;
+        if (!ResolveCollector(out Vector3 collector, out Vector3 forward, out bool autoDriven)) return;
 
         if (IsRunning && Time.time >= _endTime)
         {
@@ -206,16 +208,13 @@ public class JungleOrbRun : MonoBehaviour
             return;
         }
 
-        // An untouched field is tidied away once the player has left the jungle for a moment.
-        if (!IsRunning)
+        // Walking out of the jungle gives up the run, after a moment's grace for clipping an edge.
+        if (RideRoutes.InJungle(collector)) _outOfJungleSince = -1f;
+        else if (_outOfJungleSince < 0f) _outOfJungleSince = Time.time;
+        else if (Time.time - _outOfJungleSince > leaveJungleGrace)
         {
-            if (inJungle) _outOfJungleSince = -1f;
-            else if (_outOfJungleSince < 0f) _outOfJungleSince = Time.time;
-            else if (Time.time - _outOfJungleSince > leaveJungleGrace)
-            {
-                ClearField();
-                return;
-            }
+            End(RideFeatures.Loc("orb_run.abandoned"));
+            return;
         }
 
         // Auto Travel steers on its own: it doesn't get to pick orbs up for the player.
@@ -231,9 +230,8 @@ public class JungleOrbRun : MonoBehaviour
                 d.y = 0f;
                 if (d.magnitude > collectRadius || vertical > collectHeight) continue;
 
-                Collect(orb);
+                Collect(orb, collector, forward);
                 _orbs.RemoveAt(i);
-                if (!IsRunning) StartClock(); // The first orb starts the clock.
             }
         }
 
@@ -243,12 +241,14 @@ public class JungleOrbRun : MonoBehaviour
     }
 
     /// <summary>
-    /// Where pick-ups are measured from: the mount's back while riding, otherwise the player's body.
-    /// <paramref name="autoDriven"/> is true while Auto Travel is steering.
+    /// Where pick-ups are measured from and which way the player is facing: the mount's back and heading
+    /// while riding, otherwise the player's body. <paramref name="autoDriven"/> is true while Auto Travel
+    /// is steering.
     /// </summary>
-    private bool ResolveCollector(out Vector3 collector, out bool autoDriven)
+    private bool ResolveCollector(out Vector3 collector, out Vector3 forward, out bool autoDriven)
     {
         collector = default;
+        forward = Vector3.forward;
         autoDriven = false;
 
         if ((_player == null || _rider == null) && Time.unscaledTime >= _nextPlayerLookup)
@@ -267,20 +267,23 @@ public class JungleOrbRun : MonoBehaviour
         if (_rider != null && _rider.IsRiding && _rider.Mount != null)
         {
             collector = _rider.Mount.SeatPosition;
+            forward = _rider.Mount.transform.forward;
             autoDriven = _rider.Driver != null;
             return true;
         }
 
         if (_player == null) return false;
         collector = _player.position + Vector3.up * 1f;
+        forward = _player.forward;
         return true;
     }
 
-    private void Collect(GameObject orb)
+    private void Collect(GameObject orb, Vector3 collector, Vector3 forward)
     {
         _collected++;
         GameSfx.PlayAt(SoundEffect.OrbCollect, orb.transform.position);
-        if (orb.TryGetComponent(out JungleOrb jungleOrb)) jungleOrb.Collect();
+        OrbRunEdgeGlow.Flash();
+        if (orb.TryGetComponent(out JungleOrb jungleOrb)) jungleOrb.Collect(collector, forward);
         else Destroy(orb);
     }
 
@@ -329,8 +332,8 @@ public class JungleOrbRun : MonoBehaviour
     }
 
     /// <summary>
-    /// Clears the field without a message (Auto Travel starting, scene teardown, tests). A fresh one is
-    /// laid out after <see cref="respawnDelay"/> if the player is still in the jungle.
+    /// Clears the field without a message (Auto Travel starting, scene teardown, tests). The player can
+    /// start a fresh run from the button whenever they like.
     /// </summary>
     public void Cancel()
     {
@@ -344,7 +347,8 @@ public class JungleOrbRun : MonoBehaviour
         _collected = 0;
         ClearOrbs();
         HideHud();
-        _nextFieldTime = Time.time + respawnDelay;
+        SetUrgent(false);
+        OrbRunEdgeGlow.Clear();
         _outOfJungleSince = -1f;
     }
 
@@ -353,6 +357,15 @@ public class JungleOrbRun : MonoBehaviour
     // ─── HUD ────────────────────────────────────────────────────────────────────
 
     private int _lastCollected = -1, _lastTotal = -1;
+
+    /// <summary>The prize is written once per run: it does not change while the orbs are being collected.</summary>
+    private void RefreshReward()
+    {
+        if (rewardText != null)
+            LocalizedRendering.SetPlainText(rewardText, RideFeatures.Loc("orb_run.reward", rewardCoins));
+        if (rewardNote != null)
+            LocalizedRendering.SetPlainText(rewardNote, RideFeatures.Loc("orb_run.reward_note", rewardCoins * 2));
+    }
 
     private void RefreshHud(bool force)
     {
@@ -364,16 +377,25 @@ public class JungleOrbRun : MonoBehaviour
             LocalizedRendering.SetPlainText(countText, _collected + " / " + _total);
         }
 
-        // Before the first pick-up the clock shows the full time it will start from.
+        // Before the clock starts (the frame the field is laid) it shows the full time it will run for.
         float remaining = IsRunning ? _endTime - Time.time : timeLimit;
         int left = Mathf.CeilToInt(Mathf.Max(0f, remaining));
+        SetUrgent(IsRunning && remaining <= urgentSeconds);
+
         if (timerText != null && (force || left != _lastSecond))
         {
             _lastSecond = left;
             LocalizedRendering.SetPlainText(timerText, (left / 60) + ":" + (left % 60).ToString("00"));
-            // The last ten seconds read in warm red.
-            timerText.color = IsRunning && left <= 10 ? new Color(0.96f, 0.55f, 0.45f) : new Color(0.98f, 0.96f, 0.93f);
+            // The last stretch reads in warm red, matching the edge of the screen.
+            timerText.color = _urgent ? new Color(0.96f, 0.55f, 0.45f) : new Color(0.98f, 0.96f, 0.93f);
         }
+    }
+
+    private void SetUrgent(bool urgent)
+    {
+        if (_urgent == urgent) return;
+        _urgent = urgent;
+        OrbRunEdgeGlow.SetUrgent(urgent);
     }
 
     private void HideHud()

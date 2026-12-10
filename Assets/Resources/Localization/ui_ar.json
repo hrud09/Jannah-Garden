@@ -1,4 +1,4 @@
-{
+﻿{
     "entries": [
         {
             "key": "shop.finish_placing_first",
@@ -1333,10 +1333,6 @@
             "value": "أوقف السفر"
         },
         {
-            "key": "interaction.orb_run_button",
-            "value": "سباق الكرات"
-        },
-        {
             "key": "ride.camel",
             "value": "الجمل"
         },
@@ -1423,6 +1419,14 @@
         {
             "key": "orb_run.note",
             "value": "امشِ أو اركب عبر الكرة لجمعها"
+        },
+        {
+            "key": "orb_run.reward",
+            "value": "{0}"
+        },
+        {
+            "key": "orb_run.reward_note",
+            "value": "ضاعِفها بمشاهدة إعلان"
         },
         {
             "key": "orb_run.start",
