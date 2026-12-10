@@ -133761,7 +133761,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6155909144145541424, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 393
+      value: 82.6
       objectReference: {fileID: 0}
     - target: {fileID: 6155909144145541424, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
       propertyPath: m_LocalPosition.z
@@ -142315,11 +142315,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CloudFlightPath
   entryHeight: 14
   waypoints:
-  - {x: 108.73688, y: 43.804245, z: 80.21026}
-  - {x: 35.78715, y: 115.82367, z: 178.64389}
-  - {x: 22.889389, y: 216.66095, z: 197.49065}
-  - {x: 59.0456, y: 405.74536, z: 186.94481}
-  - {x: 105.24393, y: 390.9017, z: 268.71045}
+  - {x: 75.71335, y: 43.804245, z: 146.25732}
+  - {x: 47.68921, y: 99.08402, z: 198.47063}
+  - {x: 104.863, y: 80.98398, z: 260.3847}
   samplesPerSegment: 14
   useForReturnTrip: 1
   alwaysDrawGizmos: 1
