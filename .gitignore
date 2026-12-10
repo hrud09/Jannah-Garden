@@ -115,3 +115,8 @@ InitTestScene*.unity*
 
 # Stylized Nature Bundle demo skybox (104 MB, over GitHub's 100 MB limit, only used by its demo scene)
 /Assets/StylizedNatureBundle/Textures/T_SNB_Skybox_02.tga*
+
+# Large local-only folders (too big for GitHub). ToonScapes pack is shared as a zip instead;
+# its files already tracked on main stay tracked.
+/Blender_Review/
+/Assets/Packs and Plugins/ToonScapes/

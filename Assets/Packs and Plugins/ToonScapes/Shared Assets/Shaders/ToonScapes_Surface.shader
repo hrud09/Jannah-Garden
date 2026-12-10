@@ -1,4 +1,4 @@
-// Made with Amplify Shader Editor v1.9.9.8
+// Made with Amplify Shader Editor v1.9.9.12
 // Available at the Unity Asset Store - http://u3d.as/y3X 
 Shader "ToonScapes/URP/Surface"
 {
@@ -13,13 +13,13 @@ Shader "ToonScapes/URP/Surface"
 		[NoScaleOffset][Normal][SingleLineTexture][Space (8)] _NormalMap( "Normal Map", 2D ) = "white" {}
 		_NormalScale( "Normal Scale", Range( 0, 5 ) ) = 1
 		[NoScaleOffset][SingleLineTexture][Space (8)] _EmissionMap( "Emission Map", 2D ) = "white" {}
-		[Header(Highlights)][Space(8)][Toggle( _ENABLESPECULARHIGHLIGHTS_ON )] _EnableSpecularHighlights( "Enable Specular Highlights", Float ) = 1
-		[Space(8)] _SpecularTint( "Specular Tint", Color ) = ( 1, 1, 1, 1 )
-		[Space (8)] _SpecularSize( "Specular Size", Range( 0, 1 ) ) = 0
-		_SpecularIntensity( "Specular Intensity", Range( 0, 1 ) ) = 0.5
-		_SpecularSmoothness( "Specular Smoothness", Range( 0.001, 1 ) ) = 0.01
-		_SpecularOcclusion( "Specular Occlusion", Range( 0, 12 ) ) = 1
-		_IndirectSpecularContribution( "Indirect Specular Contribution", Range( 0, 1 ) ) = 1
+		[Header(Specular Highlights)][Space(8)] _SpecularColor( "Specular Color", Color ) = ( 1, 1, 1, 1 )
+		_SpecularIntensity( "Specular Intensity", Range( 0, 1 ) ) = 0
+		_Smoothness( "Smoothness", Range( 0, 1 ) ) = 0
+		[Space(8)][Toggle( _ENABLESECONDARYHIGHLIGHTS_ON )] _EnableSecondaryHighlights( "Enable SecondaryHighlights", Float ) = 1
+		[Space(8)] _SecondarySpecularIntensity( "Secondary Specular Intensity", Range( 0, 1 ) ) = 0.5
+		_SecondarySpecularSize( "Secondary Specular Size", Range( 0, 1 ) ) = 0
+		_SecondarySmoothness( "Secondary Smoothness", Range( 0.001, 1 ) ) = 1
 		[Header (Emission)][Space(8)][Toggle( _ENABLEEMISSION_ON )] _EnableEmission( "Enable Emission", Float ) = 1
 		[HDR][Space(8)] _EmissionColor( "Emission Color", Color ) = ( 1, 1, 1, 1 )
 		_EmissionIntensity( "Emission Intensity", Float ) = 1
@@ -27,16 +27,9 @@ Shader "ToonScapes/URP/Surface"
 		_FlickerScale( "Flicker Scale", Float ) = 1
 		_MinIntensity( "Min Intensity", Float ) = 0.75
 		_MaxIntensity( "Max Intensity", Float ) = 1
-		[Header (Rim Lighting)][Space(8)][Toggle( _ENABLERIMLIGHTING_ON )] _EnableRimLighting( "Enable Rim Lighting", Float ) = 1
-		[HDR][Space(8)] _RimLightColor( "Rim Light Color", Color ) = ( 1, 1, 1, 1 )
-		[Space (8)] _ViewEdgeThreshold( "ViewEdgeThreshold", Range( 0, 1 ) ) = 0
-		_ViewEdgeSoftness( "ViewEdgeSoftness", Range( 0, 1 ) ) = 0
-		_RimIntensity1( "Rim Intensity", Range( 0, 1 ) ) = 0.2
-		_RimSpread( "Rim Spread", Range( 0, 1 ) ) = 0.2
-		[Space (8)] _NormalMapInfluence( "Normal Map Influence", Range( 0, 1 ) ) = 0
-		_SpecularInfluence( "Specular Influence", Range( 0, 1 ) ) = 0
-		[Space (8)] _DistanceFade1( "Distance Fade", Float ) = 12
 		[Header(Surface Options)][Space (8)] _Occlusion( "Occlusion", Range( 0, 1 ) ) = 1
+		_AdditionalLightInfluence( "Additional Light Influence", Range( 0, 1 ) ) = 0.5
+		_AdditionalLightFalloff( "Additional Light Falloff", Range( 0, 12 ) ) = 1
 
 
 		//_TransmissionShadow( "Transmission Shadow", Range( 0, 1 ) ) = 0.5
@@ -57,7 +50,9 @@ Shader "ToonScapes/URP/Surface"
 		//_InstancedTerrainNormals("Instanced Terrain Normals", Float) = 1.0
 
 		//[ToggleOff(_SPECULARHIGHLIGHTS_OFF)] _SpecularHighlights("Specular Highlights", Float) = 1.0
-		//[ToggleOff] _EnvironmentReflections("Environment Reflections", Float) = 1.0
+		[ToggleOff] _EnvironmentReflections("Environment Reflections", Float) = 1.0
+		[ToggleOff] _ScreenSpaceReflections("Screen Space Reflections", Float) = 1.0
+		[ToggleOff] _ScreenSpaceReflectionsContributeTransparent("Screen Space Reflections Contribute Transparent", Float) = 1.0
 		[HideInInspector][ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
 
 		[HideInInspector] _QueueOffset("_QueueOffset", Float) = 0
@@ -68,7 +63,6 @@ Shader "ToonScapes/URP/Surface"
         [HideInInspector][NoScaleOffset] unity_ShadowMasks("unity_ShadowMasks", 2DArray) = "" {}
 
 		//[HideInInspector][ToggleUI] _AddPrecomputedVelocity("Add Precomputed Velocity", Float) = 1
-
 		//[HideInInspector] _XRMotionVectorsPass("_XRMotionVectorsPass", Float) = 1
 
 		//[HideInInspector] _AlphaClip("__clip", Float) = 0.0
@@ -76,13 +70,18 @@ Shader "ToonScapes/URP/Surface"
 
 	SubShader
 	{
-		LOD 0
+		PackageRequirements
+		{
+			"com.unity.render-pipelines.universal": "[17.0,18.0]"
+		}
 
 		
 
 		
 
-		Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" "UniversalMaterialType"="SimpleLit" }
+		Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" "UniversalMaterialType"="Lit" }
+
+	LOD 0
 
 		Cull Back
 		ZWrite On
@@ -93,16 +92,14 @@ Shader "ToonScapes/URP/Surface"
 		
 
 		HLSLINCLUDE
-		#pragma target 3.5
+		#pragma target 4.5
 		#pragma prefer_hlslcc gles
 		// ensure rendering platforms toggle list is visible
 
-		#if ( SHADER_TARGET > 35 ) && defined( SHADER_API_GLES3 )
-			#error For WebGL2/GLES3, please set your shader target to 3.5 via SubShader options. URP shaders in ASE use target 4.5 by default.
-		#endif
-
 		#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
 		#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl"
+
+		#define ASE_ADJUST_CLIP_POSITION( x ) x
 
 		#ifndef ASE_TESS_FUNCS
 		#define ASE_TESS_FUNCS
@@ -225,7 +222,6 @@ Shader "ToonScapes/URP/Surface"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
-			#define _SPECULAR_SETUP 1
 			#define _NORMAL_DROPOFF_TS 1
 			#pragma shader_feature_local_fragment _RECEIVE_SHADOWS_OFF
 			#pragma shader_feature_local_fragment _ENVIRONMENTREFLECTIONS_OFF
@@ -235,10 +231,10 @@ Shader "ToonScapes/URP/Surface"
 			#pragma multi_compile _ LOD_FADE_CROSSFADE
 			#define ASE_FOG 1
 			#pragma multi_compile_fragment _ DEBUG_DISPLAY
-			#define ASE_LIGHTING_SIMPLE
-			#define _SPECULARHIGHLIGHTS_OFF
+			#define _SPECULAR_SETUP 1
 			#define _EMISSION
-			#define ASE_VERSION 19908
+			#define _NORMALMAP 1
+			#define ASE_VERSION 19912
 			#define ASE_SRP_VERSION 170100
 
 
@@ -248,18 +244,42 @@ Shader "ToonScapes/URP/Surface"
 			#pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
+			#if ( UNITY_VERSION >= 60010000 )
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
+			#endif
+
+			#if defined(UNITY_PLATFORM_META_QUEST) && ( UNITY_VERSION >= 60050000 )
+            #pragma multi_compile _ META_QUEST_LIGHTUNROLL
+            #endif
+
 			#pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+			#if ( UNITY_VERSION >= 60030000 )
+			#pragma multi_compile_fragment _ _SCREEN_SPACE_IRRADIANCE
+			#endif
 			#pragma multi_compile_fragment _ _DBUFFER_MRT1 _DBUFFER_MRT2 _DBUFFER_MRT3
 			#pragma multi_compile _ _LIGHT_LAYERS
 			#pragma multi_compile_fragment _ _LIGHT_COOKIES
+			#if ( UNITY_VERSION >= 60010000 )
 			#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+			#else
+			#pragma multi_compile _ _FORWARD_PLUS
+			#endif
+
+            #if defined(UNITY_PLATFORM_META_QUEST) && ( UNITY_VERSION >= 60050000 )
+            #pragma multi_compile _ META_QUEST_ORTHO_PROJ
+            #pragma multi_compile _ META_QUEST_NO_SPOTLIGHTS_LIGHT_LOOP
+            #endif
 
 			#pragma multi_compile _ LIGHTMAP_SHADOW_MIXING
 			#pragma multi_compile _ SHADOWS_SHADOWMASK
 			#pragma multi_compile _ DIRLIGHTMAP_COMBINED
 			#pragma multi_compile _ LIGHTMAP_ON
+			#if ( UNITY_VERSION >= 60010000 )
 			#pragma multi_compile _ LIGHTMAP_BICUBIC_SAMPLING
+			#endif
+			#if ( UNITY_VERSION >= 60030000 )
+			#pragma multi_compile_fragment _ REFLECTION_PROBE_ROTATION
+			#endif
 			#pragma multi_compile _ DYNAMICLIGHTMAP_ON
 			#pragma multi_compile _ USE_LEGACY_LIGHTMAPS
 
@@ -278,7 +298,11 @@ Shader "ToonScapes/URP/Surface"
 
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
+			#if ( UNITY_VERSION >= 60010000 )
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+			#else
+			#pragma multi_compile_fog
+			#endif
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
 			#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 			#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Texture.hlsl"
@@ -302,31 +326,37 @@ Shader "ToonScapes/URP/Surface"
 				#define ENABLE_TERRAIN_PERPIXEL_NORMAL
 			#endif
 
+			#define ASE_NEEDS_TEXTURE_COORDINATES0
+			#define ASE_NEEDS_FRAG_WORLD_VIEW_DIR
+			#define ASE_NEEDS_FRAG_TEXTURE_COORDINATES0
+			#define ASE_NEEDS_WORLD_TANGENT
+			#define ASE_NEEDS_FRAG_WORLD_TANGENT
+			#define ASE_NEEDS_WORLD_NORMAL
+			#define ASE_NEEDS_FRAG_WORLD_NORMAL
+			#define ASE_NEEDS_FRAG_WORLD_BITANGENT
 			#define ASE_NEEDS_WORLD_POSITION
 			#define ASE_NEEDS_FRAG_WORLD_POSITION
 			#define ASE_NEEDS_FRAG_SHADOWCOORDS
 			#define ASE_NEEDS_VERT_TEXTURE_COORDINATES1
-			#define ASE_NEEDS_WORLD_NORMAL
-			#define ASE_NEEDS_FRAG_WORLD_NORMAL
-			#define ASE_NEEDS_FRAG_WORLD_VIEW_DIR
-			#define ASE_NEEDS_TEXTURE_COORDINATES0
-			#define ASE_NEEDS_WORLD_TANGENT
-			#define ASE_NEEDS_FRAG_WORLD_TANGENT
-			#define ASE_NEEDS_FRAG_WORLD_BITANGENT
 			#define ASE_NEEDS_FRAG_SCREEN_POSITION_NORMALIZED
-			#define ASE_NEEDS_FRAG_TEXTURE_COORDINATES0
-			#pragma shader_feature_local _ENABLERIMLIGHTING_ON
+			#define ASE_NEEDS_TEXTURE_COORDINATES1
+			#define ASE_NEEDS_FRAG_TEXTURE_COORDINATES1
+			#pragma shader_feature_local _ENABLESECONDARYHIGHLIGHTS_ON
 			#pragma shader_feature_local _ENABLECOLORTINT_ON
-			#pragma shader_feature_local _ENABLESPECULARHIGHLIGHTS_ON
 			#pragma shader_feature_local _ENABLEEMISSION_ON
 
 
-			#if defined(ASE_EARLY_Z_DEPTH_OPTIMIZE) && (SHADER_TARGET >= 45)
+			#if defined(ASE_WRITE_DEPTH_CONSERVATIVE) && (SHADER_TARGET >= 45)
 				#define ASE_SV_DEPTH SV_DepthLessEqual
 				#define ASE_SV_POSITION_QUALIFIERS linear noperspective centroid
 			#else
 				#define ASE_SV_DEPTH SV_Depth
 				#define ASE_SV_POSITION_QUALIFIERS
+			#endif
+
+			#if ( UNITY_VERSION < 60010000 )
+				#define USE_CLUSTER_LIGHT_LOOP USE_FORWARD_PLUS
+				#define CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK FORWARD_PLUS_SUBTRACTIVE_LIGHT_CHECK
 			#endif
 
 			struct Attributes
@@ -341,7 +371,7 @@ Shader "ToonScapes/URP/Surface"
 				#if defined(DYNAMICLIGHTMAP_ON) || defined(ASE_NEEDS_TEXTURE_COORDINATES2)
 					float4 texcoord2 : TEXCOORD2;
 				#endif
-				float4 ase_color : COLOR;
+				
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -362,35 +392,28 @@ Shader "ToonScapes/URP/Surface"
 					float4 probeOcclusion : TEXCOORD6;
 				#endif
 				float4 ase_texcoord7 : TEXCOORD7;
-				float4 ase_color : COLOR;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _RimLightColor;
+			float4 _SpecularColor;
 			float4 _EmissionColor;
 			float4 _BaseTint;
-			float4 _SpecularTint;
 			float _FlickerScale;
 			float _FlickerFrequency;
 			float _EmissionIntensity;
 			float _Occlusion;
-			float _SpecularSmoothness;
-			float _SpecularSize;
+			float _Smoothness;
 			float _SpecularIntensity;
-			float _IndirectSpecularContribution;
-			float _SpecularOcclusion;
+			float _AdditionalLightInfluence;
+			float _AdditionalLightFalloff;
 			float _RampOffset;
 			float _RampScale;
-			float _SpecularInfluence;
-			float _DistanceFade1;
-			float _RimSpread;
-			float _ViewEdgeSoftness;
-			float _ViewEdgeThreshold;
-			float _NormalMapInfluence;
+			float _SecondarySmoothness;
 			float _NormalScale;
-			float _RimIntensity1;
+			float _SecondarySpecularSize;
+			float _SecondarySpecularIntensity;
 			float _MaxIntensity;
 			float _MinIntensity;
 			float _AlphaClip;
@@ -425,8 +448,8 @@ Shader "ToonScapes/URP/Surface"
 				int _PassValue;
 			#endif
 
-			sampler2D _NormalMap;
 			sampler2D _MainTexture;
+			sampler2D _NormalMap;
 			sampler2D _TextureRamp;
 			sampler2D _EmissionMap;
 
@@ -444,25 +467,35 @@ Shader "ToonScapes/URP/Surface"
 			#endif
 			}
 			
-			half4 CalculateShadowMask343_g61164(  )
+			half4 CalculateShadowMask1_g61188( half2 LightmapUV )
 			{
 				#if defined(SHADOWS_SHADOWMASK) && defined(LIGHTMAP_ON)
-				half4 shadowMask = inputData.shadowMask;
+				return SAMPLE_SHADOWMASK( LightmapUV.xy );
 				#elif !defined (LIGHTMAP_ON)
-				half4 shadowMask = unity_ProbesOcclusion;
+				return unity_ProbesOcclusion;
 				#else
-				half4 shadowMask = half4(1, 1, 1, 1);
+				return half4( 1, 1, 1, 1 );
 				#endif
-				return shadowMask;
 			}
 			
-			float3 AdditionalLightsLambertMask171x( float3 WorldPosition, float2 ScreenUV, float3 WorldNormal, float4 ShadowMask )
+			float3 AdditionalLightsLambertMask17x( float3 WorldPosition, float2 ScreenUV, float3 WorldNormal, float4 ShadowMask )
 			{
+				#if ( UNITY_VERSION < 60010000 ) && !defined( USE_CLUSTER_LIGHT_LOOP )
+					#define USE_CLUSTER_LIGHT_LOOP USE_FORWARD_PLUS
+				#endif
+				#if ( UNITY_VERSION < 60010000 ) && !defined( CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK )
+					#define CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK FORWARD_PLUS_SUBTRACTIVE_LIGHT_CHECK
+				#endif
 				float3 Color = 0;
 				#if defined(_ADDITIONAL_LIGHTS)
+					#if ( UNITY_VERSION >= 60010000 )
+						#define CALC_LAMBERT(Light) LightingLambert( AttLightColor, Light.direction, WorldNormal )
+					#else
+						#define CALC_LAMBERT(Light) ( dot( Light.direction, WorldNormal ) * 0.5 + 0.5 )* AttLightColor
+					#endif
 					#define SUM_LIGHTLAMBERT(Light)\
 						half3 AttLightColor = Light.color * ( Light.distanceAttenuation * Light.shadowAttenuation );\
-						Color += LightingLambert( AttLightColor, Light.direction, WorldNormal );
+						Color += CALC_LAMBERT(Light);
 					InputData inputData = (InputData)0;
 					inputData.normalizedScreenSpaceUV = ScreenUV;
 					inputData.positionWS = WorldPosition;
@@ -481,7 +514,6 @@ Shader "ToonScapes/URP/Surface"
 						}
 					}
 					#endif
-					
 					LIGHT_LOOP_BEGIN( pixelLightCount )
 						Light light = GetAdditionalLight(lightIndex, WorldPosition, ShadowMask);
 						#ifdef _LIGHT_LAYERS
@@ -495,30 +527,6 @@ Shader "ToonScapes/URP/Surface"
 				return Color;
 			}
 			
-			half4 CalculateShadowMask343_g61167(  )
-			{
-				#if defined(SHADOWS_SHADOWMASK) && defined(LIGHTMAP_ON)
-				half4 shadowMask = inputData.shadowMask;
-				#elif !defined (LIGHTMAP_ON)
-				half4 shadowMask = unity_ProbesOcclusion;
-				#else
-				half4 shadowMask = half4(1, 1, 1, 1);
-				#endif
-				return shadowMask;
-			}
-			
-			half4 CalculateShadowMask343_g61170(  )
-			{
-				#if defined(SHADOWS_SHADOWMASK) && defined(LIGHTMAP_ON)
-				half4 shadowMask = inputData.shadowMask;
-				#elif !defined (LIGHTMAP_ON)
-				half4 shadowMask = unity_ProbesOcclusion;
-				#else
-				half4 shadowMask = half4(1, 1, 1, 1);
-				#endif
-				return shadowMask;
-			}
-			
 
 			PackedVaryings VertexFunction( Attributes input  )
 			{
@@ -528,10 +536,7 @@ Shader "ToonScapes/URP/Surface"
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
 				output.ase_texcoord7.xy = input.texcoord.xy;
-				output.ase_color = input.ase_color;
-				
-				//setting value to unused interpolator channels and avoid initialization warnings
-				output.ase_texcoord7.zw = 0;
+				output.ase_texcoord7.zw = input.texcoord1.xy;
 
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					float3 defaultVertexValue = input.positionOS.xyz;
@@ -548,6 +553,11 @@ Shader "ToonScapes/URP/Surface"
 				#endif
 				input.normalOS = input.normalOS;
 				input.tangentOS = input.tangentOS;
+
+				#ifdef ASE_CUSTOM_MOTION_VECTOR
+					// Declared so the Motion Vector output port surfaces on the master node; only consumed by the motion vector passes.
+					float3 aseCustomMotionVector = float3(0, 0, 0);
+				#endif
 
 				VertexPositionInputs vertexInput = GetVertexPositionInputs( input.positionOS.xyz );
 				VertexNormalInputs normalInput = GetVertexNormalInputs( input.normalOS, input.tangentOS );
@@ -569,7 +579,7 @@ Shader "ToonScapes/URP/Surface"
 					#endif
 				#endif
 
-				output.positionCS = vertexInput.positionCS;
+				output.positionCS = ASE_ADJUST_CLIP_POSITION( vertexInput.positionCS );
 				output.positionWS = vertexInput.positionWS;
 				output.normalWS = normalInput.normalWS;
 				output.tangentWS = float4( normalInput.tangentWS, ( input.tangentOS.w > 0.0 ? 1.0 : -1.0 ) * GetOddNegativeScale() );
@@ -594,8 +604,7 @@ Shader "ToonScapes/URP/Surface"
 				#if defined(DYNAMICLIGHTMAP_ON) || defined(ASE_NEEDS_TEXTURE_COORDINATES2)
 					float4 texcoord2 : TEXCOORD2;
 				#endif
-				float4 ase_color : COLOR;
-
+				
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -620,7 +629,7 @@ Shader "ToonScapes/URP/Surface"
 				#if defined(DYNAMICLIGHTMAP_ON) || defined(ASE_NEEDS_TEXTURE_COORDINATES2)
 					output.texcoord2 = input.texcoord2;
 				#endif
-				output.ase_color = input.ase_color;
+				
 				return output;
 			}
 
@@ -667,7 +676,7 @@ Shader "ToonScapes/URP/Surface"
 				#if defined(DYNAMICLIGHTMAP_ON) || defined(ASE_NEEDS_TEXTURE_COORDINATES2)
 					output.texcoord2 = patch[0].texcoord2 * bary.x + patch[1].texcoord2 * bary.y + patch[2].texcoord2 * bary.z;
 				#endif
-				output.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
+				
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -686,11 +695,15 @@ Shader "ToonScapes/URP/Surface"
 			#endif
 
 			half4 frag ( PackedVaryings input
-						#if defined( ASE_DEPTH_WRITE_ON )
+						#if defined( ASE_WRITE_DEPTH )
 						,out float outputDepth : ASE_SV_DEPTH
 						#endif
 						#ifdef _WRITE_RENDERING_LAYERS
+						#if ( UNITY_VERSION >= 60020000 )
+						, out uint outRenderingLayers : SV_Target1
+						#else
 						, out float4 outRenderingLayers : SV_Target1
+						#endif
 						#endif
 						 ) : SV_Target
 			{
@@ -734,52 +747,37 @@ Shader "ToonScapes/URP/Surface"
 					BitangentWS = cross(NormalWS, -TangentWS);
 				#endif
 
-				float3 RimLightColor619 = _RimLightColor.rgb;
-				float ase_lightAtten = 0;
-				Light ase_mainLight = GetMainLight( ShadowCoord );
-				ase_lightAtten = ase_mainLight.distanceAttenuation * ase_mainLight.shadowAttenuation;
-				float3 bakedGI581 = ASEIndirectDiffuse( input, NormalWS, PositionWS, ViewDirWS );
-				MixRealtimeAndBakedGI( ase_mainLight, NormalWS, bakedGI581, half4( 0, 0, 0, 0 ) );
-				float3 normalizedWorldNormal = normalize( NormalWS );
+				float2 uv_MainTexture129 = input.ase_texcoord7.xy;
+				float3 temp_output_63_0 = ( _SpecularColor.rgb * tex2D( _MainTexture, uv_MainTexture129 ).a * _SecondarySpecularIntensity );
+				float3 normalizeResult4_g61174 = normalize( ( ViewDirWS + SafeNormalize( _MainLightPosition.xyz ) ) );
 				float2 uv_NormalMap51 = input.ase_texcoord7.xy;
 				float3 unpack51 = UnpackNormalScale( tex2D( _NormalMap, uv_NormalMap51 ), _NormalScale );
 				unpack51.z = lerp( 1, unpack51.z, saturate(_NormalScale) );
+				float3 tex2DNode51 = unpack51;
 				float3 tanToWorld0 = float3( TangentWS.x, BitangentWS.x, NormalWS.x );
 				float3 tanToWorld1 = float3( TangentWS.y, BitangentWS.y, NormalWS.y );
 				float3 tanToWorld2 = float3( TangentWS.z, BitangentWS.z, NormalWS.z );
-				float3 tanNormal6 = unpack51;
+				float3 tanNormal6 = tex2DNode51;
 				float3 worldNormal6 = normalize( float3( dot( tanToWorld0, tanNormal6 ), dot( tanToWorld1, tanNormal6 ), dot( tanToWorld2, tanNormal6 ) ) );
 				float3 normalizeResult90 = normalize( worldNormal6 );
 				float3 Normals91 = normalizeResult90;
-				float3 lerpResult602 = lerp( normalizedWorldNormal , Normals91 , _NormalMapInfluence);
-				float3 NormalLerp604 = lerpResult602;
-				float dotResult555 = dot( SafeNormalize( _MainLightPosition.xyz ) , NormalLerp604 );
-				float temp_output_653_0 =  (0.4 + ( _ViewEdgeThreshold - 0.0 ) * ( 1.0 - 0.4 ) / ( 1.0 - 0.0 ) );
-				float dotResult553 = dot( NormalLerp604 , ViewDirWS );
-				float smoothstepResult549 = smoothstep( temp_output_653_0 , ( temp_output_653_0 + _ViewEdgeSoftness ) , ( 1.0 - saturate( dotResult553 ) ));
-				float3 normalizeResult4_g61166 = normalize( ( ViewDirWS + SafeNormalize( _MainLightPosition.xyz ) ) );
-				float dotResult595 = dot( NormalLerp604 , ( normalizeResult4_g61166 * _RimSpread ) );
-				float3 WorldPosition288_g61164 = PositionWS;
-				float3 WorldPosition337_g61164 = WorldPosition288_g61164;
-				float2 ScreenUV286_g61164 = (ScreenPosNorm).xy;
-				float2 ScreenUV337_g61164 = ScreenUV286_g61164;
-				float3 WorldNormal281_g61164 = NormalLerp604;
-				float3 WorldNormal337_g61164 = WorldNormal281_g61164;
-				half4 localCalculateShadowMask343_g61164 = CalculateShadowMask343_g61164();
-				float4 ShadowMask360_g61164 = localCalculateShadowMask343_g61164;
-				float4 ShadowMask337_g61164 = ShadowMask360_g61164;
-				float3 localAdditionalLightsLambertMask171x337_g61164 = AdditionalLightsLambertMask171x( WorldPosition337_g61164 , ScreenUV337_g61164 , WorldNormal337_g61164 , ShadowMask337_g61164 );
+				float dotResult66 = dot( normalizeResult4_g61174 , Normals91 );
+				float temp_output_778_0 = ( 1.0 - _SecondarySmoothness );
+				float3 temp_output_88_0 = saturate( ( saturate( (  (-1.0 + ( _SecondarySpecularSize - 0.0 ) * ( -0.5 - -1.0 ) / ( 1.0 - 0.0 ) ) + dotResult66 ) ) / ( ( 1.0 - temp_output_63_0 ) * temp_output_778_0 ) ) );
+				float3 DirectSpecHighlights109 = ( (temp_output_63_0).xyz * temp_output_88_0 );
 				float ase_lightIntensity = max( max( _MainLightColor.r, _MainLightColor.g ), _MainLightColor.b ) + 1e-7;
 				float4 ase_lightColor = float4( _MainLightColor.rgb / ase_lightIntensity, ase_lightIntensity );
-				float smoothstepResult576 = smoothstep( 0.0 , _DistanceFade1 , distance( PositionWS , _WorldSpaceCameraPos ));
-				float4 temp_output_611_0 = ( ( float4( ( RimLightColor619 *  (0.0 + ( _RimIntensity1 - 0.0 ) * ( 1000.0 - 0.0 ) / ( 1.0 - 0.0 ) ) ) , 0.0 ) * ase_lightAtten * float4( bakedGI581 , 0.0 ) * ( ( 1.0 - saturate( dotResult555 ) ) * smoothstepResult549 ) * saturate( ( ( -0.2 + dotResult595 ) + ( float4( saturate( localAdditionalLightsLambertMask171x337_g61164 ) , 0.0 ) * ase_lightColor ) ) ) ) * ( 1.0 - smoothstepResult576 ) );
-				float2 uv_MainTexture614 = input.ase_texcoord7.xy;
-				float4 lerpResult615 = lerp( temp_output_611_0 , ( temp_output_611_0 * tex2D( _MainTexture, uv_MainTexture614 ).a ) , _SpecularInfluence);
-				float4 RimLight208 = ( lerpResult615 * input.ase_color.a );
-				#ifdef _ENABLERIMLIGHTING_ON
-				float4 staticSwitch210 = RimLight208;
+				float ase_lightAtten = 0;
+				Light ase_mainLight = GetMainLight( ShadowCoord );
+				ase_lightAtten = ase_mainLight.distanceAttenuation * ase_mainLight.shadowAttenuation;
+				float3 bakedGI167 = ASEIndirectDiffuse( input, NormalWS, PositionWS, ViewDirWS );
+				MixRealtimeAndBakedGI( ase_mainLight, NormalWS, bakedGI167, half4( 0, 0, 0, 0 ) );
+				float4 HalfLambert96 = ( ( ase_lightColor * ase_lightAtten ) + float4( bakedGI167 , 0.0 ) );
+				float4 SpecularHighlights106 = ( float4( DirectSpecHighlights109 , 0.0 ) * HalfLambert96 );
+				#ifdef _ENABLESECONDARYHIGHLIGHTS_ON
+				float4 staticSwitch114 = SpecularHighlights106;
 				#else
-				float4 staticSwitch210 = float4( 0,0,0,0 );
+				float4 staticSwitch114 = float4( 0,0,0,0 );
 				#endif
 				float4 color217 = IsGammaSpace() ? float4( 1, 1, 1, 1 ) : float4( 1, 1, 1, 1 );
 				#ifdef _ENABLECOLORTINT_ON
@@ -793,47 +791,25 @@ Shader "ToonScapes/URP/Surface"
 				float RampScale665 = _RampScale;
 				float RampOffset666 = _RampOffset;
 				float CEL_Effect224 = saturate( (dotResult221*RampScale665 + RampOffset666) );
-				float2 temp_cast_3 = (CEL_Effect224).xx;
-				float3 bakedGI167 = ASEIndirectDiffuse( input, NormalWS, PositionWS, ViewDirWS );
-				MixRealtimeAndBakedGI( ase_mainLight, NormalWS, bakedGI167, half4( 0, 0, 0, 0 ) );
-				float4 HalfLambert96 = ( ( ase_lightColor * ase_lightAtten ) + float4( bakedGI167 , 0.0 ) );
-				float3 WorldPosition288_g61167 = PositionWS;
-				float3 WorldPosition337_g61167 = WorldPosition288_g61167;
-				float2 ScreenUV286_g61167 = (ScreenPosNorm).xy;
-				float2 ScreenUV337_g61167 = ScreenUV286_g61167;
-				float3 WorldNormal281_g61167 = Normals91;
-				float3 WorldNormal337_g61167 = WorldNormal281_g61167;
-				half4 localCalculateShadowMask343_g61167 = CalculateShadowMask343_g61167();
-				float4 ShadowMask360_g61167 = localCalculateShadowMask343_g61167;
-				float4 ShadowMask337_g61167 = ShadowMask360_g61167;
-				float3 localAdditionalLightsLambertMask171x337_g61167 = AdditionalLightsLambertMask171x( WorldPosition337_g61167 , ScreenUV337_g61167 , WorldNormal337_g61167 , ShadowMask337_g61167 );
-				float3 temp_cast_6 = (1.0).xxx;
-				float2 uv_MainTexture127 = input.ase_texcoord7.xy;
-				half3 reflectVector77 = reflect( -ViewDirWS, Normals91 );
-				float3 indirectSpecular77 = GlossyEnvironmentReflection( reflectVector77, PositionWS, 1.0 - tex2D( _MainTexture, uv_MainTexture127 ).a, _SpecularOcclusion, ScreenPosNorm.xy );
-				float3 lerpResult80 = lerp( temp_cast_6 , indirectSpecular77 , _IndirectSpecularContribution);
-				float3 IndirectSpecHighlights100 = lerpResult80;
-				float2 uv_MainTexture129 = input.ase_texcoord7.xy;
-				float4 temp_output_63_0 = ( _SpecularTint * tex2D( _MainTexture, uv_MainTexture129 ).a * _SpecularIntensity );
-				float3 normalizeResult4_g61169 = normalize( ( ViewDirWS + SafeNormalize( _MainLightPosition.xyz ) ) );
-				float dotResult66 = dot( normalizeResult4_g61169 , Normals91 );
-				float3 WorldPosition288_g61170 = PositionWS;
-				float3 WorldPosition337_g61170 = WorldPosition288_g61170;
-				float2 ScreenUV286_g61170 = (ScreenPosNorm).xy;
-				float2 ScreenUV337_g61170 = ScreenUV286_g61170;
-				float3 WorldNormal281_g61170 = Normals91;
-				float3 WorldNormal337_g61170 = WorldNormal281_g61170;
-				half4 localCalculateShadowMask343_g61170 = CalculateShadowMask343_g61170();
-				float4 ShadowMask360_g61170 = localCalculateShadowMask343_g61170;
-				float4 ShadowMask337_g61170 = ShadowMask360_g61170;
-				float3 localAdditionalLightsLambertMask171x337_g61170 = AdditionalLightsLambertMask171x( WorldPosition337_g61170 , ScreenUV337_g61170 , WorldNormal337_g61170 , ShadowMask337_g61170 );
-				float4 DirectSpecHighlights109 = ( float4( (temp_output_63_0).rgb , 0.0 ) * saturate( ( float4( (  (-1.0 + ( _SpecularSize - 0.0 ) * ( -0.5 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( dotResult66 + saturate( localAdditionalLightsLambertMask171x337_g61170 ) ) ) , 0.0 ) / ( ( 1.0 - temp_output_63_0 ) * _SpecularSmoothness ) ) ) );
-				float4 SpecularHighlights106 = ( float4( IndirectSpecHighlights100 , 0.0 ) * DirectSpecHighlights109 * HalfLambert96 );
-				#ifdef _ENABLESPECULARHIGHLIGHTS_ON
-				float4 staticSwitch114 = SpecularHighlights106;
-				#else
-				float4 staticSwitch114 = float4( 0,0,0,0 );
-				#endif
+				float2 temp_cast_2 = (CEL_Effect224).xx;
+				float3 WorldPosition288_g61187 = PositionWS;
+				float3 WorldPosition305_g61187 = WorldPosition288_g61187;
+				float2 ScreenUV286_g61187 = (ScreenPosNorm).xy;
+				float2 ScreenUV305_g61187 = ScreenUV286_g61187;
+				float3 WorldNormal281_g61187 = Normals91;
+				float3 WorldNormal305_g61187 = WorldNormal281_g61187;
+				half2 LightmapUV1_g61188 = (input.ase_texcoord7.zw*(unity_LightmapST).xy + (unity_LightmapST).zw);
+				half4 localCalculateShadowMask1_g61188 = CalculateShadowMask1_g61188( LightmapUV1_g61188 );
+				float4 ShadowMask360_g61187 = localCalculateShadowMask1_g61188;
+				float4 ShadowMask305_g61187 = ShadowMask360_g61187;
+				float3 localAdditionalLightsLambertMask17x305_g61187 = AdditionalLightsLambertMask17x( WorldPosition305_g61187 , ScreenUV305_g61187 , WorldNormal305_g61187 , ShadowMask305_g61187 );
+				float3 saferPower784 = abs( saturate( localAdditionalLightsLambertMask17x305_g61187 ) );
+				float3 temp_cast_3 = ( (0.001 + ( _AdditionalLightFalloff - 0.0 ) * ( 12.0 - 0.001 ) / ( 12.0 - 0.0 ) )).xxx;
+				
+				float3 NormalInput745 = tex2DNode51;
+				
+				float3 SpecularTint719 = _SpecularColor.rgb;
+				float2 uv_MainTexture752 = input.ase_texcoord7.xy;
 				
 				float3 EmissionColor156 = _EmissionColor.rgb;
 				float2 uv_EmissionMap142 = input.ase_texcoord7.xy;
@@ -847,11 +823,11 @@ Shader "ToonScapes/URP/Surface"
 				float3 Emission145 = staticSwitch144;
 				
 
-				float3 BaseColor = ( staticSwitch210 + ( staticSwitch213 * ( ( ( tex2DNode18 * tex2D( _TextureRamp, temp_cast_3 ) ) * HalfLambert96 ) + ( tex2DNode18 * tex2D( _TextureRamp, (saturate( localAdditionalLightsLambertMask171x337_g61167 )*RampScale665 + RampOffset666).xy ) ) ) ) + staticSwitch114 ).rgb;
-				float3 Normal = float3(0, 0, 1);
-				float3 Specular = 0.5;
+				float3 BaseColor = ( staticSwitch114 + ( staticSwitch213 * ( ( ( tex2DNode18 * tex2D( _TextureRamp, temp_cast_2 ) ) * HalfLambert96 ) + ( tex2DNode18 * tex2D( _TextureRamp, (pow( saferPower784 , temp_cast_3 )* (0.001 + ( _AdditionalLightInfluence - 0.0 ) * ( 6.0 - 0.001 ) / ( 1.0 - 0.0 ) ) + RampOffset666).xy ) ) ) ) ).rgb;
+				float3 Normal = NormalInput745;
+				float3 Specular = ( _SpecularIntensity * SpecularTint719 * tex2D( _MainTexture, uv_MainTexture752 ).a );
 				float Metallic = 0;
-				float Smoothness = 0.5;
+				float Smoothness = _Smoothness;
 				float Occlusion = _Occlusion;
 				float3 Emission = Emission145;
 				float Alpha = 1;
@@ -865,7 +841,7 @@ Shader "ToonScapes/URP/Surface"
 				float3 Transmission = 1;
 				float3 Translucency = 1;
 
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 					input.positionCS.z = input.positionCS.z;
 				#endif
 
@@ -915,7 +891,13 @@ Shader "ToonScapes/URP/Surface"
 					float3 SH = input.lightmapUVOrVertexSH.xyz;
 				#endif
 
-				#if defined(DYNAMICLIGHTMAP_ON)
+				#if defined(_SCREEN_SPACE_IRRADIANCE) && ( UNITY_VERSION >= 60030000 )
+					#if ( UNITY_VERSION >= 60060000 )
+						inputData.bakedGI = SAMPLE_GI(_ScreenSpaceIrradiance, input.positionCS.xy, inputData.normalWS));
+					#else
+						inputData.bakedGI = SAMPLE_GI(_ScreenSpaceIrradiance, input.positionCS.xy);
+					#endif
+				#elif defined(DYNAMICLIGHTMAP_ON)
 					inputData.bakedGI = SAMPLE_GI(input.lightmapUVOrVertexSH.xy, input.dynamicLightmapUV.xy, SH, inputData.normalWS);
 					inputData.shadowMask = SAMPLE_SHADOWMASK(input.lightmapUVOrVertexSH.xy);
 				#elif !defined(LIGHTMAP_ON) && (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))
@@ -1087,13 +1069,17 @@ Shader "ToonScapes/URP/Surface"
 					#endif
 				#endif
 
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 					outputDepth = input.positionCS.z;
 				#endif
 
 				#ifdef _WRITE_RENDERING_LAYERS
+					#if ( UNITY_VERSION >= 60020000 )
+					outRenderingLayers = EncodeMeshRenderingLayer();
+					#else
 					uint renderingLayers = GetMeshRenderingLayer();
 					outRenderingLayers = float4( EncodeMeshRenderingLayer( renderingLayers ), 0, 0, 0 );
+					#endif
 				#endif
 
 				#if defined( ASE_OPAQUE_KEEP_ALPHA )
@@ -1120,20 +1106,19 @@ Shader "ToonScapes/URP/Surface"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
-			#define _SPECULAR_SETUP 1
 			#define _NORMAL_DROPOFF_TS 1
 			#pragma multi_compile_instancing
 			#pragma multi_compile _ LOD_FADE_CROSSFADE
 			#define ASE_FOG 1
 			#pragma multi_compile_fragment _ DEBUG_DISPLAY
-			#define ASE_LIGHTING_SIMPLE
-			#define _SPECULARHIGHLIGHTS_OFF
+			#define _SPECULAR_SETUP 1
 			#define _EMISSION
-			#define ASE_VERSION 19908
+			#define _NORMALMAP 1
+			#define ASE_VERSION 19912
 			#define ASE_SRP_VERSION 170100
 
 
-			#pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+			#pragma multi_compile _ _CASTING_PUNCTUAL_LIGHT_SHADOW // @diogo: removed _vertex for POM node
 
 			#pragma vertex vert
 			#pragma fragment frag
@@ -1167,7 +1152,7 @@ Shader "ToonScapes/URP/Surface"
 
 			
 
-			#if defined(ASE_EARLY_Z_DEPTH_OPTIMIZE) && (SHADER_TARGET >= 45)
+			#if defined(ASE_WRITE_DEPTH_CONSERVATIVE) && (SHADER_TARGET >= 45)
 				#define ASE_SV_DEPTH SV_DepthLessEqual
 				#define ASE_SV_POSITION_QUALIFIERS linear noperspective centroid
 			#else
@@ -1194,29 +1179,23 @@ Shader "ToonScapes/URP/Surface"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _RimLightColor;
+			float4 _SpecularColor;
 			float4 _EmissionColor;
 			float4 _BaseTint;
-			float4 _SpecularTint;
 			float _FlickerScale;
 			float _FlickerFrequency;
 			float _EmissionIntensity;
 			float _Occlusion;
-			float _SpecularSmoothness;
-			float _SpecularSize;
+			float _Smoothness;
 			float _SpecularIntensity;
-			float _IndirectSpecularContribution;
-			float _SpecularOcclusion;
+			float _AdditionalLightInfluence;
+			float _AdditionalLightFalloff;
 			float _RampOffset;
 			float _RampScale;
-			float _SpecularInfluence;
-			float _DistanceFade1;
-			float _RimSpread;
-			float _ViewEdgeSoftness;
-			float _ViewEdgeThreshold;
-			float _NormalMapInfluence;
+			float _SecondarySmoothness;
 			float _NormalScale;
-			float _RimIntensity1;
+			float _SecondarySpecularSize;
+			float _SecondarySpecularIntensity;
 			float _MaxIntensity;
 			float _MinIntensity;
 			float _AlphaClip;
@@ -1291,7 +1270,7 @@ Shader "ToonScapes/URP/Surface"
 					float3 lightDirectionWS = _LightDirection;
 				#endif
 
-				float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirectionWS));
+				float4 positionCS = ASE_ADJUST_CLIP_POSITION( TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirectionWS)) );
 
 				//code for UNITY_REVERSED_Z is moved into Shadows.hlsl from 6000.0.22 and or higher
 				positionCS = ApplyShadowClamping(positionCS);
@@ -1384,7 +1363,7 @@ Shader "ToonScapes/URP/Surface"
 			#endif
 
 			half4 frag(	PackedVaryings input
-						#if defined( ASE_DEPTH_WRITE_ON )
+						#if defined( ASE_WRITE_DEPTH )
 						,out float outputDepth : ASE_SV_DEPTH
 						#endif
 						 ) : SV_Target
@@ -1413,7 +1392,7 @@ Shader "ToonScapes/URP/Surface"
 					float AlphaClipThresholdShadow = 0.5;
 				#endif
 
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 					input.positionCS.z = input.positionCS.z;
 				#endif
 
@@ -1429,7 +1408,7 @@ Shader "ToonScapes/URP/Surface"
 					LODFadeCrossFade( input.positionCS );
 				#endif
 
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 					outputDepth = input.positionCS.z;
 				#endif
 
@@ -1452,16 +1431,15 @@ Shader "ToonScapes/URP/Surface"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
-			#define _SPECULAR_SETUP 1
 			#define _NORMAL_DROPOFF_TS 1
 			#pragma multi_compile_instancing
 			#pragma multi_compile _ LOD_FADE_CROSSFADE
 			#define ASE_FOG 1
 			#pragma multi_compile_fragment _ DEBUG_DISPLAY
-			#define ASE_LIGHTING_SIMPLE
-			#define _SPECULARHIGHLIGHTS_OFF
+			#define _SPECULAR_SETUP 1
 			#define _EMISSION
-			#define ASE_VERSION 19908
+			#define _NORMALMAP 1
+			#define ASE_VERSION 19912
 			#define ASE_SRP_VERSION 170100
 
 
@@ -1497,7 +1475,7 @@ Shader "ToonScapes/URP/Surface"
 
 			
 
-			#if defined(ASE_EARLY_Z_DEPTH_OPTIMIZE) && (SHADER_TARGET >= 45)
+			#if defined(ASE_WRITE_DEPTH_CONSERVATIVE) && (SHADER_TARGET >= 45)
 				#define ASE_SV_DEPTH SV_DepthLessEqual
 				#define ASE_SV_POSITION_QUALIFIERS linear noperspective centroid
 			#else
@@ -1524,29 +1502,23 @@ Shader "ToonScapes/URP/Surface"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _RimLightColor;
+			float4 _SpecularColor;
 			float4 _EmissionColor;
 			float4 _BaseTint;
-			float4 _SpecularTint;
 			float _FlickerScale;
 			float _FlickerFrequency;
 			float _EmissionIntensity;
 			float _Occlusion;
-			float _SpecularSmoothness;
-			float _SpecularSize;
+			float _Smoothness;
 			float _SpecularIntensity;
-			float _IndirectSpecularContribution;
-			float _SpecularOcclusion;
+			float _AdditionalLightInfluence;
+			float _AdditionalLightFalloff;
 			float _RampOffset;
 			float _RampScale;
-			float _SpecularInfluence;
-			float _DistanceFade1;
-			float _RimSpread;
-			float _ViewEdgeSoftness;
-			float _ViewEdgeThreshold;
-			float _NormalMapInfluence;
+			float _SecondarySmoothness;
 			float _NormalScale;
-			float _RimIntensity1;
+			float _SecondarySpecularSize;
+			float _SecondarySpecularIntensity;
 			float _MaxIntensity;
 			float _MinIntensity;
 			float _AlphaClip;
@@ -1612,7 +1584,7 @@ Shader "ToonScapes/URP/Surface"
 
 				VertexPositionInputs vertexInput = GetVertexPositionInputs( input.positionOS.xyz );
 
-				output.positionCS = vertexInput.positionCS;
+				output.positionCS = ASE_ADJUST_CLIP_POSITION( vertexInput.positionCS );
 				output.positionWS = vertexInput.positionWS;
 				return output;
 			}
@@ -1700,7 +1672,7 @@ Shader "ToonScapes/URP/Surface"
 			#endif
 
 			half4 frag(	PackedVaryings input
-						#if defined( ASE_DEPTH_WRITE_ON )
+						#if defined( ASE_WRITE_DEPTH )
 						,out float outputDepth : ASE_SV_DEPTH
 						#endif
 						 ) : SV_Target
@@ -1724,9 +1696,11 @@ Shader "ToonScapes/URP/Surface"
 				
 
 				float Alpha = 1;
-				float AlphaClipThreshold = _Cutoff;
+				#if defined( _ALPHATEST_ON )
+					float AlphaClipThreshold = _Cutoff;
+				#endif
 
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 					input.positionCS.z = input.positionCS.z;
 				#endif
 
@@ -1738,7 +1712,7 @@ Shader "ToonScapes/URP/Surface"
 					LODFadeCrossFade( input.positionCS );
 				#endif
 
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 					outputDepth = input.positionCS.z;
 				#endif
 
@@ -1758,14 +1732,13 @@ Shader "ToonScapes/URP/Surface"
 
 			HLSLPROGRAM
 			#define ASE_GEOMETRY
-			#define _SPECULAR_SETUP 1
 			#define _NORMAL_DROPOFF_TS 1
 			#define ASE_FOG 1
 			#pragma multi_compile_fragment _ DEBUG_DISPLAY
-			#define ASE_LIGHTING_SIMPLE
-			#define _SPECULARHIGHLIGHTS_OFF
+			#define _SPECULAR_SETUP 1
 			#define _EMISSION
-			#define ASE_VERSION 19908
+			#define _NORMALMAP 1
+			#define ASE_VERSION 19912
 			#define ASE_SRP_VERSION 170100
 
 			#pragma shader_feature EDITOR_VISUALIZATION
@@ -1796,25 +1769,29 @@ Shader "ToonScapes/URP/Surface"
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/MetaInput.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/Includes/ShaderPass.hlsl"
 
+			#define ASE_NEEDS_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_WORLD_POSITION
 			#define ASE_NEEDS_FRAG_WORLD_POSITION
+			#define ASE_NEEDS_FRAG_TEXTURE_COORDINATES0
+			#define ASE_NEEDS_VERT_TANGENT
+			#define ASE_NEEDS_VERT_NORMAL
 			#define ASE_NEEDS_FRAG_SHADOWCOORDS
 			#define ASE_NEEDS_VERT_TEXTURE_COORDINATES1
-			#define ASE_NEEDS_VERT_NORMAL
 			#define ASE_NEEDS_VERT_TEXTURE_COORDINATES2
-			#define ASE_NEEDS_TEXTURE_COORDINATES0
-			#define ASE_NEEDS_VERT_TANGENT
-			#define ASE_NEEDS_FRAG_TEXTURE_COORDINATES0
-			#pragma shader_feature_local _ENABLERIMLIGHTING_ON
+			#define ASE_NEEDS_TEXTURE_COORDINATES1
+			#define ASE_NEEDS_FRAG_TEXTURE_COORDINATES1
+			#pragma shader_feature_local _ENABLESECONDARYHIGHLIGHTS_ON
 			#pragma multi_compile _ LIGHTMAP_ON
 			#pragma multi_compile _ DIRLIGHTMAP_COMBINED
 			#pragma multi_compile _ _MIXED_LIGHTING_SUBTRACTIVE
+			#if UNITY_VERSION >= 60010000
 			#pragma multi_compile _ LIGHTMAP_BICUBIC_SAMPLING
+			#endif
+			#if UNITY_VERSION >= 60010000
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
+			#endif
 			#pragma multi_compile _ DYNAMICLIGHTMAP_ON
 			#pragma shader_feature_local _ENABLECOLORTINT_ON
-			#pragma shader_feature_local _ENABLESPECULARHIGHLIGHTS_ON
-			#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 			#pragma shader_feature_local _ENABLEEMISSION_ON
 
 
@@ -1826,7 +1803,7 @@ Shader "ToonScapes/URP/Surface"
 				float4 texcoord : TEXCOORD0;
 				float4 texcoord1 : TEXCOORD1;
 				float4 texcoord2 : TEXCOORD2;
-				float4 ase_color : COLOR;
+				
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -1838,42 +1815,35 @@ Shader "ToonScapes/URP/Surface"
 					float4 VizUV : TEXCOORD1;
 					float4 LightCoord : TEXCOORD2;
 				#endif
-				float4 lightmapUVOrVertexSH : TEXCOORD3;
-				float4 dynamicLightmapUV : TEXCOORD4;
+				float4 ase_texcoord3 : TEXCOORD3;
+				float4 ase_texcoord4 : TEXCOORD4;
 				float4 ase_texcoord5 : TEXCOORD5;
 				float4 ase_texcoord6 : TEXCOORD6;
-				float4 ase_texcoord7 : TEXCOORD7;
-				float4 ase_texcoord8 : TEXCOORD8;
+				float4 lightmapUVOrVertexSH : TEXCOORD7;
+				float4 dynamicLightmapUV : TEXCOORD8;
 				float4 ase_texcoord9 : TEXCOORD9;
-				float4 ase_color : COLOR;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _RimLightColor;
+			float4 _SpecularColor;
 			float4 _EmissionColor;
 			float4 _BaseTint;
-			float4 _SpecularTint;
 			float _FlickerScale;
 			float _FlickerFrequency;
 			float _EmissionIntensity;
 			float _Occlusion;
-			float _SpecularSmoothness;
-			float _SpecularSize;
+			float _Smoothness;
 			float _SpecularIntensity;
-			float _IndirectSpecularContribution;
-			float _SpecularOcclusion;
+			float _AdditionalLightInfluence;
+			float _AdditionalLightFalloff;
 			float _RampOffset;
 			float _RampScale;
-			float _SpecularInfluence;
-			float _DistanceFade1;
-			float _RimSpread;
-			float _ViewEdgeSoftness;
-			float _ViewEdgeThreshold;
-			float _NormalMapInfluence;
+			float _SecondarySmoothness;
 			float _NormalScale;
-			float _RimIntensity1;
+			float _SecondarySpecularSize;
+			float _SecondarySpecularIntensity;
 			float _MaxIntensity;
 			float _MinIntensity;
 			float _AlphaClip;
@@ -1908,8 +1878,8 @@ Shader "ToonScapes/URP/Surface"
 				int _PassValue;
 			#endif
 
-			sampler2D _NormalMap;
 			sampler2D _MainTexture;
+			sampler2D _NormalMap;
 			sampler2D _TextureRamp;
 			sampler2D _EmissionMap;
 
@@ -1927,25 +1897,35 @@ Shader "ToonScapes/URP/Surface"
 			#endif
 			}
 			
-			half4 CalculateShadowMask343_g61164(  )
+			half4 CalculateShadowMask1_g61188( half2 LightmapUV )
 			{
 				#if defined(SHADOWS_SHADOWMASK) && defined(LIGHTMAP_ON)
-				half4 shadowMask = inputData.shadowMask;
+				return SAMPLE_SHADOWMASK( LightmapUV.xy );
 				#elif !defined (LIGHTMAP_ON)
-				half4 shadowMask = unity_ProbesOcclusion;
+				return unity_ProbesOcclusion;
 				#else
-				half4 shadowMask = half4(1, 1, 1, 1);
+				return half4( 1, 1, 1, 1 );
 				#endif
-				return shadowMask;
 			}
 			
-			float3 AdditionalLightsLambertMask171x( float3 WorldPosition, float2 ScreenUV, float3 WorldNormal, float4 ShadowMask )
+			float3 AdditionalLightsLambertMask17x( float3 WorldPosition, float2 ScreenUV, float3 WorldNormal, float4 ShadowMask )
 			{
+				#if ( UNITY_VERSION < 60010000 ) && !defined( USE_CLUSTER_LIGHT_LOOP )
+					#define USE_CLUSTER_LIGHT_LOOP USE_FORWARD_PLUS
+				#endif
+				#if ( UNITY_VERSION < 60010000 ) && !defined( CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK )
+					#define CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK FORWARD_PLUS_SUBTRACTIVE_LIGHT_CHECK
+				#endif
 				float3 Color = 0;
 				#if defined(_ADDITIONAL_LIGHTS)
+					#if ( UNITY_VERSION >= 60010000 )
+						#define CALC_LAMBERT(Light) LightingLambert( AttLightColor, Light.direction, WorldNormal )
+					#else
+						#define CALC_LAMBERT(Light) ( dot( Light.direction, WorldNormal ) * 0.5 + 0.5 )* AttLightColor
+					#endif
 					#define SUM_LIGHTLAMBERT(Light)\
 						half3 AttLightColor = Light.color * ( Light.distanceAttenuation * Light.shadowAttenuation );\
-						Color += LightingLambert( AttLightColor, Light.direction, WorldNormal );
+						Color += CALC_LAMBERT(Light);
 					InputData inputData = (InputData)0;
 					inputData.normalizedScreenSpaceUV = ScreenUV;
 					inputData.positionWS = WorldPosition;
@@ -1964,7 +1944,6 @@ Shader "ToonScapes/URP/Surface"
 						}
 					}
 					#endif
-					
 					LIGHT_LOOP_BEGIN( pixelLightCount )
 						Light light = GetAdditionalLight(lightIndex, WorldPosition, ShadowMask);
 						#ifdef _LIGHT_LAYERS
@@ -1978,30 +1957,6 @@ Shader "ToonScapes/URP/Surface"
 				return Color;
 			}
 			
-			half4 CalculateShadowMask343_g61167(  )
-			{
-				#if defined(SHADOWS_SHADOWMASK) && defined(LIGHTMAP_ON)
-				half4 shadowMask = inputData.shadowMask;
-				#elif !defined (LIGHTMAP_ON)
-				half4 shadowMask = unity_ProbesOcclusion;
-				#else
-				half4 shadowMask = half4(1, 1, 1, 1);
-				#endif
-				return shadowMask;
-			}
-			
-			half4 CalculateShadowMask343_g61170(  )
-			{
-				#if defined(SHADOWS_SHADOWMASK) && defined(LIGHTMAP_ON)
-				half4 shadowMask = inputData.shadowMask;
-				#elif !defined (LIGHTMAP_ON)
-				half4 shadowMask = unity_ProbesOcclusion;
-				#else
-				half4 shadowMask = half4(1, 1, 1, 1);
-				#endif
-				return shadowMask;
-			}
-			
 
 			PackedVaryings VertexFunction( Attributes input  )
 			{
@@ -2010,7 +1965,13 @@ Shader "ToonScapes/URP/Surface"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
+				float3 ase_tangentWS = TransformObjectToWorldDir( input.tangentOS.xyz );
+				output.ase_texcoord4.xyz = ase_tangentWS;
 				float3 ase_normalWS = TransformObjectToWorldNormal( input.normalOS );
+				output.ase_texcoord5.xyz = ase_normalWS;
+				float ase_tangentSign = input.tangentOS.w * ( unity_WorldTransformParams.w >= 0.0 ? 1.0 : -1.0 );
+				float3 ase_bitangentWS = cross( ase_normalWS, ase_tangentWS ) * ase_tangentSign;
+				output.ase_texcoord6.xyz = ase_bitangentWS;
 				OUTPUT_LIGHTMAP_UV( input.texcoord1, unity_LightmapST, output.lightmapUVOrVertexSH.xy );
 				float3 ase_positionWS = TransformObjectToWorld( ( input.positionOS ).xyz );
 				#if !defined( OUTPUT_SH4 )
@@ -2023,35 +1984,17 @@ Shader "ToonScapes/URP/Surface"
 				#if defined( DYNAMICLIGHTMAP_ON )
 				output.dynamicLightmapUV.xy = input.texcoord2.xy * unity_DynamicLightmapST.xy + unity_DynamicLightmapST.zw;
 				#endif
-				output.ase_texcoord5.xyz = ase_normalWS;
-				float3 ase_tangentWS = TransformObjectToWorldDir( input.tangentOS.xyz );
-				output.ase_texcoord7.xyz = ase_tangentWS;
-				float ase_tangentSign = input.tangentOS.w * ( unity_WorldTransformParams.w >= 0.0 ? 1.0 : -1.0 );
-				float3 ase_bitangentWS = cross( ase_normalWS, ase_tangentWS ) * ase_tangentSign;
-				output.ase_texcoord8.xyz = ase_bitangentWS;
 				float4 ase_positionCS = TransformObjectToHClip( ( input.positionOS ).xyz );
 				float4 screenPos = ComputeScreenPos( ase_positionCS );
 				output.ase_texcoord9 = screenPos;
-				OUTPUT_LIGHTMAP_UV( input.texcoord1, unity_LightmapST, output.lightmapUVOrVertexSH.xy );
-				#if !defined( OUTPUT_SH4 )
-				OUTPUT_SH( ase_positionWS, ase_normalWS, GetWorldSpaceNormalizeViewDir( ase_positionWS ), output.lightmapUVOrVertexSH.xyz );
-				#elif UNITY_VERSION > 60000009
-				OUTPUT_SH4( ase_positionWS, ase_normalWS, GetWorldSpaceNormalizeViewDir( ase_positionWS ), output.lightmapUVOrVertexSH.xyz, output.probeOcclusion );
-				#else
-				OUTPUT_SH4( ase_positionWS, ase_normalWS, GetWorldSpaceNormalizeViewDir( ase_positionWS ), output.lightmapUVOrVertexSH.xyz );
-				#endif
-				#if defined( DYNAMICLIGHTMAP_ON )
-				output.dynamicLightmapUV.xy = input.texcoord2.xy * unity_DynamicLightmapST.xy + unity_DynamicLightmapST.zw;
-				#endif
 				
-				output.ase_texcoord6.xy = input.texcoord.xy;
-				output.ase_color = input.ase_color;
+				output.ase_texcoord3.xy = input.texcoord.xy;
+				output.ase_texcoord3.zw = input.texcoord1.xy;
 				
 				//setting value to unused interpolator channels and avoid initialization warnings
+				output.ase_texcoord4.w = 0;
 				output.ase_texcoord5.w = 0;
-				output.ase_texcoord6.zw = 0;
-				output.ase_texcoord7.w = 0;
-				output.ase_texcoord8.w = 0;
+				output.ase_texcoord6.w = 0;
 
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					float3 defaultVertexValue = input.positionOS.xyz;
@@ -2092,8 +2035,7 @@ Shader "ToonScapes/URP/Surface"
 				float4 texcoord : TEXCOORD0;
 				float4 texcoord1 : TEXCOORD1;
 				float4 texcoord2 : TEXCOORD2;
-				float4 ase_color : COLOR;
-
+				
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -2114,7 +2056,7 @@ Shader "ToonScapes/URP/Surface"
 				output.texcoord = input.texcoord;
 				output.texcoord1 = input.texcoord1;
 				output.texcoord2 = input.texcoord2;
-				output.ase_color = input.ase_color;
+				
 				return output;
 			}
 
@@ -2157,7 +2099,7 @@ Shader "ToonScapes/URP/Surface"
 				output.texcoord = patch[0].texcoord * bary.x + patch[1].texcoord * bary.y + patch[2].texcoord * bary.z;
 				output.texcoord1 = patch[0].texcoord1 * bary.x + patch[1].texcoord1 * bary.y + patch[2].texcoord1 * bary.z;
 				output.texcoord2 = patch[0].texcoord2 * bary.x + patch[1].texcoord2 * bary.y + patch[2].texcoord2 * bary.z;
-				output.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
+				
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -2190,61 +2132,42 @@ Shader "ToonScapes/URP/Surface"
 				float3 PositionRWS = GetCameraRelativePositionWS( input.positionWS );
 				float4 ShadowCoord = shadowCoord;
 
-				float3 RimLightColor619 = _RimLightColor.rgb;
-				float ase_lightAtten = 0;
-				Light ase_mainLight = GetMainLight( ShadowCoord );
-				ase_lightAtten = ase_mainLight.distanceAttenuation * ase_mainLight.shadowAttenuation;
-				float3 ase_normalWS = input.ase_texcoord5.xyz;
+				float2 uv_MainTexture129 = input.ase_texcoord3.xy;
+				float3 temp_output_63_0 = ( _SpecularColor.rgb * tex2D( _MainTexture, uv_MainTexture129 ).a * _SecondarySpecularIntensity );
 				float3 ase_viewVectorWS = ( ( unity_OrthoParams.w == 0 ) ? _WorldSpaceCameraPos - PositionWS : UNITY_MATRIX_V[ 2 ].xyz );
 				float3 ase_viewDirWS = normalize( ase_viewVectorWS );
-				float3 bakedGI581 = ASEIndirectDiffuse( input, ase_normalWS, PositionWS, ase_viewDirWS );
-				MixRealtimeAndBakedGI( ase_mainLight, ase_normalWS, bakedGI581, half4( 0, 0, 0, 0 ) );
-				float3 normalizedWorldNormal = normalize( ase_normalWS );
-				float2 uv_NormalMap51 = input.ase_texcoord6.xy;
+				float3 normalizeResult4_g61174 = normalize( ( ase_viewDirWS + SafeNormalize( _MainLightPosition.xyz ) ) );
+				float2 uv_NormalMap51 = input.ase_texcoord3.xy;
 				float3 unpack51 = UnpackNormalScale( tex2D( _NormalMap, uv_NormalMap51 ), _NormalScale );
 				unpack51.z = lerp( 1, unpack51.z, saturate(_NormalScale) );
-				float3 ase_tangentWS = input.ase_texcoord7.xyz;
-				float3 ase_bitangentWS = input.ase_texcoord8.xyz;
+				float3 tex2DNode51 = unpack51;
+				float3 ase_tangentWS = input.ase_texcoord4.xyz;
+				float3 ase_normalWS = input.ase_texcoord5.xyz;
+				float3 ase_bitangentWS = input.ase_texcoord6.xyz;
 				float3 tanToWorld0 = float3( ase_tangentWS.x, ase_bitangentWS.x, ase_normalWS.x );
 				float3 tanToWorld1 = float3( ase_tangentWS.y, ase_bitangentWS.y, ase_normalWS.y );
 				float3 tanToWorld2 = float3( ase_tangentWS.z, ase_bitangentWS.z, ase_normalWS.z );
-				float3 tanNormal6 = unpack51;
+				float3 tanNormal6 = tex2DNode51;
 				float3 worldNormal6 = normalize( float3( dot( tanToWorld0, tanNormal6 ), dot( tanToWorld1, tanNormal6 ), dot( tanToWorld2, tanNormal6 ) ) );
 				float3 normalizeResult90 = normalize( worldNormal6 );
 				float3 Normals91 = normalizeResult90;
-				float3 lerpResult602 = lerp( normalizedWorldNormal , Normals91 , _NormalMapInfluence);
-				float3 NormalLerp604 = lerpResult602;
-				float dotResult555 = dot( SafeNormalize( _MainLightPosition.xyz ) , NormalLerp604 );
-				float temp_output_653_0 =  (0.4 + ( _ViewEdgeThreshold - 0.0 ) * ( 1.0 - 0.4 ) / ( 1.0 - 0.0 ) );
-				float3 ase_viewDirSafeWS = SafeNormalize( ase_viewVectorWS );
-				float dotResult553 = dot( NormalLerp604 , ase_viewDirSafeWS );
-				float smoothstepResult549 = smoothstep( temp_output_653_0 , ( temp_output_653_0 + _ViewEdgeSoftness ) , ( 1.0 - saturate( dotResult553 ) ));
-				float3 normalizeResult4_g61166 = normalize( ( ase_viewDirWS + SafeNormalize( _MainLightPosition.xyz ) ) );
-				float dotResult595 = dot( NormalLerp604 , ( normalizeResult4_g61166 * _RimSpread ) );
-				float3 WorldPosition288_g61164 = PositionWS;
-				float3 WorldPosition337_g61164 = WorldPosition288_g61164;
-				float4 screenPos = input.ase_texcoord9;
-				float4 ase_positionSSNorm = screenPos / screenPos.w;
-				ase_positionSSNorm.z = ( UNITY_NEAR_CLIP_VALUE >= 0 ) ? ase_positionSSNorm.z : ase_positionSSNorm.z * 0.5 + 0.5;
-				float2 ScreenUV286_g61164 = (ase_positionSSNorm).xy;
-				float2 ScreenUV337_g61164 = ScreenUV286_g61164;
-				float3 WorldNormal281_g61164 = NormalLerp604;
-				float3 WorldNormal337_g61164 = WorldNormal281_g61164;
-				half4 localCalculateShadowMask343_g61164 = CalculateShadowMask343_g61164();
-				float4 ShadowMask360_g61164 = localCalculateShadowMask343_g61164;
-				float4 ShadowMask337_g61164 = ShadowMask360_g61164;
-				float3 localAdditionalLightsLambertMask171x337_g61164 = AdditionalLightsLambertMask171x( WorldPosition337_g61164 , ScreenUV337_g61164 , WorldNormal337_g61164 , ShadowMask337_g61164 );
+				float dotResult66 = dot( normalizeResult4_g61174 , Normals91 );
+				float temp_output_778_0 = ( 1.0 - _SecondarySmoothness );
+				float3 temp_output_88_0 = saturate( ( saturate( (  (-1.0 + ( _SecondarySpecularSize - 0.0 ) * ( -0.5 - -1.0 ) / ( 1.0 - 0.0 ) ) + dotResult66 ) ) / ( ( 1.0 - temp_output_63_0 ) * temp_output_778_0 ) ) );
+				float3 DirectSpecHighlights109 = ( (temp_output_63_0).xyz * temp_output_88_0 );
 				float ase_lightIntensity = max( max( _MainLightColor.r, _MainLightColor.g ), _MainLightColor.b ) + 1e-7;
 				float4 ase_lightColor = float4( _MainLightColor.rgb / ase_lightIntensity, ase_lightIntensity );
-				float smoothstepResult576 = smoothstep( 0.0 , _DistanceFade1 , distance( PositionWS , _WorldSpaceCameraPos ));
-				float4 temp_output_611_0 = ( ( float4( ( RimLightColor619 *  (0.0 + ( _RimIntensity1 - 0.0 ) * ( 1000.0 - 0.0 ) / ( 1.0 - 0.0 ) ) ) , 0.0 ) * ase_lightAtten * float4( bakedGI581 , 0.0 ) * ( ( 1.0 - saturate( dotResult555 ) ) * smoothstepResult549 ) * saturate( ( ( -0.2 + dotResult595 ) + ( float4( saturate( localAdditionalLightsLambertMask171x337_g61164 ) , 0.0 ) * ase_lightColor ) ) ) ) * ( 1.0 - smoothstepResult576 ) );
-				float2 uv_MainTexture614 = input.ase_texcoord6.xy;
-				float4 lerpResult615 = lerp( temp_output_611_0 , ( temp_output_611_0 * tex2D( _MainTexture, uv_MainTexture614 ).a ) , _SpecularInfluence);
-				float4 RimLight208 = ( lerpResult615 * input.ase_color.a );
-				#ifdef _ENABLERIMLIGHTING_ON
-				float4 staticSwitch210 = RimLight208;
+				float ase_lightAtten = 0;
+				Light ase_mainLight = GetMainLight( ShadowCoord );
+				ase_lightAtten = ase_mainLight.distanceAttenuation * ase_mainLight.shadowAttenuation;
+				float3 bakedGI167 = ASEIndirectDiffuse( input, ase_normalWS, PositionWS, ase_viewDirWS );
+				MixRealtimeAndBakedGI( ase_mainLight, ase_normalWS, bakedGI167, half4( 0, 0, 0, 0 ) );
+				float4 HalfLambert96 = ( ( ase_lightColor * ase_lightAtten ) + float4( bakedGI167 , 0.0 ) );
+				float4 SpecularHighlights106 = ( float4( DirectSpecHighlights109 , 0.0 ) * HalfLambert96 );
+				#ifdef _ENABLESECONDARYHIGHLIGHTS_ON
+				float4 staticSwitch114 = SpecularHighlights106;
 				#else
-				float4 staticSwitch210 = float4( 0,0,0,0 );
+				float4 staticSwitch114 = float4( 0,0,0,0 );
 				#endif
 				float4 color217 = IsGammaSpace() ? float4( 1, 1, 1, 1 ) : float4( 1, 1, 1, 1 );
 				#ifdef _ENABLECOLORTINT_ON
@@ -2252,56 +2175,32 @@ Shader "ToonScapes/URP/Surface"
 				#else
 				float4 staticSwitch213 = color217;
 				#endif
-				float2 uv_MainTexture18 = input.ase_texcoord6.xy;
+				float2 uv_MainTexture18 = input.ase_texcoord3.xy;
 				float4 tex2DNode18 = tex2D( _MainTexture, uv_MainTexture18 );
 				float dotResult221 = dot( Normals91 , SafeNormalize( _MainLightPosition.xyz ) );
 				float RampScale665 = _RampScale;
 				float RampOffset666 = _RampOffset;
 				float CEL_Effect224 = saturate( (dotResult221*RampScale665 + RampOffset666) );
-				float2 temp_cast_3 = (CEL_Effect224).xx;
-				float3 bakedGI167 = ASEIndirectDiffuse( input, ase_normalWS, PositionWS, ase_viewDirWS );
-				MixRealtimeAndBakedGI( ase_mainLight, ase_normalWS, bakedGI167, half4( 0, 0, 0, 0 ) );
-				float4 HalfLambert96 = ( ( ase_lightColor * ase_lightAtten ) + float4( bakedGI167 , 0.0 ) );
-				float3 WorldPosition288_g61167 = PositionWS;
-				float3 WorldPosition337_g61167 = WorldPosition288_g61167;
-				float2 ScreenUV286_g61167 = (ase_positionSSNorm).xy;
-				float2 ScreenUV337_g61167 = ScreenUV286_g61167;
-				float3 WorldNormal281_g61167 = Normals91;
-				float3 WorldNormal337_g61167 = WorldNormal281_g61167;
-				half4 localCalculateShadowMask343_g61167 = CalculateShadowMask343_g61167();
-				float4 ShadowMask360_g61167 = localCalculateShadowMask343_g61167;
-				float4 ShadowMask337_g61167 = ShadowMask360_g61167;
-				float3 localAdditionalLightsLambertMask171x337_g61167 = AdditionalLightsLambertMask171x( WorldPosition337_g61167 , ScreenUV337_g61167 , WorldNormal337_g61167 , ShadowMask337_g61167 );
-				float3 temp_cast_6 = (1.0).xxx;
-				float2 uv_MainTexture127 = input.ase_texcoord6.xy;
-				half3 reflectVector77 = reflect( -ase_viewDirWS, Normals91 );
-				float3 indirectSpecular77 = GlossyEnvironmentReflection( reflectVector77, PositionWS, 1.0 - tex2D( _MainTexture, uv_MainTexture127 ).a, _SpecularOcclusion, ase_positionSSNorm.xy );
-				float3 lerpResult80 = lerp( temp_cast_6 , indirectSpecular77 , _IndirectSpecularContribution);
-				float3 IndirectSpecHighlights100 = lerpResult80;
-				float2 uv_MainTexture129 = input.ase_texcoord6.xy;
-				float4 temp_output_63_0 = ( _SpecularTint * tex2D( _MainTexture, uv_MainTexture129 ).a * _SpecularIntensity );
-				float3 normalizeResult4_g61169 = normalize( ( ase_viewDirWS + SafeNormalize( _MainLightPosition.xyz ) ) );
-				float dotResult66 = dot( normalizeResult4_g61169 , Normals91 );
-				float3 WorldPosition288_g61170 = PositionWS;
-				float3 WorldPosition337_g61170 = WorldPosition288_g61170;
-				float2 ScreenUV286_g61170 = (ase_positionSSNorm).xy;
-				float2 ScreenUV337_g61170 = ScreenUV286_g61170;
-				float3 WorldNormal281_g61170 = Normals91;
-				float3 WorldNormal337_g61170 = WorldNormal281_g61170;
-				half4 localCalculateShadowMask343_g61170 = CalculateShadowMask343_g61170();
-				float4 ShadowMask360_g61170 = localCalculateShadowMask343_g61170;
-				float4 ShadowMask337_g61170 = ShadowMask360_g61170;
-				float3 localAdditionalLightsLambertMask171x337_g61170 = AdditionalLightsLambertMask171x( WorldPosition337_g61170 , ScreenUV337_g61170 , WorldNormal337_g61170 , ShadowMask337_g61170 );
-				float4 DirectSpecHighlights109 = ( float4( (temp_output_63_0).rgb , 0.0 ) * saturate( ( float4( (  (-1.0 + ( _SpecularSize - 0.0 ) * ( -0.5 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( dotResult66 + saturate( localAdditionalLightsLambertMask171x337_g61170 ) ) ) , 0.0 ) / ( ( 1.0 - temp_output_63_0 ) * _SpecularSmoothness ) ) ) );
-				float4 SpecularHighlights106 = ( float4( IndirectSpecHighlights100 , 0.0 ) * DirectSpecHighlights109 * HalfLambert96 );
-				#ifdef _ENABLESPECULARHIGHLIGHTS_ON
-				float4 staticSwitch114 = SpecularHighlights106;
-				#else
-				float4 staticSwitch114 = float4( 0,0,0,0 );
-				#endif
+				float2 temp_cast_2 = (CEL_Effect224).xx;
+				float3 WorldPosition288_g61187 = PositionWS;
+				float3 WorldPosition305_g61187 = WorldPosition288_g61187;
+				float4 screenPos = input.ase_texcoord9;
+				float4 ase_positionSSNorm = screenPos / screenPos.w;
+				ase_positionSSNorm.z = ( UNITY_NEAR_CLIP_VALUE >= 0 ) ? ase_positionSSNorm.z : ase_positionSSNorm.z * 0.5 + 0.5;
+				float2 ScreenUV286_g61187 = (ase_positionSSNorm).xy;
+				float2 ScreenUV305_g61187 = ScreenUV286_g61187;
+				float3 WorldNormal281_g61187 = Normals91;
+				float3 WorldNormal305_g61187 = WorldNormal281_g61187;
+				half2 LightmapUV1_g61188 = (input.ase_texcoord3.zw*(unity_LightmapST).xy + (unity_LightmapST).zw);
+				half4 localCalculateShadowMask1_g61188 = CalculateShadowMask1_g61188( LightmapUV1_g61188 );
+				float4 ShadowMask360_g61187 = localCalculateShadowMask1_g61188;
+				float4 ShadowMask305_g61187 = ShadowMask360_g61187;
+				float3 localAdditionalLightsLambertMask17x305_g61187 = AdditionalLightsLambertMask17x( WorldPosition305_g61187 , ScreenUV305_g61187 , WorldNormal305_g61187 , ShadowMask305_g61187 );
+				float3 saferPower784 = abs( saturate( localAdditionalLightsLambertMask17x305_g61187 ) );
+				float3 temp_cast_3 = ( (0.001 + ( _AdditionalLightFalloff - 0.0 ) * ( 12.0 - 0.001 ) / ( 12.0 - 0.0 ) )).xxx;
 				
 				float3 EmissionColor156 = _EmissionColor.rgb;
-				float2 uv_EmissionMap142 = input.ase_texcoord6.xy;
+				float2 uv_EmissionMap142 = input.ase_texcoord3.xy;
 				float EmissionAlpha152 = _EmissionColor.a;
 				float mulTime702 = _TimeParameters.x * _FlickerFrequency;
 				#ifdef _ENABLEEMISSION_ON
@@ -2312,7 +2211,7 @@ Shader "ToonScapes/URP/Surface"
 				float3 Emission145 = staticSwitch144;
 				
 
-				float3 BaseColor = ( staticSwitch210 + ( staticSwitch213 * ( ( ( tex2DNode18 * tex2D( _TextureRamp, temp_cast_3 ) ) * HalfLambert96 ) + ( tex2DNode18 * tex2D( _TextureRamp, (saturate( localAdditionalLightsLambertMask171x337_g61167 )*RampScale665 + RampOffset666).xy ) ) ) ) + staticSwitch114 ).rgb;
+				float3 BaseColor = ( staticSwitch114 + ( staticSwitch213 * ( ( ( tex2DNode18 * tex2D( _TextureRamp, temp_cast_2 ) ) * HalfLambert96 ) + ( tex2DNode18 * tex2D( _TextureRamp, (pow( saferPower784 , temp_cast_3 )* (0.001 + ( _AdditionalLightInfluence - 0.0 ) * ( 6.0 - 0.001 ) / ( 1.0 - 0.0 ) ) + RampOffset666).xy ) ) ) ) ).rgb;
 				float3 Emission = Emission145;
 				float Alpha = 1;
 				#if defined( _ALPHATEST_ON )
@@ -2352,14 +2251,13 @@ Shader "ToonScapes/URP/Surface"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
-			#define _SPECULAR_SETUP 1
 			#define _NORMAL_DROPOFF_TS 1
 			#define ASE_FOG 1
 			#pragma multi_compile_fragment _ DEBUG_DISPLAY
-			#define ASE_LIGHTING_SIMPLE
-			#define _SPECULARHIGHLIGHTS_OFF
+			#define _SPECULAR_SETUP 1
 			#define _EMISSION
-			#define ASE_VERSION 19908
+			#define _NORMALMAP 1
+			#define ASE_VERSION 19912
 			#define ASE_SRP_VERSION 170100
 
 
@@ -2388,23 +2286,27 @@ Shader "ToonScapes/URP/Surface"
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderGraphFunctions.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/Includes/ShaderPass.hlsl"
 
+			#define ASE_NEEDS_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_WORLD_POSITION
 			#define ASE_NEEDS_FRAG_WORLD_POSITION
-			#define ASE_NEEDS_FRAG_SHADOWCOORDS
-			#define ASE_NEEDS_VERT_NORMAL
-			#define ASE_NEEDS_TEXTURE_COORDINATES0
-			#define ASE_NEEDS_VERT_TANGENT
 			#define ASE_NEEDS_FRAG_TEXTURE_COORDINATES0
-			#pragma shader_feature_local _ENABLERIMLIGHTING_ON
+			#define ASE_NEEDS_VERT_TANGENT
+			#define ASE_NEEDS_VERT_NORMAL
+			#define ASE_NEEDS_FRAG_SHADOWCOORDS
+			#define ASE_NEEDS_TEXTURE_COORDINATES1
+			#define ASE_NEEDS_FRAG_TEXTURE_COORDINATES1
+			#pragma shader_feature_local _ENABLESECONDARYHIGHLIGHTS_ON
 			#pragma multi_compile _ LIGHTMAP_ON
 			#pragma multi_compile _ DIRLIGHTMAP_COMBINED
 			#pragma multi_compile _ _MIXED_LIGHTING_SUBTRACTIVE
+			#if UNITY_VERSION >= 60010000
 			#pragma multi_compile _ LIGHTMAP_BICUBIC_SAMPLING
+			#endif
+			#if UNITY_VERSION >= 60010000
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
+			#endif
 			#pragma multi_compile _ DYNAMICLIGHTMAP_ON
 			#pragma shader_feature_local _ENABLECOLORTINT_ON
-			#pragma shader_feature_local _ENABLESPECULARHIGHLIGHTS_ON
-			#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 
 
 			struct Attributes
@@ -2412,10 +2314,9 @@ Shader "ToonScapes/URP/Surface"
 				float4 positionOS : POSITION;
 				half3 normalOS : NORMAL;
 				half4 tangentOS : TANGENT;
+				float4 ase_texcoord : TEXCOORD0;
 				float4 texcoord1 : TEXCOORD1;
 				float4 texcoord2 : TEXCOORD2;
-				float4 ase_texcoord : TEXCOORD0;
-				float4 ase_color : COLOR;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -2423,42 +2324,35 @@ Shader "ToonScapes/URP/Surface"
 			{
 				float4 positionCS : SV_POSITION;
 				float3 positionWS : TEXCOORD0;
-				float4 lightmapUVOrVertexSH : TEXCOORD1;
-				float4 dynamicLightmapUV : TEXCOORD2;
+				float4 ase_texcoord1 : TEXCOORD1;
+				float4 ase_texcoord2 : TEXCOORD2;
 				float4 ase_texcoord3 : TEXCOORD3;
 				float4 ase_texcoord4 : TEXCOORD4;
-				float4 ase_texcoord5 : TEXCOORD5;
-				float4 ase_texcoord6 : TEXCOORD6;
+				float4 lightmapUVOrVertexSH : TEXCOORD5;
+				float4 dynamicLightmapUV : TEXCOORD6;
 				float4 ase_texcoord7 : TEXCOORD7;
-				float4 ase_color : COLOR;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _RimLightColor;
+			float4 _SpecularColor;
 			float4 _EmissionColor;
 			float4 _BaseTint;
-			float4 _SpecularTint;
 			float _FlickerScale;
 			float _FlickerFrequency;
 			float _EmissionIntensity;
 			float _Occlusion;
-			float _SpecularSmoothness;
-			float _SpecularSize;
+			float _Smoothness;
 			float _SpecularIntensity;
-			float _IndirectSpecularContribution;
-			float _SpecularOcclusion;
+			float _AdditionalLightInfluence;
+			float _AdditionalLightFalloff;
 			float _RampOffset;
 			float _RampScale;
-			float _SpecularInfluence;
-			float _DistanceFade1;
-			float _RimSpread;
-			float _ViewEdgeSoftness;
-			float _ViewEdgeThreshold;
-			float _NormalMapInfluence;
+			float _SecondarySmoothness;
 			float _NormalScale;
-			float _RimIntensity1;
+			float _SecondarySpecularSize;
+			float _SecondarySpecularIntensity;
 			float _MaxIntensity;
 			float _MinIntensity;
 			float _AlphaClip;
@@ -2493,8 +2387,8 @@ Shader "ToonScapes/URP/Surface"
 				int _PassValue;
 			#endif
 
-			sampler2D _NormalMap;
 			sampler2D _MainTexture;
+			sampler2D _NormalMap;
 			sampler2D _TextureRamp;
 
 
@@ -2511,25 +2405,35 @@ Shader "ToonScapes/URP/Surface"
 			#endif
 			}
 			
-			half4 CalculateShadowMask343_g61164(  )
+			half4 CalculateShadowMask1_g61188( half2 LightmapUV )
 			{
 				#if defined(SHADOWS_SHADOWMASK) && defined(LIGHTMAP_ON)
-				half4 shadowMask = inputData.shadowMask;
+				return SAMPLE_SHADOWMASK( LightmapUV.xy );
 				#elif !defined (LIGHTMAP_ON)
-				half4 shadowMask = unity_ProbesOcclusion;
+				return unity_ProbesOcclusion;
 				#else
-				half4 shadowMask = half4(1, 1, 1, 1);
+				return half4( 1, 1, 1, 1 );
 				#endif
-				return shadowMask;
 			}
 			
-			float3 AdditionalLightsLambertMask171x( float3 WorldPosition, float2 ScreenUV, float3 WorldNormal, float4 ShadowMask )
+			float3 AdditionalLightsLambertMask17x( float3 WorldPosition, float2 ScreenUV, float3 WorldNormal, float4 ShadowMask )
 			{
+				#if ( UNITY_VERSION < 60010000 ) && !defined( USE_CLUSTER_LIGHT_LOOP )
+					#define USE_CLUSTER_LIGHT_LOOP USE_FORWARD_PLUS
+				#endif
+				#if ( UNITY_VERSION < 60010000 ) && !defined( CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK )
+					#define CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK FORWARD_PLUS_SUBTRACTIVE_LIGHT_CHECK
+				#endif
 				float3 Color = 0;
 				#if defined(_ADDITIONAL_LIGHTS)
+					#if ( UNITY_VERSION >= 60010000 )
+						#define CALC_LAMBERT(Light) LightingLambert( AttLightColor, Light.direction, WorldNormal )
+					#else
+						#define CALC_LAMBERT(Light) ( dot( Light.direction, WorldNormal ) * 0.5 + 0.5 )* AttLightColor
+					#endif
 					#define SUM_LIGHTLAMBERT(Light)\
 						half3 AttLightColor = Light.color * ( Light.distanceAttenuation * Light.shadowAttenuation );\
-						Color += LightingLambert( AttLightColor, Light.direction, WorldNormal );
+						Color += CALC_LAMBERT(Light);
 					InputData inputData = (InputData)0;
 					inputData.normalizedScreenSpaceUV = ScreenUV;
 					inputData.positionWS = WorldPosition;
@@ -2548,7 +2452,6 @@ Shader "ToonScapes/URP/Surface"
 						}
 					}
 					#endif
-					
 					LIGHT_LOOP_BEGIN( pixelLightCount )
 						Light light = GetAdditionalLight(lightIndex, WorldPosition, ShadowMask);
 						#ifdef _LIGHT_LAYERS
@@ -2562,30 +2465,6 @@ Shader "ToonScapes/URP/Surface"
 				return Color;
 			}
 			
-			half4 CalculateShadowMask343_g61167(  )
-			{
-				#if defined(SHADOWS_SHADOWMASK) && defined(LIGHTMAP_ON)
-				half4 shadowMask = inputData.shadowMask;
-				#elif !defined (LIGHTMAP_ON)
-				half4 shadowMask = unity_ProbesOcclusion;
-				#else
-				half4 shadowMask = half4(1, 1, 1, 1);
-				#endif
-				return shadowMask;
-			}
-			
-			half4 CalculateShadowMask343_g61170(  )
-			{
-				#if defined(SHADOWS_SHADOWMASK) && defined(LIGHTMAP_ON)
-				half4 shadowMask = inputData.shadowMask;
-				#elif !defined (LIGHTMAP_ON)
-				half4 shadowMask = unity_ProbesOcclusion;
-				#else
-				half4 shadowMask = half4(1, 1, 1, 1);
-				#endif
-				return shadowMask;
-			}
-			
 
 			PackedVaryings VertexFunction( Attributes input  )
 			{
@@ -2594,7 +2473,13 @@ Shader "ToonScapes/URP/Surface"
 				UNITY_TRANSFER_INSTANCE_ID( input, output );
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO( output );
 
+				float3 ase_tangentWS = TransformObjectToWorldDir( input.tangentOS.xyz );
+				output.ase_texcoord2.xyz = ase_tangentWS;
 				float3 ase_normalWS = TransformObjectToWorldNormal( input.normalOS );
+				output.ase_texcoord3.xyz = ase_normalWS;
+				float ase_tangentSign = input.tangentOS.w * ( unity_WorldTransformParams.w >= 0.0 ? 1.0 : -1.0 );
+				float3 ase_bitangentWS = cross( ase_normalWS, ase_tangentWS ) * ase_tangentSign;
+				output.ase_texcoord4.xyz = ase_bitangentWS;
 				OUTPUT_LIGHTMAP_UV( input.texcoord1, unity_LightmapST, output.lightmapUVOrVertexSH.xy );
 				float3 ase_positionWS = TransformObjectToWorld( ( input.positionOS ).xyz );
 				#if !defined( OUTPUT_SH4 )
@@ -2607,35 +2492,17 @@ Shader "ToonScapes/URP/Surface"
 				#if defined( DYNAMICLIGHTMAP_ON )
 				output.dynamicLightmapUV.xy = input.texcoord2.xy * unity_DynamicLightmapST.xy + unity_DynamicLightmapST.zw;
 				#endif
-				output.ase_texcoord3.xyz = ase_normalWS;
-				float3 ase_tangentWS = TransformObjectToWorldDir( input.tangentOS.xyz );
-				output.ase_texcoord5.xyz = ase_tangentWS;
-				float ase_tangentSign = input.tangentOS.w * ( unity_WorldTransformParams.w >= 0.0 ? 1.0 : -1.0 );
-				float3 ase_bitangentWS = cross( ase_normalWS, ase_tangentWS ) * ase_tangentSign;
-				output.ase_texcoord6.xyz = ase_bitangentWS;
 				float4 ase_positionCS = TransformObjectToHClip( ( input.positionOS ).xyz );
 				float4 screenPos = ComputeScreenPos( ase_positionCS );
 				output.ase_texcoord7 = screenPos;
-				OUTPUT_LIGHTMAP_UV( input.texcoord1, unity_LightmapST, output.lightmapUVOrVertexSH.xy );
-				#if !defined( OUTPUT_SH4 )
-				OUTPUT_SH( ase_positionWS, ase_normalWS, GetWorldSpaceNormalizeViewDir( ase_positionWS ), output.lightmapUVOrVertexSH.xyz );
-				#elif UNITY_VERSION > 60000009
-				OUTPUT_SH4( ase_positionWS, ase_normalWS, GetWorldSpaceNormalizeViewDir( ase_positionWS ), output.lightmapUVOrVertexSH.xyz, output.probeOcclusion );
-				#else
-				OUTPUT_SH4( ase_positionWS, ase_normalWS, GetWorldSpaceNormalizeViewDir( ase_positionWS ), output.lightmapUVOrVertexSH.xyz );
-				#endif
-				#if defined( DYNAMICLIGHTMAP_ON )
-				output.dynamicLightmapUV.xy = input.texcoord2.xy * unity_DynamicLightmapST.xy + unity_DynamicLightmapST.zw;
-				#endif
 				
-				output.ase_texcoord4.xy = input.ase_texcoord.xy;
-				output.ase_color = input.ase_color;
+				output.ase_texcoord1.xy = input.ase_texcoord.xy;
+				output.ase_texcoord1.zw = input.texcoord1.xy;
 				
 				//setting value to unused interpolator channels and avoid initialization warnings
+				output.ase_texcoord2.w = 0;
 				output.ase_texcoord3.w = 0;
-				output.ase_texcoord4.zw = 0;
-				output.ase_texcoord5.w = 0;
-				output.ase_texcoord6.w = 0;
+				output.ase_texcoord4.w = 0;
 
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					float3 defaultVertexValue = input.positionOS.xyz;
@@ -2667,10 +2534,9 @@ Shader "ToonScapes/URP/Surface"
 				float4 positionOS : INTERNALTESSPOS;
 				half3 normalOS : NORMAL;
 				half4 tangentOS : TANGENT;
+				float4 ase_texcoord : TEXCOORD0;
 				float4 texcoord1 : TEXCOORD1;
 				float4 texcoord2 : TEXCOORD2;
-				float4 ase_texcoord : TEXCOORD0;
-				float4 ase_color : COLOR;
 
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
@@ -2689,10 +2555,9 @@ Shader "ToonScapes/URP/Surface"
 				output.positionOS = input.positionOS;
 				output.normalOS = input.normalOS;
 				output.tangentOS = input.tangentOS;
+				output.ase_texcoord = input.ase_texcoord;
 				output.texcoord1 = input.texcoord1;
 				output.texcoord2 = input.texcoord2;
-				output.ase_texcoord = input.ase_texcoord;
-				output.ase_color = input.ase_color;
 				return output;
 			}
 
@@ -2732,10 +2597,9 @@ Shader "ToonScapes/URP/Surface"
 				output.positionOS = patch[0].positionOS * bary.x + patch[1].positionOS * bary.y + patch[2].positionOS * bary.z;
 				output.normalOS = patch[0].normalOS * bary.x + patch[1].normalOS * bary.y + patch[2].normalOS * bary.z;
 				output.tangentOS = patch[0].tangentOS * bary.x + patch[1].tangentOS * bary.y + patch[2].tangentOS * bary.z;
+				output.ase_texcoord = patch[0].ase_texcoord * bary.x + patch[1].ase_texcoord * bary.y + patch[2].ase_texcoord * bary.z;
 				output.texcoord1 = patch[0].texcoord1 * bary.x + patch[1].texcoord1 * bary.y + patch[2].texcoord1 * bary.z;
 				output.texcoord2 = patch[0].texcoord2 * bary.x + patch[1].texcoord2 * bary.y + patch[2].texcoord2 * bary.z;
-				output.ase_texcoord = patch[0].ase_texcoord * bary.x + patch[1].ase_texcoord * bary.y + patch[2].ase_texcoord * bary.z;
-				output.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -2768,61 +2632,42 @@ Shader "ToonScapes/URP/Surface"
 				float3 PositionRWS = GetCameraRelativePositionWS( input.positionWS );
 				float4 ShadowCoord = shadowCoord;
 
-				float3 RimLightColor619 = _RimLightColor.rgb;
-				float ase_lightAtten = 0;
-				Light ase_mainLight = GetMainLight( ShadowCoord );
-				ase_lightAtten = ase_mainLight.distanceAttenuation * ase_mainLight.shadowAttenuation;
-				float3 ase_normalWS = input.ase_texcoord3.xyz;
+				float2 uv_MainTexture129 = input.ase_texcoord1.xy;
+				float3 temp_output_63_0 = ( _SpecularColor.rgb * tex2D( _MainTexture, uv_MainTexture129 ).a * _SecondarySpecularIntensity );
 				float3 ase_viewVectorWS = ( ( unity_OrthoParams.w == 0 ) ? _WorldSpaceCameraPos - PositionWS : UNITY_MATRIX_V[ 2 ].xyz );
 				float3 ase_viewDirWS = normalize( ase_viewVectorWS );
-				float3 bakedGI581 = ASEIndirectDiffuse( input, ase_normalWS, PositionWS, ase_viewDirWS );
-				MixRealtimeAndBakedGI( ase_mainLight, ase_normalWS, bakedGI581, half4( 0, 0, 0, 0 ) );
-				float3 normalizedWorldNormal = normalize( ase_normalWS );
-				float2 uv_NormalMap51 = input.ase_texcoord4.xy;
+				float3 normalizeResult4_g61174 = normalize( ( ase_viewDirWS + SafeNormalize( _MainLightPosition.xyz ) ) );
+				float2 uv_NormalMap51 = input.ase_texcoord1.xy;
 				float3 unpack51 = UnpackNormalScale( tex2D( _NormalMap, uv_NormalMap51 ), _NormalScale );
 				unpack51.z = lerp( 1, unpack51.z, saturate(_NormalScale) );
-				float3 ase_tangentWS = input.ase_texcoord5.xyz;
-				float3 ase_bitangentWS = input.ase_texcoord6.xyz;
+				float3 tex2DNode51 = unpack51;
+				float3 ase_tangentWS = input.ase_texcoord2.xyz;
+				float3 ase_normalWS = input.ase_texcoord3.xyz;
+				float3 ase_bitangentWS = input.ase_texcoord4.xyz;
 				float3 tanToWorld0 = float3( ase_tangentWS.x, ase_bitangentWS.x, ase_normalWS.x );
 				float3 tanToWorld1 = float3( ase_tangentWS.y, ase_bitangentWS.y, ase_normalWS.y );
 				float3 tanToWorld2 = float3( ase_tangentWS.z, ase_bitangentWS.z, ase_normalWS.z );
-				float3 tanNormal6 = unpack51;
+				float3 tanNormal6 = tex2DNode51;
 				float3 worldNormal6 = normalize( float3( dot( tanToWorld0, tanNormal6 ), dot( tanToWorld1, tanNormal6 ), dot( tanToWorld2, tanNormal6 ) ) );
 				float3 normalizeResult90 = normalize( worldNormal6 );
 				float3 Normals91 = normalizeResult90;
-				float3 lerpResult602 = lerp( normalizedWorldNormal , Normals91 , _NormalMapInfluence);
-				float3 NormalLerp604 = lerpResult602;
-				float dotResult555 = dot( SafeNormalize( _MainLightPosition.xyz ) , NormalLerp604 );
-				float temp_output_653_0 =  (0.4 + ( _ViewEdgeThreshold - 0.0 ) * ( 1.0 - 0.4 ) / ( 1.0 - 0.0 ) );
-				float3 ase_viewDirSafeWS = SafeNormalize( ase_viewVectorWS );
-				float dotResult553 = dot( NormalLerp604 , ase_viewDirSafeWS );
-				float smoothstepResult549 = smoothstep( temp_output_653_0 , ( temp_output_653_0 + _ViewEdgeSoftness ) , ( 1.0 - saturate( dotResult553 ) ));
-				float3 normalizeResult4_g61166 = normalize( ( ase_viewDirWS + SafeNormalize( _MainLightPosition.xyz ) ) );
-				float dotResult595 = dot( NormalLerp604 , ( normalizeResult4_g61166 * _RimSpread ) );
-				float3 WorldPosition288_g61164 = PositionWS;
-				float3 WorldPosition337_g61164 = WorldPosition288_g61164;
-				float4 screenPos = input.ase_texcoord7;
-				float4 ase_positionSSNorm = screenPos / screenPos.w;
-				ase_positionSSNorm.z = ( UNITY_NEAR_CLIP_VALUE >= 0 ) ? ase_positionSSNorm.z : ase_positionSSNorm.z * 0.5 + 0.5;
-				float2 ScreenUV286_g61164 = (ase_positionSSNorm).xy;
-				float2 ScreenUV337_g61164 = ScreenUV286_g61164;
-				float3 WorldNormal281_g61164 = NormalLerp604;
-				float3 WorldNormal337_g61164 = WorldNormal281_g61164;
-				half4 localCalculateShadowMask343_g61164 = CalculateShadowMask343_g61164();
-				float4 ShadowMask360_g61164 = localCalculateShadowMask343_g61164;
-				float4 ShadowMask337_g61164 = ShadowMask360_g61164;
-				float3 localAdditionalLightsLambertMask171x337_g61164 = AdditionalLightsLambertMask171x( WorldPosition337_g61164 , ScreenUV337_g61164 , WorldNormal337_g61164 , ShadowMask337_g61164 );
+				float dotResult66 = dot( normalizeResult4_g61174 , Normals91 );
+				float temp_output_778_0 = ( 1.0 - _SecondarySmoothness );
+				float3 temp_output_88_0 = saturate( ( saturate( (  (-1.0 + ( _SecondarySpecularSize - 0.0 ) * ( -0.5 - -1.0 ) / ( 1.0 - 0.0 ) ) + dotResult66 ) ) / ( ( 1.0 - temp_output_63_0 ) * temp_output_778_0 ) ) );
+				float3 DirectSpecHighlights109 = ( (temp_output_63_0).xyz * temp_output_88_0 );
 				float ase_lightIntensity = max( max( _MainLightColor.r, _MainLightColor.g ), _MainLightColor.b ) + 1e-7;
 				float4 ase_lightColor = float4( _MainLightColor.rgb / ase_lightIntensity, ase_lightIntensity );
-				float smoothstepResult576 = smoothstep( 0.0 , _DistanceFade1 , distance( PositionWS , _WorldSpaceCameraPos ));
-				float4 temp_output_611_0 = ( ( float4( ( RimLightColor619 *  (0.0 + ( _RimIntensity1 - 0.0 ) * ( 1000.0 - 0.0 ) / ( 1.0 - 0.0 ) ) ) , 0.0 ) * ase_lightAtten * float4( bakedGI581 , 0.0 ) * ( ( 1.0 - saturate( dotResult555 ) ) * smoothstepResult549 ) * saturate( ( ( -0.2 + dotResult595 ) + ( float4( saturate( localAdditionalLightsLambertMask171x337_g61164 ) , 0.0 ) * ase_lightColor ) ) ) ) * ( 1.0 - smoothstepResult576 ) );
-				float2 uv_MainTexture614 = input.ase_texcoord4.xy;
-				float4 lerpResult615 = lerp( temp_output_611_0 , ( temp_output_611_0 * tex2D( _MainTexture, uv_MainTexture614 ).a ) , _SpecularInfluence);
-				float4 RimLight208 = ( lerpResult615 * input.ase_color.a );
-				#ifdef _ENABLERIMLIGHTING_ON
-				float4 staticSwitch210 = RimLight208;
+				float ase_lightAtten = 0;
+				Light ase_mainLight = GetMainLight( ShadowCoord );
+				ase_lightAtten = ase_mainLight.distanceAttenuation * ase_mainLight.shadowAttenuation;
+				float3 bakedGI167 = ASEIndirectDiffuse( input, ase_normalWS, PositionWS, ase_viewDirWS );
+				MixRealtimeAndBakedGI( ase_mainLight, ase_normalWS, bakedGI167, half4( 0, 0, 0, 0 ) );
+				float4 HalfLambert96 = ( ( ase_lightColor * ase_lightAtten ) + float4( bakedGI167 , 0.0 ) );
+				float4 SpecularHighlights106 = ( float4( DirectSpecHighlights109 , 0.0 ) * HalfLambert96 );
+				#ifdef _ENABLESECONDARYHIGHLIGHTS_ON
+				float4 staticSwitch114 = SpecularHighlights106;
 				#else
-				float4 staticSwitch210 = float4( 0,0,0,0 );
+				float4 staticSwitch114 = float4( 0,0,0,0 );
 				#endif
 				float4 color217 = IsGammaSpace() ? float4( 1, 1, 1, 1 ) : float4( 1, 1, 1, 1 );
 				#ifdef _ENABLECOLORTINT_ON
@@ -2830,56 +2675,32 @@ Shader "ToonScapes/URP/Surface"
 				#else
 				float4 staticSwitch213 = color217;
 				#endif
-				float2 uv_MainTexture18 = input.ase_texcoord4.xy;
+				float2 uv_MainTexture18 = input.ase_texcoord1.xy;
 				float4 tex2DNode18 = tex2D( _MainTexture, uv_MainTexture18 );
 				float dotResult221 = dot( Normals91 , SafeNormalize( _MainLightPosition.xyz ) );
 				float RampScale665 = _RampScale;
 				float RampOffset666 = _RampOffset;
 				float CEL_Effect224 = saturate( (dotResult221*RampScale665 + RampOffset666) );
-				float2 temp_cast_3 = (CEL_Effect224).xx;
-				float3 bakedGI167 = ASEIndirectDiffuse( input, ase_normalWS, PositionWS, ase_viewDirWS );
-				MixRealtimeAndBakedGI( ase_mainLight, ase_normalWS, bakedGI167, half4( 0, 0, 0, 0 ) );
-				float4 HalfLambert96 = ( ( ase_lightColor * ase_lightAtten ) + float4( bakedGI167 , 0.0 ) );
-				float3 WorldPosition288_g61167 = PositionWS;
-				float3 WorldPosition337_g61167 = WorldPosition288_g61167;
-				float2 ScreenUV286_g61167 = (ase_positionSSNorm).xy;
-				float2 ScreenUV337_g61167 = ScreenUV286_g61167;
-				float3 WorldNormal281_g61167 = Normals91;
-				float3 WorldNormal337_g61167 = WorldNormal281_g61167;
-				half4 localCalculateShadowMask343_g61167 = CalculateShadowMask343_g61167();
-				float4 ShadowMask360_g61167 = localCalculateShadowMask343_g61167;
-				float4 ShadowMask337_g61167 = ShadowMask360_g61167;
-				float3 localAdditionalLightsLambertMask171x337_g61167 = AdditionalLightsLambertMask171x( WorldPosition337_g61167 , ScreenUV337_g61167 , WorldNormal337_g61167 , ShadowMask337_g61167 );
-				float3 temp_cast_6 = (1.0).xxx;
-				float2 uv_MainTexture127 = input.ase_texcoord4.xy;
-				half3 reflectVector77 = reflect( -ase_viewDirWS, Normals91 );
-				float3 indirectSpecular77 = GlossyEnvironmentReflection( reflectVector77, PositionWS, 1.0 - tex2D( _MainTexture, uv_MainTexture127 ).a, _SpecularOcclusion, ase_positionSSNorm.xy );
-				float3 lerpResult80 = lerp( temp_cast_6 , indirectSpecular77 , _IndirectSpecularContribution);
-				float3 IndirectSpecHighlights100 = lerpResult80;
-				float2 uv_MainTexture129 = input.ase_texcoord4.xy;
-				float4 temp_output_63_0 = ( _SpecularTint * tex2D( _MainTexture, uv_MainTexture129 ).a * _SpecularIntensity );
-				float3 normalizeResult4_g61169 = normalize( ( ase_viewDirWS + SafeNormalize( _MainLightPosition.xyz ) ) );
-				float dotResult66 = dot( normalizeResult4_g61169 , Normals91 );
-				float3 WorldPosition288_g61170 = PositionWS;
-				float3 WorldPosition337_g61170 = WorldPosition288_g61170;
-				float2 ScreenUV286_g61170 = (ase_positionSSNorm).xy;
-				float2 ScreenUV337_g61170 = ScreenUV286_g61170;
-				float3 WorldNormal281_g61170 = Normals91;
-				float3 WorldNormal337_g61170 = WorldNormal281_g61170;
-				half4 localCalculateShadowMask343_g61170 = CalculateShadowMask343_g61170();
-				float4 ShadowMask360_g61170 = localCalculateShadowMask343_g61170;
-				float4 ShadowMask337_g61170 = ShadowMask360_g61170;
-				float3 localAdditionalLightsLambertMask171x337_g61170 = AdditionalLightsLambertMask171x( WorldPosition337_g61170 , ScreenUV337_g61170 , WorldNormal337_g61170 , ShadowMask337_g61170 );
-				float4 DirectSpecHighlights109 = ( float4( (temp_output_63_0).rgb , 0.0 ) * saturate( ( float4( (  (-1.0 + ( _SpecularSize - 0.0 ) * ( -0.5 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( dotResult66 + saturate( localAdditionalLightsLambertMask171x337_g61170 ) ) ) , 0.0 ) / ( ( 1.0 - temp_output_63_0 ) * _SpecularSmoothness ) ) ) );
-				float4 SpecularHighlights106 = ( float4( IndirectSpecHighlights100 , 0.0 ) * DirectSpecHighlights109 * HalfLambert96 );
-				#ifdef _ENABLESPECULARHIGHLIGHTS_ON
-				float4 staticSwitch114 = SpecularHighlights106;
-				#else
-				float4 staticSwitch114 = float4( 0,0,0,0 );
-				#endif
+				float2 temp_cast_2 = (CEL_Effect224).xx;
+				float3 WorldPosition288_g61187 = PositionWS;
+				float3 WorldPosition305_g61187 = WorldPosition288_g61187;
+				float4 screenPos = input.ase_texcoord7;
+				float4 ase_positionSSNorm = screenPos / screenPos.w;
+				ase_positionSSNorm.z = ( UNITY_NEAR_CLIP_VALUE >= 0 ) ? ase_positionSSNorm.z : ase_positionSSNorm.z * 0.5 + 0.5;
+				float2 ScreenUV286_g61187 = (ase_positionSSNorm).xy;
+				float2 ScreenUV305_g61187 = ScreenUV286_g61187;
+				float3 WorldNormal281_g61187 = Normals91;
+				float3 WorldNormal305_g61187 = WorldNormal281_g61187;
+				half2 LightmapUV1_g61188 = (input.ase_texcoord1.zw*(unity_LightmapST).xy + (unity_LightmapST).zw);
+				half4 localCalculateShadowMask1_g61188 = CalculateShadowMask1_g61188( LightmapUV1_g61188 );
+				float4 ShadowMask360_g61187 = localCalculateShadowMask1_g61188;
+				float4 ShadowMask305_g61187 = ShadowMask360_g61187;
+				float3 localAdditionalLightsLambertMask17x305_g61187 = AdditionalLightsLambertMask17x( WorldPosition305_g61187 , ScreenUV305_g61187 , WorldNormal305_g61187 , ShadowMask305_g61187 );
+				float3 saferPower784 = abs( saturate( localAdditionalLightsLambertMask17x305_g61187 ) );
+				float3 temp_cast_3 = ( (0.001 + ( _AdditionalLightFalloff - 0.0 ) * ( 12.0 - 0.001 ) / ( 12.0 - 0.0 ) )).xxx;
 				
 
-				float3 BaseColor = ( staticSwitch210 + ( staticSwitch213 * ( ( ( tex2DNode18 * tex2D( _TextureRamp, temp_cast_3 ) ) * HalfLambert96 ) + ( tex2DNode18 * tex2D( _TextureRamp, (saturate( localAdditionalLightsLambertMask171x337_g61167 )*RampScale665 + RampOffset666).xy ) ) ) ) + staticSwitch114 ).rgb;
+				float3 BaseColor = ( staticSwitch114 + ( staticSwitch213 * ( ( ( tex2DNode18 * tex2D( _TextureRamp, temp_cast_2 ) ) * HalfLambert96 ) + ( tex2DNode18 * tex2D( _TextureRamp, (pow( saferPower784 , temp_cast_3 )* (0.001 + ( _AdditionalLightInfluence - 0.0 ) * ( 6.0 - 0.001 ) / ( 1.0 - 0.0 ) ) + RampOffset666).xy ) ) ) ) ).rgb;
 				float Alpha = 1;
 				#if defined( _ALPHATEST_ON )
 					float AlphaClipThreshold = _Cutoff;
@@ -2911,16 +2732,15 @@ Shader "ToonScapes/URP/Surface"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
-			#define _SPECULAR_SETUP 1
 			#define _NORMAL_DROPOFF_TS 1
 			#pragma multi_compile_instancing
 			#pragma multi_compile _ LOD_FADE_CROSSFADE
 			#define ASE_FOG 1
 			#pragma multi_compile_fragment _ DEBUG_DISPLAY
-			#define ASE_LIGHTING_SIMPLE
-			#define _SPECULARHIGHLIGHTS_OFF
+			#define _SPECULAR_SETUP 1
 			#define _EMISSION
-			#define ASE_VERSION 19908
+			#define _NORMALMAP 1
+			#define ASE_VERSION 19912
 			#define ASE_SRP_VERSION 170100
 
 
@@ -2960,9 +2780,10 @@ Shader "ToonScapes/URP/Surface"
 				#define ENABLE_TERRAIN_PERPIXEL_NORMAL
 			#endif
 
-			
+			#define ASE_NEEDS_TEXTURE_COORDINATES0
 
-			#if defined(ASE_EARLY_Z_DEPTH_OPTIMIZE) && (SHADER_TARGET >= 45)
+
+			#if defined(ASE_WRITE_DEPTH_CONSERVATIVE) && (SHADER_TARGET >= 45)
 				#define ASE_SV_DEPTH SV_DepthLessEqual
 				#define ASE_SV_POSITION_QUALIFIERS linear noperspective centroid
 			#else
@@ -2986,35 +2807,29 @@ Shader "ToonScapes/URP/Surface"
 				float3 positionWS : TEXCOORD0;
 				half3 normalWS : TEXCOORD1;
 				float4 tangentWS : TEXCOORD2; // holds terrainUV ifdef ENABLE_TERRAIN_PERPIXEL_NORMAL
-				
+				float4 ase_texcoord3 : TEXCOORD3;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _RimLightColor;
+			float4 _SpecularColor;
 			float4 _EmissionColor;
 			float4 _BaseTint;
-			float4 _SpecularTint;
 			float _FlickerScale;
 			float _FlickerFrequency;
 			float _EmissionIntensity;
 			float _Occlusion;
-			float _SpecularSmoothness;
-			float _SpecularSize;
+			float _Smoothness;
 			float _SpecularIntensity;
-			float _IndirectSpecularContribution;
-			float _SpecularOcclusion;
+			float _AdditionalLightInfluence;
+			float _AdditionalLightFalloff;
 			float _RampOffset;
 			float _RampScale;
-			float _SpecularInfluence;
-			float _DistanceFade1;
-			float _RimSpread;
-			float _ViewEdgeSoftness;
-			float _ViewEdgeThreshold;
-			float _NormalMapInfluence;
+			float _SecondarySmoothness;
 			float _NormalScale;
-			float _RimIntensity1;
+			float _SecondarySpecularSize;
+			float _SecondarySpecularIntensity;
 			float _MaxIntensity;
 			float _MinIntensity;
 			float _AlphaClip;
@@ -3049,7 +2864,8 @@ Shader "ToonScapes/URP/Surface"
 				int _PassValue;
 			#endif
 
-			
+			sampler2D _NormalMap;
+
 
 			
 			PackedVaryings VertexFunction( Attributes input  )
@@ -3059,7 +2875,10 @@ Shader "ToonScapes/URP/Surface"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
+				output.ase_texcoord3.xy = input.texcoord.xy;
 				
+				//setting value to unused interpolator channels and avoid initialization warnings
+				output.ase_texcoord3.zw = 0;
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					float3 defaultVertexValue = input.positionOS.xyz;
 				#else
@@ -3080,7 +2899,7 @@ Shader "ToonScapes/URP/Surface"
 				VertexPositionInputs vertexInput = GetVertexPositionInputs( input.positionOS.xyz );
 				VertexNormalInputs normalInput = GetVertexNormalInputs( input.normalOS, input.tangentOS );
 
-				output.positionCS = vertexInput.positionCS;
+				output.positionCS = ASE_ADJUST_CLIP_POSITION( vertexInput.positionCS );
 				output.positionWS = vertexInput.positionWS;
 				output.normalWS = normalInput.normalWS;
 				output.tangentWS = float4( normalInput.tangentWS, ( input.tangentOS.w > 0.0 ? 1.0 : -1.0 ) * GetOddNegativeScale() );
@@ -3179,11 +2998,15 @@ Shader "ToonScapes/URP/Surface"
 
 			void frag(	PackedVaryings input
 						, out half4 outNormalWS : SV_Target0
-						#if defined( ASE_DEPTH_WRITE_ON )
+						#if defined( ASE_WRITE_DEPTH )
 						,out float outputDepth : ASE_SV_DEPTH
 						#endif
 						#ifdef _WRITE_RENDERING_LAYERS
+						#if ( UNITY_VERSION >= 60020000 )
+						, out uint outRenderingLayers : SV_Target1
+						#else
 						, out float4 outRenderingLayers : SV_Target1
+						#endif
 						#endif
 						 )
 			{
@@ -3216,15 +3039,20 @@ Shader "ToonScapes/URP/Surface"
 					BitangentWS = cross(NormalWS, -TangentWS);
 				#endif
 
+				float2 uv_NormalMap51 = input.ase_texcoord3.xy;
+				float3 unpack51 = UnpackNormalScale( tex2D( _NormalMap, uv_NormalMap51 ), _NormalScale );
+				unpack51.z = lerp( 1, unpack51.z, saturate(_NormalScale) );
+				float3 tex2DNode51 = unpack51;
+				float3 NormalInput745 = tex2DNode51;
 				
 
-				float3 Normal = float3(0, 0, 1);
+				float3 Normal = NormalInput745;
 				float Alpha = 1;
 				#if defined( _ALPHATEST_ON )
 					float AlphaClipThreshold = _Cutoff;
 				#endif
 
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 					input.positionCS.z = input.positionCS.z;
 				#endif
 
@@ -3236,7 +3064,7 @@ Shader "ToonScapes/URP/Surface"
 					LODFadeCrossFade( input.positionCS );
 				#endif
 
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 					outputDepth = input.positionCS.z;
 				#endif
 
@@ -3261,8 +3089,12 @@ Shader "ToonScapes/URP/Surface"
 				#endif
 
 				#ifdef _WRITE_RENDERING_LAYERS
+					#if ( UNITY_VERSION >= 60020000 )
+					outRenderingLayers = EncodeMeshRenderingLayer();
+					#else
 					uint renderingLayers = GetMeshRenderingLayer();
-					outRenderingLayers = float4(EncodeMeshRenderingLayer(renderingLayers), 0, 0, 0);
+					outRenderingLayers = float4( EncodeMeshRenderingLayer( renderingLayers ), 0, 0, 0 );
+					#endif
 				#endif
 			}
 			ENDHLSL
@@ -3285,7 +3117,6 @@ Shader "ToonScapes/URP/Surface"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
-			#define _SPECULAR_SETUP 1
 			#define _NORMAL_DROPOFF_TS 1
 			#pragma shader_feature_local_fragment _RECEIVE_SHADOWS_OFF
 			#pragma shader_feature_local_fragment _ENVIRONMENTREFLECTIONS_OFF
@@ -3294,10 +3125,10 @@ Shader "ToonScapes/URP/Surface"
 			#pragma multi_compile _ LOD_FADE_CROSSFADE
 			#define ASE_FOG 1
 			#pragma multi_compile_fragment _ DEBUG_DISPLAY
-			#define ASE_LIGHTING_SIMPLE
-			#define _SPECULARHIGHLIGHTS_OFF
+			#define _SPECULAR_SETUP 1
 			#define _EMISSION
-			#define ASE_VERSION 19908
+			#define _NORMALMAP 1
+			#define ASE_VERSION 19912
 			#define ASE_SRP_VERSION 170100
 
 
@@ -3306,13 +3137,21 @@ Shader "ToonScapes/URP/Surface"
 			#pragma exclude_renderers glcore gles3 
 
 			#pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+			#if ( UNITY_VERSION >= 60000058 )
+			#pragma multi_compile _ EVALUATE_SH_MIXED EVALUATE_SH_VERTEX
+			#endif
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
 			#pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+			#if ( UNITY_VERSION >= 60030000 )
+			#pragma multi_compile_fragment _ _SCREEN_SPACE_IRRADIANCE
+			#endif
 			#pragma multi_compile_fragment _ _DBUFFER_MRT1 _DBUFFER_MRT2 _DBUFFER_MRT3
 			#pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
 			#pragma multi_compile_fragment _ _RENDER_PASS_ENABLED
+			#if ( UNITY_VERSION >= 60010000 )
 			#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+			#endif
 
 			#pragma multi_compile _ LIGHTMAP_SHADOW_MIXING
 			#pragma multi_compile _ _MIXED_LIGHTING_SUBTRACTIVE
@@ -3320,7 +3159,12 @@ Shader "ToonScapes/URP/Surface"
 			#pragma multi_compile _ DIRLIGHTMAP_COMBINED
 			#pragma multi_compile _ USE_LEGACY_LIGHTMAPS
 			#pragma multi_compile _ LIGHTMAP_ON
+			#if ( UNITY_VERSION >= 60010000 )
 			#pragma multi_compile _ LIGHTMAP_BICUBIC_SAMPLING
+			#endif
+			#if ( UNITY_VERSION >= 60030000 )
+			#pragma multi_compile_fragment _ REFLECTION_PROBE_ROTATION
+			#endif
 			#pragma multi_compile _ DYNAMICLIGHTMAP_ON
 
 			#pragma vertex vert
@@ -3353,6 +3197,10 @@ Shader "ToonScapes/URP/Surface"
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/Includes/ShaderPass.hlsl"
 
+			#if ( UNITY_VERSION >= 60030016 && UNITY_VERSION < 60040000 ) || ( UNITY_VERSION >= 60040010 )
+			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutputFormat.hlsl"
+			#endif
+
 			#if defined(LOD_FADE_CROSSFADE)
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
             #endif
@@ -3361,27 +3209,27 @@ Shader "ToonScapes/URP/Surface"
 				#define ENABLE_TERRAIN_PERPIXEL_NORMAL
 			#endif
 
+			#define ASE_NEEDS_TEXTURE_COORDINATES0
+			#define ASE_NEEDS_FRAG_WORLD_VIEW_DIR
+			#define ASE_NEEDS_FRAG_TEXTURE_COORDINATES0
+			#define ASE_NEEDS_WORLD_TANGENT
+			#define ASE_NEEDS_FRAG_WORLD_TANGENT
+			#define ASE_NEEDS_WORLD_NORMAL
+			#define ASE_NEEDS_FRAG_WORLD_NORMAL
+			#define ASE_NEEDS_FRAG_WORLD_BITANGENT
 			#define ASE_NEEDS_WORLD_POSITION
 			#define ASE_NEEDS_FRAG_WORLD_POSITION
 			#define ASE_NEEDS_FRAG_SHADOWCOORDS
 			#define ASE_NEEDS_VERT_TEXTURE_COORDINATES1
-			#define ASE_NEEDS_WORLD_NORMAL
-			#define ASE_NEEDS_FRAG_WORLD_NORMAL
-			#define ASE_NEEDS_FRAG_WORLD_VIEW_DIR
-			#define ASE_NEEDS_TEXTURE_COORDINATES0
-			#define ASE_NEEDS_WORLD_TANGENT
-			#define ASE_NEEDS_FRAG_WORLD_TANGENT
-			#define ASE_NEEDS_FRAG_WORLD_BITANGENT
 			#define ASE_NEEDS_FRAG_SCREEN_POSITION_NORMALIZED
-			#define ASE_NEEDS_FRAG_TEXTURE_COORDINATES0
-			#pragma shader_feature_local _ENABLERIMLIGHTING_ON
+			#define ASE_NEEDS_TEXTURE_COORDINATES1
+			#define ASE_NEEDS_FRAG_TEXTURE_COORDINATES1
+			#pragma shader_feature_local _ENABLESECONDARYHIGHLIGHTS_ON
 			#pragma shader_feature_local _ENABLECOLORTINT_ON
-			#pragma shader_feature_local _ENABLESPECULARHIGHLIGHTS_ON
-			#pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
 			#pragma shader_feature_local _ENABLEEMISSION_ON
 
 
-			#if defined(ASE_EARLY_Z_DEPTH_OPTIMIZE) && (SHADER_TARGET >= 45)
+			#if defined(ASE_WRITE_DEPTH_CONSERVATIVE) && (SHADER_TARGET >= 45)
 				#define ASE_SV_DEPTH SV_DepthLessEqual
 				#define ASE_SV_POSITION_QUALIFIERS linear noperspective centroid
 			#else
@@ -3401,7 +3249,7 @@ Shader "ToonScapes/URP/Surface"
 				#if defined(DYNAMICLIGHTMAP_ON) || defined(ASE_NEEDS_TEXTURE_COORDINATES2)
 					float4 texcoord2 : TEXCOORD2;
 				#endif
-				float4 ase_color : COLOR;
+				
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -3422,35 +3270,28 @@ Shader "ToonScapes/URP/Surface"
 					float4 probeOcclusion : TEXCOORD6;
 				#endif
 				float4 ase_texcoord7 : TEXCOORD7;
-				float4 ase_color : COLOR;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _RimLightColor;
+			float4 _SpecularColor;
 			float4 _EmissionColor;
 			float4 _BaseTint;
-			float4 _SpecularTint;
 			float _FlickerScale;
 			float _FlickerFrequency;
 			float _EmissionIntensity;
 			float _Occlusion;
-			float _SpecularSmoothness;
-			float _SpecularSize;
+			float _Smoothness;
 			float _SpecularIntensity;
-			float _IndirectSpecularContribution;
-			float _SpecularOcclusion;
+			float _AdditionalLightInfluence;
+			float _AdditionalLightFalloff;
 			float _RampOffset;
 			float _RampScale;
-			float _SpecularInfluence;
-			float _DistanceFade1;
-			float _RimSpread;
-			float _ViewEdgeSoftness;
-			float _ViewEdgeThreshold;
-			float _NormalMapInfluence;
+			float _SecondarySmoothness;
 			float _NormalScale;
-			float _RimIntensity1;
+			float _SecondarySpecularSize;
+			float _SecondarySpecularIntensity;
 			float _MaxIntensity;
 			float _MinIntensity;
 			float _AlphaClip;
@@ -3485,13 +3326,17 @@ Shader "ToonScapes/URP/Surface"
 				int _PassValue;
 			#endif
 
-			sampler2D _NormalMap;
 			sampler2D _MainTexture;
+			sampler2D _NormalMap;
 			sampler2D _TextureRamp;
 			sampler2D _EmissionMap;
 
 
+			#if ( UNITY_VERSION >= 60010000 )
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl"
+			#else
+			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityGBuffer.hlsl"
+			#endif
 
 			half3 ASEIndirectDiffuse( PackedVaryings input, half3 normalWS, float3 positionWS, half3 viewDirWS )
 			{
@@ -3506,25 +3351,35 @@ Shader "ToonScapes/URP/Surface"
 			#endif
 			}
 			
-			half4 CalculateShadowMask343_g61164(  )
+			half4 CalculateShadowMask1_g61188( half2 LightmapUV )
 			{
 				#if defined(SHADOWS_SHADOWMASK) && defined(LIGHTMAP_ON)
-				half4 shadowMask = inputData.shadowMask;
+				return SAMPLE_SHADOWMASK( LightmapUV.xy );
 				#elif !defined (LIGHTMAP_ON)
-				half4 shadowMask = unity_ProbesOcclusion;
+				return unity_ProbesOcclusion;
 				#else
-				half4 shadowMask = half4(1, 1, 1, 1);
+				return half4( 1, 1, 1, 1 );
 				#endif
-				return shadowMask;
 			}
 			
-			float3 AdditionalLightsLambertMask171x( float3 WorldPosition, float2 ScreenUV, float3 WorldNormal, float4 ShadowMask )
+			float3 AdditionalLightsLambertMask17x( float3 WorldPosition, float2 ScreenUV, float3 WorldNormal, float4 ShadowMask )
 			{
+				#if ( UNITY_VERSION < 60010000 ) && !defined( USE_CLUSTER_LIGHT_LOOP )
+					#define USE_CLUSTER_LIGHT_LOOP USE_FORWARD_PLUS
+				#endif
+				#if ( UNITY_VERSION < 60010000 ) && !defined( CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK )
+					#define CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK FORWARD_PLUS_SUBTRACTIVE_LIGHT_CHECK
+				#endif
 				float3 Color = 0;
 				#if defined(_ADDITIONAL_LIGHTS)
+					#if ( UNITY_VERSION >= 60010000 )
+						#define CALC_LAMBERT(Light) LightingLambert( AttLightColor, Light.direction, WorldNormal )
+					#else
+						#define CALC_LAMBERT(Light) ( dot( Light.direction, WorldNormal ) * 0.5 + 0.5 )* AttLightColor
+					#endif
 					#define SUM_LIGHTLAMBERT(Light)\
 						half3 AttLightColor = Light.color * ( Light.distanceAttenuation * Light.shadowAttenuation );\
-						Color += LightingLambert( AttLightColor, Light.direction, WorldNormal );
+						Color += CALC_LAMBERT(Light);
 					InputData inputData = (InputData)0;
 					inputData.normalizedScreenSpaceUV = ScreenUV;
 					inputData.positionWS = WorldPosition;
@@ -3543,7 +3398,6 @@ Shader "ToonScapes/URP/Surface"
 						}
 					}
 					#endif
-					
 					LIGHT_LOOP_BEGIN( pixelLightCount )
 						Light light = GetAdditionalLight(lightIndex, WorldPosition, ShadowMask);
 						#ifdef _LIGHT_LAYERS
@@ -3557,30 +3411,6 @@ Shader "ToonScapes/URP/Surface"
 				return Color;
 			}
 			
-			half4 CalculateShadowMask343_g61167(  )
-			{
-				#if defined(SHADOWS_SHADOWMASK) && defined(LIGHTMAP_ON)
-				half4 shadowMask = inputData.shadowMask;
-				#elif !defined (LIGHTMAP_ON)
-				half4 shadowMask = unity_ProbesOcclusion;
-				#else
-				half4 shadowMask = half4(1, 1, 1, 1);
-				#endif
-				return shadowMask;
-			}
-			
-			half4 CalculateShadowMask343_g61170(  )
-			{
-				#if defined(SHADOWS_SHADOWMASK) && defined(LIGHTMAP_ON)
-				half4 shadowMask = inputData.shadowMask;
-				#elif !defined (LIGHTMAP_ON)
-				half4 shadowMask = unity_ProbesOcclusion;
-				#else
-				half4 shadowMask = half4(1, 1, 1, 1);
-				#endif
-				return shadowMask;
-			}
-			
 
 			PackedVaryings VertexFunction( Attributes input  )
 			{
@@ -3590,10 +3420,7 @@ Shader "ToonScapes/URP/Surface"
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
 				output.ase_texcoord7.xy = input.texcoord.xy;
-				output.ase_color = input.ase_color;
-				
-				//setting value to unused interpolator channels and avoid initialization warnings
-				output.ase_texcoord7.zw = 0;
+				output.ase_texcoord7.zw = input.texcoord1.xy;
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					float3 defaultVertexValue = input.positionOS.xyz;
 				#else
@@ -3610,6 +3437,11 @@ Shader "ToonScapes/URP/Surface"
 
 				input.normalOS = input.normalOS;
 				input.tangentOS = input.tangentOS;
+
+				#ifdef ASE_CUSTOM_MOTION_VECTOR
+					// Declared so the Motion Vector output port surfaces on the master node; only consumed by the motion vector passes.
+					float3 aseCustomMotionVector = float3(0, 0, 0);
+				#endif
 
 				VertexPositionInputs vertexInput = GetVertexPositionInputs( input.positionOS.xyz );
 				VertexNormalInputs normalInput = GetVertexNormalInputs( input.normalOS, input.tangentOS );
@@ -3631,7 +3463,7 @@ Shader "ToonScapes/URP/Surface"
 					#endif
 				#endif
 
-				output.positionCS = vertexInput.positionCS;
+				output.positionCS = ASE_ADJUST_CLIP_POSITION( vertexInput.positionCS );
 				output.positionWS = vertexInput.positionWS;
 				output.normalWS = normalInput.normalWS;
 				output.tangentWS = float4( normalInput.tangentWS, ( input.tangentOS.w > 0.0 ? 1.0 : -1.0 ) * GetOddNegativeScale() );
@@ -3656,8 +3488,7 @@ Shader "ToonScapes/URP/Surface"
 				#if defined(DYNAMICLIGHTMAP_ON) || defined(ASE_NEEDS_TEXTURE_COORDINATES2)
 					float4 texcoord2 : TEXCOORD2;
 				#endif
-				float4 ase_color : COLOR;
-
+				
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -3682,7 +3513,7 @@ Shader "ToonScapes/URP/Surface"
 				#if defined(DYNAMICLIGHTMAP_ON) || defined(ASE_NEEDS_TEXTURE_COORDINATES2)
 					output.texcoord2 = input.texcoord2;
 				#endif
-				output.ase_color = input.ase_color;
+				
 				return output;
 			}
 
@@ -3729,7 +3560,7 @@ Shader "ToonScapes/URP/Surface"
 				#if defined(DYNAMICLIGHTMAP_ON) || defined(ASE_NEEDS_TEXTURE_COORDINATES2)
 					output.texcoord2 = patch[0].texcoord2 * bary.x + patch[1].texcoord2 * bary.y + patch[2].texcoord2 * bary.z;
 				#endif
-				output.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
+				
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -3747,8 +3578,12 @@ Shader "ToonScapes/URP/Surface"
 			}
 			#endif
 
+		#if ( UNITY_VERSION >= 60010000 )
 			GBufferFragOutput frag ( PackedVaryings input
-								#if defined( ASE_DEPTH_WRITE_ON )
+		#else
+			FragmentOutput frag ( PackedVaryings input
+		#endif
+								#if defined( ASE_WRITE_DEPTH )
 								,out float outputDepth : ASE_SV_DEPTH
 								#endif
 								 )
@@ -3787,52 +3622,37 @@ Shader "ToonScapes/URP/Surface"
 					BitangentWS = cross(NormalWS, -TangentWS);
 				#endif
 
-				float3 RimLightColor619 = _RimLightColor.rgb;
-				float ase_lightAtten = 0;
-				Light ase_mainLight = GetMainLight( ShadowCoord );
-				ase_lightAtten = ase_mainLight.distanceAttenuation * ase_mainLight.shadowAttenuation;
-				float3 bakedGI581 = ASEIndirectDiffuse( input, NormalWS, PositionWS, ViewDirWS );
-				MixRealtimeAndBakedGI( ase_mainLight, NormalWS, bakedGI581, half4( 0, 0, 0, 0 ) );
-				float3 normalizedWorldNormal = normalize( NormalWS );
+				float2 uv_MainTexture129 = input.ase_texcoord7.xy;
+				float3 temp_output_63_0 = ( _SpecularColor.rgb * tex2D( _MainTexture, uv_MainTexture129 ).a * _SecondarySpecularIntensity );
+				float3 normalizeResult4_g61174 = normalize( ( ViewDirWS + SafeNormalize( _MainLightPosition.xyz ) ) );
 				float2 uv_NormalMap51 = input.ase_texcoord7.xy;
 				float3 unpack51 = UnpackNormalScale( tex2D( _NormalMap, uv_NormalMap51 ), _NormalScale );
 				unpack51.z = lerp( 1, unpack51.z, saturate(_NormalScale) );
+				float3 tex2DNode51 = unpack51;
 				float3 tanToWorld0 = float3( TangentWS.x, BitangentWS.x, NormalWS.x );
 				float3 tanToWorld1 = float3( TangentWS.y, BitangentWS.y, NormalWS.y );
 				float3 tanToWorld2 = float3( TangentWS.z, BitangentWS.z, NormalWS.z );
-				float3 tanNormal6 = unpack51;
+				float3 tanNormal6 = tex2DNode51;
 				float3 worldNormal6 = normalize( float3( dot( tanToWorld0, tanNormal6 ), dot( tanToWorld1, tanNormal6 ), dot( tanToWorld2, tanNormal6 ) ) );
 				float3 normalizeResult90 = normalize( worldNormal6 );
 				float3 Normals91 = normalizeResult90;
-				float3 lerpResult602 = lerp( normalizedWorldNormal , Normals91 , _NormalMapInfluence);
-				float3 NormalLerp604 = lerpResult602;
-				float dotResult555 = dot( SafeNormalize( _MainLightPosition.xyz ) , NormalLerp604 );
-				float temp_output_653_0 =  (0.4 + ( _ViewEdgeThreshold - 0.0 ) * ( 1.0 - 0.4 ) / ( 1.0 - 0.0 ) );
-				float dotResult553 = dot( NormalLerp604 , ViewDirWS );
-				float smoothstepResult549 = smoothstep( temp_output_653_0 , ( temp_output_653_0 + _ViewEdgeSoftness ) , ( 1.0 - saturate( dotResult553 ) ));
-				float3 normalizeResult4_g61166 = normalize( ( ViewDirWS + SafeNormalize( _MainLightPosition.xyz ) ) );
-				float dotResult595 = dot( NormalLerp604 , ( normalizeResult4_g61166 * _RimSpread ) );
-				float3 WorldPosition288_g61164 = PositionWS;
-				float3 WorldPosition337_g61164 = WorldPosition288_g61164;
-				float2 ScreenUV286_g61164 = (ScreenPosNorm).xy;
-				float2 ScreenUV337_g61164 = ScreenUV286_g61164;
-				float3 WorldNormal281_g61164 = NormalLerp604;
-				float3 WorldNormal337_g61164 = WorldNormal281_g61164;
-				half4 localCalculateShadowMask343_g61164 = CalculateShadowMask343_g61164();
-				float4 ShadowMask360_g61164 = localCalculateShadowMask343_g61164;
-				float4 ShadowMask337_g61164 = ShadowMask360_g61164;
-				float3 localAdditionalLightsLambertMask171x337_g61164 = AdditionalLightsLambertMask171x( WorldPosition337_g61164 , ScreenUV337_g61164 , WorldNormal337_g61164 , ShadowMask337_g61164 );
+				float dotResult66 = dot( normalizeResult4_g61174 , Normals91 );
+				float temp_output_778_0 = ( 1.0 - _SecondarySmoothness );
+				float3 temp_output_88_0 = saturate( ( saturate( (  (-1.0 + ( _SecondarySpecularSize - 0.0 ) * ( -0.5 - -1.0 ) / ( 1.0 - 0.0 ) ) + dotResult66 ) ) / ( ( 1.0 - temp_output_63_0 ) * temp_output_778_0 ) ) );
+				float3 DirectSpecHighlights109 = ( (temp_output_63_0).xyz * temp_output_88_0 );
 				float ase_lightIntensity = max( max( _MainLightColor.r, _MainLightColor.g ), _MainLightColor.b ) + 1e-7;
 				float4 ase_lightColor = float4( _MainLightColor.rgb / ase_lightIntensity, ase_lightIntensity );
-				float smoothstepResult576 = smoothstep( 0.0 , _DistanceFade1 , distance( PositionWS , _WorldSpaceCameraPos ));
-				float4 temp_output_611_0 = ( ( float4( ( RimLightColor619 *  (0.0 + ( _RimIntensity1 - 0.0 ) * ( 1000.0 - 0.0 ) / ( 1.0 - 0.0 ) ) ) , 0.0 ) * ase_lightAtten * float4( bakedGI581 , 0.0 ) * ( ( 1.0 - saturate( dotResult555 ) ) * smoothstepResult549 ) * saturate( ( ( -0.2 + dotResult595 ) + ( float4( saturate( localAdditionalLightsLambertMask171x337_g61164 ) , 0.0 ) * ase_lightColor ) ) ) ) * ( 1.0 - smoothstepResult576 ) );
-				float2 uv_MainTexture614 = input.ase_texcoord7.xy;
-				float4 lerpResult615 = lerp( temp_output_611_0 , ( temp_output_611_0 * tex2D( _MainTexture, uv_MainTexture614 ).a ) , _SpecularInfluence);
-				float4 RimLight208 = ( lerpResult615 * input.ase_color.a );
-				#ifdef _ENABLERIMLIGHTING_ON
-				float4 staticSwitch210 = RimLight208;
+				float ase_lightAtten = 0;
+				Light ase_mainLight = GetMainLight( ShadowCoord );
+				ase_lightAtten = ase_mainLight.distanceAttenuation * ase_mainLight.shadowAttenuation;
+				float3 bakedGI167 = ASEIndirectDiffuse( input, NormalWS, PositionWS, ViewDirWS );
+				MixRealtimeAndBakedGI( ase_mainLight, NormalWS, bakedGI167, half4( 0, 0, 0, 0 ) );
+				float4 HalfLambert96 = ( ( ase_lightColor * ase_lightAtten ) + float4( bakedGI167 , 0.0 ) );
+				float4 SpecularHighlights106 = ( float4( DirectSpecHighlights109 , 0.0 ) * HalfLambert96 );
+				#ifdef _ENABLESECONDARYHIGHLIGHTS_ON
+				float4 staticSwitch114 = SpecularHighlights106;
 				#else
-				float4 staticSwitch210 = float4( 0,0,0,0 );
+				float4 staticSwitch114 = float4( 0,0,0,0 );
 				#endif
 				float4 color217 = IsGammaSpace() ? float4( 1, 1, 1, 1 ) : float4( 1, 1, 1, 1 );
 				#ifdef _ENABLECOLORTINT_ON
@@ -3846,47 +3666,25 @@ Shader "ToonScapes/URP/Surface"
 				float RampScale665 = _RampScale;
 				float RampOffset666 = _RampOffset;
 				float CEL_Effect224 = saturate( (dotResult221*RampScale665 + RampOffset666) );
-				float2 temp_cast_3 = (CEL_Effect224).xx;
-				float3 bakedGI167 = ASEIndirectDiffuse( input, NormalWS, PositionWS, ViewDirWS );
-				MixRealtimeAndBakedGI( ase_mainLight, NormalWS, bakedGI167, half4( 0, 0, 0, 0 ) );
-				float4 HalfLambert96 = ( ( ase_lightColor * ase_lightAtten ) + float4( bakedGI167 , 0.0 ) );
-				float3 WorldPosition288_g61167 = PositionWS;
-				float3 WorldPosition337_g61167 = WorldPosition288_g61167;
-				float2 ScreenUV286_g61167 = (ScreenPosNorm).xy;
-				float2 ScreenUV337_g61167 = ScreenUV286_g61167;
-				float3 WorldNormal281_g61167 = Normals91;
-				float3 WorldNormal337_g61167 = WorldNormal281_g61167;
-				half4 localCalculateShadowMask343_g61167 = CalculateShadowMask343_g61167();
-				float4 ShadowMask360_g61167 = localCalculateShadowMask343_g61167;
-				float4 ShadowMask337_g61167 = ShadowMask360_g61167;
-				float3 localAdditionalLightsLambertMask171x337_g61167 = AdditionalLightsLambertMask171x( WorldPosition337_g61167 , ScreenUV337_g61167 , WorldNormal337_g61167 , ShadowMask337_g61167 );
-				float3 temp_cast_6 = (1.0).xxx;
-				float2 uv_MainTexture127 = input.ase_texcoord7.xy;
-				half3 reflectVector77 = reflect( -ViewDirWS, Normals91 );
-				float3 indirectSpecular77 = GlossyEnvironmentReflection( reflectVector77, PositionWS, 1.0 - tex2D( _MainTexture, uv_MainTexture127 ).a, _SpecularOcclusion, ScreenPosNorm.xy );
-				float3 lerpResult80 = lerp( temp_cast_6 , indirectSpecular77 , _IndirectSpecularContribution);
-				float3 IndirectSpecHighlights100 = lerpResult80;
-				float2 uv_MainTexture129 = input.ase_texcoord7.xy;
-				float4 temp_output_63_0 = ( _SpecularTint * tex2D( _MainTexture, uv_MainTexture129 ).a * _SpecularIntensity );
-				float3 normalizeResult4_g61169 = normalize( ( ViewDirWS + SafeNormalize( _MainLightPosition.xyz ) ) );
-				float dotResult66 = dot( normalizeResult4_g61169 , Normals91 );
-				float3 WorldPosition288_g61170 = PositionWS;
-				float3 WorldPosition337_g61170 = WorldPosition288_g61170;
-				float2 ScreenUV286_g61170 = (ScreenPosNorm).xy;
-				float2 ScreenUV337_g61170 = ScreenUV286_g61170;
-				float3 WorldNormal281_g61170 = Normals91;
-				float3 WorldNormal337_g61170 = WorldNormal281_g61170;
-				half4 localCalculateShadowMask343_g61170 = CalculateShadowMask343_g61170();
-				float4 ShadowMask360_g61170 = localCalculateShadowMask343_g61170;
-				float4 ShadowMask337_g61170 = ShadowMask360_g61170;
-				float3 localAdditionalLightsLambertMask171x337_g61170 = AdditionalLightsLambertMask171x( WorldPosition337_g61170 , ScreenUV337_g61170 , WorldNormal337_g61170 , ShadowMask337_g61170 );
-				float4 DirectSpecHighlights109 = ( float4( (temp_output_63_0).rgb , 0.0 ) * saturate( ( float4( (  (-1.0 + ( _SpecularSize - 0.0 ) * ( -0.5 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( dotResult66 + saturate( localAdditionalLightsLambertMask171x337_g61170 ) ) ) , 0.0 ) / ( ( 1.0 - temp_output_63_0 ) * _SpecularSmoothness ) ) ) );
-				float4 SpecularHighlights106 = ( float4( IndirectSpecHighlights100 , 0.0 ) * DirectSpecHighlights109 * HalfLambert96 );
-				#ifdef _ENABLESPECULARHIGHLIGHTS_ON
-				float4 staticSwitch114 = SpecularHighlights106;
-				#else
-				float4 staticSwitch114 = float4( 0,0,0,0 );
-				#endif
+				float2 temp_cast_2 = (CEL_Effect224).xx;
+				float3 WorldPosition288_g61187 = PositionWS;
+				float3 WorldPosition305_g61187 = WorldPosition288_g61187;
+				float2 ScreenUV286_g61187 = (ScreenPosNorm).xy;
+				float2 ScreenUV305_g61187 = ScreenUV286_g61187;
+				float3 WorldNormal281_g61187 = Normals91;
+				float3 WorldNormal305_g61187 = WorldNormal281_g61187;
+				half2 LightmapUV1_g61188 = (input.ase_texcoord7.zw*(unity_LightmapST).xy + (unity_LightmapST).zw);
+				half4 localCalculateShadowMask1_g61188 = CalculateShadowMask1_g61188( LightmapUV1_g61188 );
+				float4 ShadowMask360_g61187 = localCalculateShadowMask1_g61188;
+				float4 ShadowMask305_g61187 = ShadowMask360_g61187;
+				float3 localAdditionalLightsLambertMask17x305_g61187 = AdditionalLightsLambertMask17x( WorldPosition305_g61187 , ScreenUV305_g61187 , WorldNormal305_g61187 , ShadowMask305_g61187 );
+				float3 saferPower784 = abs( saturate( localAdditionalLightsLambertMask17x305_g61187 ) );
+				float3 temp_cast_3 = ( (0.001 + ( _AdditionalLightFalloff - 0.0 ) * ( 12.0 - 0.001 ) / ( 12.0 - 0.0 ) )).xxx;
+				
+				float3 NormalInput745 = tex2DNode51;
+				
+				float3 SpecularTint719 = _SpecularColor.rgb;
+				float2 uv_MainTexture752 = input.ase_texcoord7.xy;
 				
 				float3 EmissionColor156 = _EmissionColor.rgb;
 				float2 uv_EmissionMap142 = input.ase_texcoord7.xy;
@@ -3900,11 +3698,11 @@ Shader "ToonScapes/URP/Surface"
 				float3 Emission145 = staticSwitch144;
 				
 
-				float3 BaseColor = ( staticSwitch210 + ( staticSwitch213 * ( ( ( tex2DNode18 * tex2D( _TextureRamp, temp_cast_3 ) ) * HalfLambert96 ) + ( tex2DNode18 * tex2D( _TextureRamp, (saturate( localAdditionalLightsLambertMask171x337_g61167 )*RampScale665 + RampOffset666).xy ) ) ) ) + staticSwitch114 ).rgb;
-				float3 Normal = float3(0, 0, 1);
-				float3 Specular = 0.5;
+				float3 BaseColor = ( staticSwitch114 + ( staticSwitch213 * ( ( ( tex2DNode18 * tex2D( _TextureRamp, temp_cast_2 ) ) * HalfLambert96 ) + ( tex2DNode18 * tex2D( _TextureRamp, (pow( saferPower784 , temp_cast_3 )* (0.001 + ( _AdditionalLightInfluence - 0.0 ) * ( 6.0 - 0.001 ) / ( 1.0 - 0.0 ) ) + RampOffset666).xy ) ) ) ) ).rgb;
+				float3 Normal = NormalInput745;
+				float3 Specular = ( _SpecularIntensity * SpecularTint719 * tex2D( _MainTexture, uv_MainTexture752 ).a );
 				float Metallic = 0;
-				float Smoothness = 0.5;
+				float Smoothness = _Smoothness;
 				float Occlusion = _Occlusion;
 				float3 Emission = Emission145;
 				float Alpha = 1;
@@ -3918,7 +3716,7 @@ Shader "ToonScapes/URP/Surface"
 				float3 Transmission = 1;
 				float3 Translucency = 1;
 
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 					input.positionCS.z = input.positionCS.z;
 				#endif
 
@@ -3964,7 +3762,13 @@ Shader "ToonScapes/URP/Surface"
 					float3 SH = input.lightmapUVOrVertexSH.xyz;
 				#endif
 
-				#if defined(DYNAMICLIGHTMAP_ON)
+				#if defined(_SCREEN_SPACE_IRRADIANCE) && ( UNITY_VERSION >= 60030000 )
+					#if ( UNITY_VERSION >= 60060000 )
+						inputData.bakedGI = SAMPLE_GI(_ScreenSpaceIrradiance, input.positionCS.xy, inputData.normalWS));
+					#else
+						inputData.bakedGI = SAMPLE_GI(_ScreenSpaceIrradiance, input.positionCS.xy);
+					#endif
+				#elif defined(DYNAMICLIGHTMAP_ON)
 					inputData.bakedGI = SAMPLE_GI(input.lightmapUVOrVertexSH.xy, input.dynamicLightmapUV.xy, SH, inputData.normalWS);
 					inputData.shadowMask = SAMPLE_SHADOWMASK(input.lightmapUVOrVertexSH.xy);
 				#elif !defined(LIGHTMAP_ON) && (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))
@@ -4015,9 +3819,13 @@ Shader "ToonScapes/URP/Surface"
 				half4 color;
 				MixRealtimeAndBakedGI(mainLight, inputData.normalWS, inputData.bakedGI, inputData.shadowMask);
 
+			#if ( UNITY_VERSION >= 60010000 )
 				color.rgb = GlobalIllumination(brdfData, (BRDFData)0, 0,
                               inputData.bakedGI, Occlusion, inputData.positionWS,
                               inputData.normalWS, inputData.viewDirectionWS, inputData.normalizedScreenSpaceUV);
+			#else
+				color.rgb = GlobalIllumination(brdfData, inputData.bakedGI, Occlusion, inputData.positionWS, inputData.normalWS, inputData.viewDirectionWS);
+			#endif
 
 				color.a = Alpha;
 
@@ -4025,11 +3833,15 @@ Shader "ToonScapes/URP/Surface"
 					color.rgb *= color.a;
 				#endif
 
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 					outputDepth = input.positionCS.z;
 				#endif
 
+			#if ( UNITY_VERSION >= 60010000 )
 				return PackGBuffersBRDFData(brdfData, inputData, Smoothness, Emission + color.rgb, Occlusion);
+			#else
+				return BRDFDataToGbuffer(brdfData, inputData, Smoothness, Emission + color.rgb, Occlusion);
+			#endif
 			}
 
 			ENDHLSL
@@ -4048,14 +3860,13 @@ Shader "ToonScapes/URP/Surface"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
-			#define _SPECULAR_SETUP 1
 			#define _NORMAL_DROPOFF_TS 1
 			#define ASE_FOG 1
 			#pragma multi_compile_fragment _ DEBUG_DISPLAY
-			#define ASE_LIGHTING_SIMPLE
-			#define _SPECULARHIGHLIGHTS_OFF
+			#define _SPECULAR_SETUP 1
 			#define _EMISSION
-			#define ASE_VERSION 19908
+			#define _NORMALMAP 1
+			#define ASE_VERSION 19912
 			#define ASE_SRP_VERSION 170100
 
 
@@ -4091,7 +3902,7 @@ Shader "ToonScapes/URP/Surface"
 
 			
 
-			#if defined(ASE_EARLY_Z_DEPTH_OPTIMIZE) && (SHADER_TARGET >= 45)
+			#if defined(ASE_WRITE_DEPTH_CONSERVATIVE) && (SHADER_TARGET >= 45)
 				#define ASE_SV_DEPTH SV_DepthLessEqual
 				#define ASE_SV_POSITION_QUALIFIERS linear noperspective centroid
 			#else
@@ -4118,29 +3929,23 @@ Shader "ToonScapes/URP/Surface"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _RimLightColor;
+			float4 _SpecularColor;
 			float4 _EmissionColor;
 			float4 _BaseTint;
-			float4 _SpecularTint;
 			float _FlickerScale;
 			float _FlickerFrequency;
 			float _EmissionIntensity;
 			float _Occlusion;
-			float _SpecularSmoothness;
-			float _SpecularSize;
+			float _Smoothness;
 			float _SpecularIntensity;
-			float _IndirectSpecularContribution;
-			float _SpecularOcclusion;
+			float _AdditionalLightInfluence;
+			float _AdditionalLightFalloff;
 			float _RampOffset;
 			float _RampScale;
-			float _SpecularInfluence;
-			float _DistanceFade1;
-			float _RimSpread;
-			float _ViewEdgeSoftness;
-			float _ViewEdgeThreshold;
-			float _NormalMapInfluence;
+			float _SecondarySmoothness;
 			float _NormalScale;
-			float _RimIntensity1;
+			float _SecondarySpecularSize;
+			float _SecondarySpecularIntensity;
 			float _MaxIntensity;
 			float _MinIntensity;
 			float _AlphaClip;
@@ -4213,7 +4018,7 @@ Shader "ToonScapes/URP/Surface"
 
 				VertexPositionInputs vertexInput = GetVertexPositionInputs( input.positionOS.xyz );
 
-				output.positionCS = vertexInput.positionCS;
+				output.positionCS = ASE_ADJUST_CLIP_POSITION( vertexInput.positionCS );
 				output.positionWS = vertexInput.positionWS;
 				return output;
 			}
@@ -4301,7 +4106,7 @@ Shader "ToonScapes/URP/Surface"
 			#endif
 
 			half4 frag( PackedVaryings input
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 				,out float outputDepth : ASE_SV_DEPTH
 				#endif
 				 ) : SV_Target
@@ -4320,7 +4125,7 @@ Shader "ToonScapes/URP/Surface"
 					surfaceDescription.AlphaClipThreshold = _Cutoff;
 				#endif
 
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 					input.positionCS.z = input.positionCS.z;
 				#endif
 
@@ -4328,7 +4133,7 @@ Shader "ToonScapes/URP/Surface"
 					clip(surfaceDescription.Alpha - surfaceDescription.AlphaClipThreshold);
 				#endif
 
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 					outputDepth = input.positionCS.z;
 				#endif
 
@@ -4350,14 +4155,13 @@ Shader "ToonScapes/URP/Surface"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
-			#define _SPECULAR_SETUP 1
 			#define _NORMAL_DROPOFF_TS 1
 			#define ASE_FOG 1
 			#pragma multi_compile_fragment _ DEBUG_DISPLAY
-			#define ASE_LIGHTING_SIMPLE
-			#define _SPECULARHIGHLIGHTS_OFF
+			#define _SPECULAR_SETUP 1
 			#define _EMISSION
-			#define ASE_VERSION 19908
+			#define _NORMALMAP 1
+			#define ASE_VERSION 19912
 			#define ASE_SRP_VERSION 170100
 
 
@@ -4393,7 +4197,7 @@ Shader "ToonScapes/URP/Surface"
 
 			
 
-			#if defined(ASE_EARLY_Z_DEPTH_OPTIMIZE) && (SHADER_TARGET >= 45)
+			#if defined(ASE_WRITE_DEPTH_CONSERVATIVE) && (SHADER_TARGET >= 45)
 				#define ASE_SV_DEPTH SV_DepthLessEqual
 				#define ASE_SV_POSITION_QUALIFIERS linear noperspective centroid
 			#else
@@ -4420,29 +4224,23 @@ Shader "ToonScapes/URP/Surface"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _RimLightColor;
+			float4 _SpecularColor;
 			float4 _EmissionColor;
 			float4 _BaseTint;
-			float4 _SpecularTint;
 			float _FlickerScale;
 			float _FlickerFrequency;
 			float _EmissionIntensity;
 			float _Occlusion;
-			float _SpecularSmoothness;
-			float _SpecularSize;
+			float _Smoothness;
 			float _SpecularIntensity;
-			float _IndirectSpecularContribution;
-			float _SpecularOcclusion;
+			float _AdditionalLightInfluence;
+			float _AdditionalLightFalloff;
 			float _RampOffset;
 			float _RampScale;
-			float _SpecularInfluence;
-			float _DistanceFade1;
-			float _RimSpread;
-			float _ViewEdgeSoftness;
-			float _ViewEdgeThreshold;
-			float _NormalMapInfluence;
+			float _SecondarySmoothness;
 			float _NormalScale;
-			float _RimIntensity1;
+			float _SecondarySpecularSize;
+			float _SecondarySpecularIntensity;
 			float _MaxIntensity;
 			float _MinIntensity;
 			float _AlphaClip;
@@ -4515,7 +4313,7 @@ Shader "ToonScapes/URP/Surface"
 
 				VertexPositionInputs vertexInput = GetVertexPositionInputs( input.positionOS.xyz );
 
-				output.positionCS = vertexInput.positionCS;
+				output.positionCS = ASE_ADJUST_CLIP_POSITION( vertexInput.positionCS );
 				output.positionWS = vertexInput.positionWS;
 				return output;
 			}
@@ -4603,7 +4401,7 @@ Shader "ToonScapes/URP/Surface"
 			#endif
 
 			half4 frag( PackedVaryings input
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 				,out float outputDepth : ASE_SV_DEPTH
 				#endif
 				 ) : SV_Target
@@ -4622,7 +4420,7 @@ Shader "ToonScapes/URP/Surface"
 					surfaceDescription.AlphaClipThreshold = _Cutoff;
 				#endif
 
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 					input.positionCS.z = input.positionCS.z;
 				#endif
 
@@ -4630,7 +4428,7 @@ Shader "ToonScapes/URP/Surface"
 					clip(surfaceDescription.Alpha - surfaceDescription.AlphaClipThreshold);
 				#endif
 
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 					outputDepth = input.positionCS.z;
 				#endif
 
@@ -4651,15 +4449,15 @@ Shader "ToonScapes/URP/Surface"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
-			#define _SPECULAR_SETUP 1
 			#define _NORMAL_DROPOFF_TS 1
+			#define ASE_TIME_BASED_MOTION_VECTORS
 			#pragma multi_compile _ LOD_FADE_CROSSFADE
 			#define ASE_FOG 1
 			#pragma multi_compile_fragment _ DEBUG_DISPLAY
-			#define ASE_LIGHTING_SIMPLE
-			#define _SPECULARHIGHLIGHTS_OFF
+			#define _SPECULAR_SETUP 1
 			#define _EMISSION
-			#define ASE_VERSION 19908
+			#define _NORMALMAP 1
+			#define ASE_VERSION 19912
 			#define ASE_SRP_VERSION 170100
 
 
@@ -4698,12 +4496,16 @@ Shader "ToonScapes/URP/Surface"
 
 			
 
-			#if defined(ASE_EARLY_Z_DEPTH_OPTIMIZE) && (SHADER_TARGET >= 45)
+			#if defined(ASE_WRITE_DEPTH_CONSERVATIVE) && (SHADER_TARGET >= 45)
 				#define ASE_SV_DEPTH SV_DepthLessEqual
 				#define ASE_SV_POSITION_QUALIFIERS linear noperspective centroid
 			#else
 				#define ASE_SV_DEPTH SV_Depth
 				#define ASE_SV_POSITION_QUALIFIERS
+			#endif
+
+			#if ( UNITY_VERSION < 60010000 )
+				#define APPLICATION_SPACE_WARP_MOTION APLICATION_SPACE_WARP_MOTION
 			#endif
 
 			struct Attributes
@@ -4721,7 +4523,7 @@ Shader "ToonScapes/URP/Surface"
 
 			struct PackedVaryings
 			{
-				float4 positionCS : SV_POSITION;
+				ASE_SV_POSITION_QUALIFIERS float4 positionCS : SV_POSITION;
 				float4 positionCSNoJitter : TEXCOORD0;
 				float4 previousPositionCSNoJitter : TEXCOORD1;
 				float3 positionWS : TEXCOORD2;
@@ -4731,29 +4533,23 @@ Shader "ToonScapes/URP/Surface"
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _RimLightColor;
+			float4 _SpecularColor;
 			float4 _EmissionColor;
 			float4 _BaseTint;
-			float4 _SpecularTint;
 			float _FlickerScale;
 			float _FlickerFrequency;
 			float _EmissionIntensity;
 			float _Occlusion;
-			float _SpecularSmoothness;
-			float _SpecularSize;
+			float _Smoothness;
 			float _SpecularIntensity;
-			float _IndirectSpecularContribution;
-			float _SpecularOcclusion;
+			float _AdditionalLightInfluence;
+			float _AdditionalLightFalloff;
 			float _RampOffset;
 			float _RampScale;
-			float _SpecularInfluence;
-			float _DistanceFade1;
-			float _RimSpread;
-			float _ViewEdgeSoftness;
-			float _ViewEdgeThreshold;
-			float _NormalMapInfluence;
+			float _SecondarySmoothness;
 			float _NormalScale;
-			float _RimIntensity1;
+			float _SecondarySpecularSize;
+			float _SecondarySpecularIntensity;
 			float _MaxIntensity;
 			float _MinIntensity;
 			float _AlphaClip;
@@ -4791,12 +4587,12 @@ Shader "ToonScapes/URP/Surface"
 			
 
 			
-			PackedVaryings VertexFunction( Attributes input  )
+			// Applies the graph's vertex stage at a given time so the motion vector pass can
+			// evaluate the current frame and re-evaluate the previous frame (procedural / time-based animation).
+			Attributes ASEApplyVertexModification( Attributes input, float3 timeParameters, inout PackedVaryings output, out float3 customMotionVector  )
 			{
-				PackedVaryings output = (PackedVaryings)0;
-				UNITY_SETUP_INSTANCE_ID(input);
-				UNITY_TRANSFER_INSTANCE_ID(input, output);
-				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+				float3 currentTimeParameters = _TimeParameters.xyz;
+				_TimeParameters.xyz = timeParameters;
 
 				
 
@@ -4814,28 +4610,58 @@ Shader "ToonScapes/URP/Surface"
 					input.positionOS.xyz += vertexValue;
 				#endif
 
+				customMotionVector = float3(0, 0, 0);
+
+				_TimeParameters.xyz = currentTimeParameters;
+				return input;
+			}
+
+			PackedVaryings VertexFunction( Attributes input )
+			{
+				PackedVaryings output = (PackedVaryings)0;
+				UNITY_SETUP_INSTANCE_ID(input);
+				UNITY_TRANSFER_INSTANCE_ID(input, output);
+				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+
+				Attributes defaultInput = input;
+				float3 currentMotionVector;
+				input = ASEApplyVertexModification( input, _TimeParameters.xyz, output, currentMotionVector );
+
 				VertexPositionInputs vertexInput = GetVertexPositionInputs( input.positionOS.xyz );
 
 				#if defined(APPLICATION_SPACE_WARP_MOTION)
-					output.positionCSNoJitter = mul(_NonJitteredViewProjMatrix, mul(UNITY_MATRIX_M, input.positionOS));
-					output.positionCS = output.positionCSNoJitter;
+					float4 positionCSNoJitter = mul(_NonJitteredViewProjMatrix, mul(UNITY_MATRIX_M, input.positionOS));
+					float4 positionCS = positionCSNoJitter;
 				#else
-					output.positionCS = vertexInput.positionCS;
-					output.positionCSNoJitter = mul(_NonJitteredViewProjMatrix, mul(UNITY_MATRIX_M, input.positionOS));
+					float4 positionCS = vertexInput.positionCS;
+					float4 positionCSNoJitter = mul(_NonJitteredViewProjMatrix, mul(UNITY_MATRIX_M, input.positionOS));
 				#endif
 
-				float4 prevPos = ( unity_MotionVectorsParams.x == 1 ) ? float4( input.positionOld, 1 ) : input.positionOS;
-
+				// Custom output and automatic time-based motion are mutually exclusive.
+				#if defined(ASE_CUSTOM_MOTION_VECTOR)
+					float3 prevPositionOS = ( unity_MotionVectorsParams.x == 1 ) ? input.positionOld : input.positionOS.xyz;
+					prevPositionOS -= currentMotionVector;
+				#else
+					float3 prevPositionOS = ( unity_MotionVectorsParams.x == 1 ) ? input.positionOld : defaultInput.positionOS.xyz;
+					#ifdef ASE_TIME_BASED_MOTION_VECTORS
+						Attributes prevInput = defaultInput;
+						prevInput.positionOS.xyz = prevPositionOS;
+						PackedVaryings prevOutput = (PackedVaryings)0;
+						float3 prevMotionVector;
+						prevInput = ASEApplyVertexModification( prevInput, _LastTimeParameters.xyz, prevOutput, prevMotionVector );
+						prevPositionOS = prevInput.positionOS.xyz;
+					#endif
+				#endif
 				#if _ADD_PRECOMPUTED_VELOCITY
-					prevPos = prevPos - float4(input.alembicMotionVector, 0);
+					prevPositionOS -= input.alembicMotionVector;
 				#endif
+				float4 previousPositionCSNoJitter = mul( _PrevViewProjMatrix, mul( UNITY_PREV_MATRIX_M, float4( prevPositionOS, 1 ) ) );
 
-				output.previousPositionCSNoJitter = mul( _PrevViewProjMatrix, mul( UNITY_PREV_MATRIX_M, prevPos ) );
-
+				output.positionCS = ASE_ADJUST_CLIP_POSITION( positionCS );
+				output.positionCSNoJitter = ASE_ADJUST_CLIP_POSITION( positionCSNoJitter );
+				output.previousPositionCSNoJitter = ASE_ADJUST_CLIP_POSITION( previousPositionCSNoJitter );
 				output.positionWS = vertexInput.positionWS;
 
-				// removed in ObjectMotionVectors.hlsl found in unity 6000.0.23 and higher
-				//ApplyMotionVectorZBias( output.positionCS );
 				return output;
 			}
 
@@ -4845,7 +4671,7 @@ Shader "ToonScapes/URP/Surface"
 			}
 
 			half4 frag(	PackedVaryings input
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 				,out float outputDepth : ASE_SV_DEPTH
 				#endif
 				 ) : SV_Target
@@ -4865,7 +4691,7 @@ Shader "ToonScapes/URP/Surface"
 					float AlphaClipThreshold = _Cutoff;
 				#endif
 
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 					input.positionCS.z = input.positionCS.z;
 				#endif
 
@@ -4884,7 +4710,7 @@ Shader "ToonScapes/URP/Surface"
 					LODFadeCrossFade( input.positionCS );
 				#endif
 
-				#if defined( ASE_DEPTH_WRITE_ON )
+				#if defined( ASE_WRITE_DEPTH )
 					outputDepth = input.positionCS.z;
 				#endif
 
@@ -4900,406 +4726,453 @@ Shader "ToonScapes/URP/Surface"
 	
 	}
 	
+
+	
+
 	CustomEditor "UnityEditor.ShaderGraphLitGUI"
 	FallBack "Hidden/Shader Graph/FallbackError"
 	
 	Fallback Off
 }
-
 /*ASEBEGIN
-Version=19908
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;157;-2864,288;Inherit;False;2321.01;875.313;;19;681;141;689;682;690;686;144;684;685;154;142;140;155;143;697;698;699;700;701;Emission;1,0.1319249,0,1;0;0
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;191;-2864,1360;Inherit;False;3821.917;1840.894;;44;679;678;588;587;586;566;562;575;625;581;568;576;544;565;559;549;560;653;563;564;652;612;487;623;651;624;622;598;609;615;617;611;574;616;614;580;613;578;579;577;539;540;599;541;Fresnel;0.7960784,0.7215686,0,1;0;0
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;226;-1712,-2448;Inherit;False;1166.792;305.3181;;7;223;222;221;220;219;668;667;CEL Effect;0.7960785,0.7215686,0,1;0;0
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;605;-1472,-2048;Inherit;False;592.2708;402.95;Normal Lerp;4;603;602;596;601;;0.6392157,0.4745098,1,1;0;0
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;139;-2864,-2048;Inherit;False;1092;325;;5;52;134;51;6;90;Normals;0.6382856,0.4745098,1,1;0;0
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;541;-2800,2560;Inherit;False;452;394.7998;Fresnel;3;553;551;606;;1,1,1,1;0;0
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;599;-2800,1440;Inherit;False;784;363.95;Half Vector;7;595;600;621;593;594;608;597;;1,1,1,1;0;0
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;61;-2864,-1280;Inherit;False;2236.144;877.4296;Direct;22;108;88;74;89;63;86;72;85;70;150;66;87;129;69;65;83;130;672;673;674;675;677;;1,0,0.390008,1;0;0
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;540;-2800,2112;Inherit;False;452;394.7998;NdotL;3;571;555;607;;1,1,1,1;0;0
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;104;-2864,-384;Inherit;False;2236.144;596.6401;Indirect;8;73;80;77;76;78;127;128;709;;1,0,0.390008,1;0;0
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;539;-2128,2592;Inherit;False;228;162.9502;InvertedViewMask;1;561;;1,1,1,1;0;0
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;163;-2864,-2448;Inherit;False;816;304;;5;164;165;167;168;166;Half Lambert;0.8078432,0.7294118,0,1;0;0
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;149;-2864,-1616;Inherit;False;1044;323;;4;82;102;111;97;Specular Highlights;1,0,0.3882353,1;0;0
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;701;-2800,720;Inherit;False;799.4725;322.7755;Time+Offset;7;708;707;706;705;704;703;702;;1,1,1,1;0;0
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;132;-2624,-2768;Inherit;False;NormalMap;-1;True;1;0;SAMPLER2D;;False;1;SAMPLER2D;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;134;-2768,-2000;Inherit;False;132;NormalMap;1;0;OBJECT;;False;1;SAMPLER2D;0
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;124;-2624,-2976;Inherit;False;TextureRamp;-1;True;1;0;SAMPLER2D;;False;1;SAMPLER2D;0
-Node;AmplifyShaderEditor.WorldNormalVector, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;6;-2144,-1952;Inherit;False;True;1;0;FLOAT3;0,0,1;False;4;FLOAT3;0;FLOAT;1;FLOAT;2;FLOAT;3
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;122;-2624,-3184;Inherit;False;MainTexture;-1;True;1;0;SAMPLER2D;;False;1;SAMPLER2D;0
-Node;AmplifyShaderEditor.NormalizeNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;90;-1952,-1952;Inherit;False;False;1;0;FLOAT3;0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;127;-2144,-80;Inherit;True;Property;_TextureSample2;Texture Sample 2;10;0;Create;True;0;0;0;False;0;False;-1;None;None;True;0;False;white;Auto;False;Object;-1;Auto;Texture2D;False;8;0;SAMPLER2D;;False;1;FLOAT2;0,0;False;2;FLOAT;0;False;3;FLOAT2;0,0;False;4;FLOAT2;0,0;False;5;FLOAT;1;False;6;FLOAT;0;False;7;SAMPLERSTATE;;False;6;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4;FLOAT3;5
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;78;-1600,48;Float;False;Property;_IndirectSpecularContribution;Indirect Specular Contribution;15;0;Create;True;0;0;0;False;0;False;1;1;0;1;0;1;FLOAT;0
-Node;AmplifyShaderEditor.LerpOp, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;80;-1216,-96;Inherit;False;3;0;FLOAT3;0,0,0;False;1;FLOAT3;0,0,0;False;2;FLOAT;0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;97;-2816,-1408;Inherit;False;96;HalfLambert;1;0;OBJECT;;False;1;COLOR;0
-Node;AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;14;1280,-976;Inherit;True;Property;_TextureRamp1;Texture Ramp 1;0;1;[Header];Create;True;1;Textures;0;0;False;1;Space(8);False;-1;None;None;True;0;False;white;Auto;False;Object;-1;Auto;Texture2D;False;8;0;SAMPLER2D;;False;1;FLOAT2;0,0;False;2;FLOAT;0;False;3;FLOAT2;0,0;False;4;FLOAT2;0,0;False;5;FLOAT;1;False;6;FLOAT;0;False;7;SAMPLERSTATE;;False;6;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4;FLOAT3;5
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;170;1792,-1168;Inherit;False;2;2;0;COLOR;0,0,0,0;False;1;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;218;1760,-1040;Inherit;False;96;HalfLambert;1;0;OBJECT;;False;1;COLOR;0
-Node;AmplifyShaderEditor.ColorNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;217;1344,-1616;Inherit;False;Constant;_DefaultTint;Default Tint;19;0;Create;True;0;0;0;False;0;False;1,1,1,1;0,0,0,0;True;True;0;6;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4;FLOAT3;5
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;169;1984,-1168;Inherit;False;2;2;0;COLOR;0,0,0,0;False;1;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;209;1696,-1504;Inherit;False;208;RimLight;1;0;OBJECT;;False;1;COLOR;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;107;1632,-1616;Inherit;False;106;SpecularHighlights;1;0;OBJECT;;False;1;COLOR;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;212;2384,-1392;Inherit;False;2;2;0;COLOR;0,0,0,0;False;1;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;147;-2624,-3392;Inherit;False;Emission Map;-1;True;1;0;SAMPLER2D;;False;1;SAMPLER2D;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;278;1792,-944;Inherit;False;2;2;0;COLOR;0,0,0,0;False;1;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;279;2176,-1168;Inherit;False;2;2;0;COLOR;0,0,0,0;False;1;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;29;2608,-1616;Inherit;False;3;3;0;COLOR;0,0,0,0;False;1;COLOR;0,0,0,0;False;2;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;156;-2000,-3392;Inherit;False;EmissionColor;-1;True;1;0;FLOAT3;0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;152;-2000,-3280;Inherit;False;EmissionAlpha;-1;True;1;0;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;18;1280,-1168;Inherit;True;Property;_MainTexture1;Main Texture 1;0;0;Create;True;0;0;0;False;0;False;-1;None;None;True;0;False;white;Auto;False;Instance;-1;Auto;Texture2D;False;8;0;SAMPLER2D;;False;1;FLOAT2;0,0;False;2;FLOAT;0;False;3;FLOAT2;0,0;False;4;FLOAT2;0,0;False;5;FLOAT;1;False;6;FLOAT;0;False;7;SAMPLERSTATE;;False;6;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4;FLOAT3;5
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;125;1056,-1168;Inherit;False;122;MainTexture;1;0;OBJECT;;False;1;SAMPLER2D;0
-Node;AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;51;-2464,-1952;Inherit;True;Property;_Normal;Normal;2;0;Create;True;0;0;0;False;0;False;-1;None;None;True;0;False;white;Auto;True;Object;-1;Auto;Texture2D;False;8;0;SAMPLER2D;;False;1;FLOAT2;0,0;False;2;FLOAT;0;False;3;FLOAT2;0,0;False;4;FLOAT2;0,0;False;5;FLOAT;1;False;6;FLOAT;0;False;7;SAMPLERSTATE;;False;6;FLOAT3;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4;FLOAT3;5
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;111;-2816,-1488;Inherit;False;109;DirectSpecHighlights;1;0;OBJECT;;False;1;COLOR;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;126;1024,-976;Inherit;False;124;TextureRamp;1;0;OBJECT;;False;1;SAMPLER2D;0
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;224;-480,-2384;Inherit;False;CEL Effect;-1;True;1;0;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;73;-1824,-80;Inherit;False;91;Normals;1;0;OBJECT;;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.WorldNormalVector, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;601;-1312,-2000;Inherit;False;True;1;0;FLOAT3;0,0,1;False;4;FLOAT3;0;FLOAT;1;FLOAT;2;FLOAT;3
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;596;-1312,-1840;Inherit;False;91;Normals;1;0;OBJECT;;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;603;-1408,-1760;Inherit;False;Property;_NormalMapInfluence;Normal Map Influence;29;0;Create;True;0;0;0;False;1;Space (8);False;0;0;0;1;0;1;FLOAT;0
-Node;AmplifyShaderEditor.LerpOp, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;602;-1056,-1808;Inherit;False;3;0;FLOAT3;0,0,0;False;1;FLOAT3;0,0,0;False;2;FLOAT;0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;604;-816,-1808;Inherit;False;NormalLerp;-1;True;1;0;FLOAT3;0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;608;-2752,1552;Inherit;False;604;NormalLerp;1;0;OBJECT;;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.WorldPosInputsNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;577;-1088,1696;Inherit;False;0;4;FLOAT3;0;FLOAT;1;FLOAT;2;FLOAT;3
-Node;AmplifyShaderEditor.WorldSpaceCameraPos, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;579;-1088,1888;Inherit;False;0;4;FLOAT3;0;FLOAT;1;FLOAT;2;FLOAT;3
-Node;AmplifyShaderEditor.DistanceOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;578;-832,1696;Inherit;False;2;0;FLOAT3;0,0,0;False;1;FLOAT3;0,0,0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;613;-608,1840;Inherit;False;122;MainTexture;1;0;OBJECT;;False;1;SAMPLER2D;0
-Node;AmplifyShaderEditor.OneMinusNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;580;-416,1696;Inherit;False;1;0;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;614;-400,1840;Inherit;True;Property;_TextureSample5;Texture Sample 2;10;0;Create;True;0;0;0;False;0;False;-1;None;None;True;0;False;white;Auto;False;Object;-1;Auto;Texture2D;False;8;0;SAMPLER2D;;False;1;FLOAT2;0,0;False;2;FLOAT;0;False;3;FLOAT2;0,0;False;4;FLOAT2;0,0;False;5;FLOAT;1;False;6;FLOAT;0;False;7;SAMPLERSTATE;;False;6;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4;FLOAT3;5
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;616;16,1840;Inherit;False;Property;_SpecularInfluence;Specular Influence;30;0;Create;True;0;0;0;False;0;False;0;0;0;1;0;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;574;-1088,1456;Inherit;False;5;5;0;FLOAT3;0,0,0;False;1;FLOAT;0;False;2;FLOAT3;0,0,0;False;3;FLOAT;0;False;4;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;611;-96,1456;Inherit;False;2;2;0;COLOR;0,0,0,0;False;1;FLOAT;0;False;1;COLOR;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;617;144,1552;Inherit;False;2;2;0;COLOR;0,0,0,0;False;1;FLOAT;0;False;1;COLOR;0
-Node;AmplifyShaderEditor.LerpOp, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;615;384,1456;Inherit;False;3;0;COLOR;0,0,0,0;False;1;COLOR;0,0,0,0;False;2;FLOAT;0;False;1;COLOR;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;609;-1344,1456;Inherit;False;2;2;0;FLOAT3;0,0,0;False;1;FLOAT;0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;598;-1664,1552;Inherit;False;1;0;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;622;-2800,1856;Inherit;False;604;NormalLerp;1;0;OBJECT;;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;624;-2576,1856;Inherit;False;SRP Additional Light;-1;;61164;6c86746ad131a0a408ca599df5f40861;3,6,1,351,1,23,0;6;2;FLOAT3;0,0,0;False;11;FLOAT3;0,0,0;False;345;FLOAT3;0,0,0;False;346;FLOAT3;0,0,0;False;347;FLOAT;0.5;False;32;FLOAT4;0,0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;651;-2128,1856;Inherit;False;2;2;0;FLOAT3;0,0,0;False;1;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;623;-2304,1856;Inherit;False;1;0;FLOAT3;0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;487;-1984,1680;Inherit;False;Property;_RimIntensity1;Rim Intensity;27;0;Create;True;0;0;0;False;0;False;0.2;0;0;1;0;1;FLOAT;0
-Node;AmplifyShaderEditor.TFHCRemapNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;612;-1664,1680;Inherit;False;5;0;FLOAT;0;False;1;FLOAT;0;False;2;FLOAT;1;False;3;FLOAT;0;False;4;FLOAT;1000;False;1;FLOAT;0
-Node;AmplifyShaderEditor.WorldSpaceLightDirHlpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;571;-2752,2192;Inherit;False;True;1;0;FLOAT;0;False;4;FLOAT3;0;FLOAT;1;FLOAT;2;FLOAT;3
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;607;-2752,2368;Inherit;False;604;NormalLerp;1;0;OBJECT;;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.ViewDirInputsCoordNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;551;-2752,2784;Inherit;False;World;True;0;4;FLOAT3;0;FLOAT;1;FLOAT;2;FLOAT;3
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;606;-2736,2640;Inherit;False;604;NormalLerp;1;0;OBJECT;;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.LightColorNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;652;-2576,1968;Inherit;False;0;3;COLOR;0;FLOAT3;1;FLOAT;2
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;564;-2304,2880;Inherit;False;Property;_ViewEdgeThreshold;ViewEdgeThreshold;25;0;Create;True;0;0;0;False;1;Space (8);False;0;0;0;1;0;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;563;-1760,2880;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.TFHCRemapNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;653;-2016,2880;Inherit;False;5;0;FLOAT;0;False;1;FLOAT;0;False;2;FLOAT;1;False;3;FLOAT;0.4;False;4;FLOAT;1;False;1;FLOAT;0
-Node;AmplifyShaderEditor.DotProductOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;553;-2496,2640;Inherit;False;2;0;FLOAT3;0,0,0;False;1;FLOAT3;0,0,0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;560;-2304,2640;Inherit;False;1;0;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.OneMinusNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;561;-2080,2640;Inherit;False;1;0;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SmoothstepOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;549;-1568,2640;Inherit;False;3;0;FLOAT;0;False;1;FLOAT;0;False;2;FLOAT;1;False;1;FLOAT;0
-Node;AmplifyShaderEditor.DotProductOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;555;-2496,2272;Inherit;False;2;0;FLOAT3;0,0,0;False;1;FLOAT3;0,0,0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;559;-2304,2272;Inherit;False;1;0;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;565;-1296,2272;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.OneMinusNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;544;-1568,2272;Inherit;False;1;0;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SmoothstepOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;576;-608,1696;Inherit;False;3;0;FLOAT;0;False;1;FLOAT;0;False;2;FLOAT;1;False;1;FLOAT;0
-Node;AmplifyShaderEditor.LightAttenuation, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;568;-1440,1680;Inherit;False;0;1;FLOAT;0
-Node;AmplifyShaderEditor.IndirectDiffuseLighting, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;581;-1408,1776;Inherit;False;Tangent;1;0;FLOAT3;0,0,1;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;625;-1904,1488;Inherit;False;2;2;0;FLOAT;0;False;1;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;621;-2752,1712;Inherit;False;Property;_RimSpread;Rim Spread;28;0;Create;True;0;0;0;False;0;False;0.2;0.2;0;1;0;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;593;-2160,1488;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;600;-2448,1632;Inherit;False;2;2;0;FLOAT3;0,0,0;False;1;FLOAT;0.2;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.DotProductOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;595;-2288,1552;Inherit;False;2;0;FLOAT3;0,0,0;False;1;FLOAT3;0,0,0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;575;-832,1904;Inherit;False;Property;_DistanceFade1;Distance Fade;31;0;Create;True;0;0;0;False;1;Space (8);False;12;0;0;0;0;1;FLOAT;0
-Node;AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;597;-2752,1632;Inherit;False;Blinn-Phong Half Vector;-1;;61166;91a149ac9d615be429126c95e20753ce;0;0;1;FLOAT3;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;594;-2528,1488;Inherit;False;Constant;_Float0;Float 0;27;0;Create;True;0;0;0;False;0;False;-0.2;-0.1;0;0;0;1;FLOAT;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;562;-2112,3056;Inherit;False;Property;_ViewEdgeSoftness;ViewEdgeSoftness;26;0;Create;True;0;0;0;False;0;False;0;0;0;1;0;1;FLOAT;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;566;-1664,1456;Inherit;False;619;RimLightColor;1;0;OBJECT;;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;619;-2000,-3184;Inherit;False;RimLightColor;-1;True;1;0;FLOAT3;0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;620;-2000,-3072;Inherit;False;RimLightAlpha;-1;True;1;0;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.WorldSpaceLightDirHlpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;219;-1664,-2304;Inherit;False;True;1;0;FLOAT;0;False;4;FLOAT3;0;FLOAT;1;FLOAT;2;FLOAT;3
-Node;AmplifyShaderEditor.DotProductOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;221;-1392,-2384;Inherit;False;2;0;FLOAT3;0,0,0;False;1;FLOAT3;0,0,0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.ScaleAndOffsetNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;222;-976,-2384;Inherit;False;3;0;FLOAT;1;False;1;FLOAT;0.5;False;2;FLOAT;0.5;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;223;-720,-2384;Inherit;False;1;0;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;668;-1280,-2240;Inherit;False;666;RampOffset;1;0;OBJECT;;False;1;FLOAT;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;667;-1280,-2320;Inherit;False;665;RampScale;1;0;OBJECT;;False;1;FLOAT;0
-Node;AmplifyShaderEditor.LightColorNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;166;-2816,-2400;Inherit;False;0;3;COLOR;0;FLOAT3;1;FLOAT;2
-Node;AmplifyShaderEditor.LightAttenuation, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;168;-2816,-2256;Inherit;False;0;1;FLOAT;0
-Node;AmplifyShaderEditor.IndirectDiffuseLighting, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;167;-2480,-2256;Inherit;False;Tangent;1;0;FLOAT3;0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;165;-2480,-2400;Inherit;False;2;2;0;COLOR;0,0,0,0;False;1;FLOAT;0;False;1;COLOR;0
-Node;AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;164;-2208,-2400;Inherit;False;2;2;0;COLOR;0,0,0,0;False;1;FLOAT3;0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;96;-1984,-2400;Inherit;False;HalfLambert;-1;True;1;0;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;225;1024,-896;Inherit;False;224;CEL Effect;1;0;OBJECT;;False;1;FLOAT;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;274;384,-720;Inherit;False;91;Normals;1;0;OBJECT;;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;272;608,-720;Inherit;False;SRP Additional Light;-1;;61167;6c86746ad131a0a408ca599df5f40861;3,6,1,351,1,23,0;6;2;FLOAT3;0,0,0;False;11;FLOAT3;0,0,0;False;345;FLOAT3;0,0,0;False;346;FLOAT3;0,0,0;False;347;FLOAT;0.5;False;32;FLOAT4;0,0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;318;896,-720;Inherit;False;1;0;FLOAT3;0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;281;1280,-784;Inherit;True;Property;_TextureRamp2;Texture Ramp 1;0;1;[Header];Create;True;1;Textures;0;0;False;1;Space(8);False;-1;None;None;True;0;False;white;Auto;False;Object;-1;Auto;Texture2D;False;8;0;SAMPLER2D;;False;1;FLOAT2;0,0;False;2;FLOAT;0;False;3;FLOAT2;0,0;False;4;FLOAT2;0,0;False;5;FLOAT;1;False;6;FLOAT;0;False;7;SAMPLERSTATE;;False;6;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4;FLOAT3;5
-Node;AmplifyShaderEditor.ScaleAndOffsetNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;664;1056,-720;Inherit;False;3;0;FLOAT3;0,0,0;False;1;FLOAT;1;False;2;FLOAT;0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;669;672,-528;Inherit;False;666;RampOffset;1;0;OBJECT;;False;1;FLOAT;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;670;672,-608;Inherit;False;665;RampScale;1;0;OBJECT;;False;1;FLOAT;0
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;666;-2000,-2880;Inherit;False;RampOffset;-1;True;1;0;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;665;-2000,-2976;Inherit;False;RampScale;-1;True;1;0;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;663;-2320,-2976;Inherit;False;Property;_RampScale;Ramp Scale;3;0;Create;True;0;0;0;False;0;False;0.5;0;0;1;0;1;FLOAT;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;662;-2320,-2880;Inherit;False;Property;_RampOffset;Ramp Offset;4;0;Create;True;0;0;0;False;0;False;0.5;0;0;1;0;1;FLOAT;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;76;-1552,-160;Float;False;Constant;_Float5;Float 5;20;0;Create;True;0;0;0;False;0;False;1;0;0;0;0;1;FLOAT;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;65;-2752,-624;Inherit;False;91;Normals;1;0;OBJECT;;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.OneMinusNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;87;-1792,-1024;Inherit;False;1;0;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.DotProductOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;66;-2480,-704;Inherit;False;2;0;FLOAT3;0,0,0;False;1;FLOAT3;0,0,0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;86;-1600,-880;Inherit;False;2;2;0;COLOR;0,0,0,0;False;1;FLOAT;0;False;1;COLOR;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;63;-1984,-1120;Inherit;False;3;3;0;COLOR;0,0,0,0;False;1;FLOAT;1;False;2;FLOAT;0;False;1;COLOR;0
-Node;AmplifyShaderEditor.SimpleDivideOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;89;-1408,-880;Inherit;False;2;0;FLOAT3;0,0,0;False;1;COLOR;0.05,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.SwizzleNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;74;-1600,-1120;Inherit;False;FLOAT3;0;1;2;3;1;0;COLOR;0,0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;88;-1232,-880;Inherit;False;1;0;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;108;-992,-976;Inherit;False;2;2;0;FLOAT3;0,0,0;False;1;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;72;-1584,-736;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT3;0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;675;-1712,-704;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT3;0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;672;-2480,-560;Inherit;False;91;Normals;1;0;OBJECT;;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;83;-2784,-704;Inherit;False;Blinn-Phong Half Vector;-1;;61169;91a149ac9d615be429126c95e20753ce;0;0;1;FLOAT3;0
-Node;AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;673;-2256,-560;Inherit;False;SRP Additional Light;-1;;61170;6c86746ad131a0a408ca599df5f40861;3,6,1,351,1,23,0;6;2;FLOAT3;0,0,0;False;11;FLOAT3;0,0,0;False;345;FLOAT3;0,0,0;False;346;FLOAT3;0,0,0;False;347;FLOAT;0.5;False;32;FLOAT4;0,0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;52;-2816,-1888;Inherit;False;Property;_NormalScale;Normal Scale;7;0;Create;True;0;0;0;False;0;False;1;1;0;5;0;1;FLOAT;0
-Node;AmplifyShaderEditor.TexturePropertyNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;146;-2864,-3392;Inherit;True;Property;_EmissionMap;Emission Map;8;2;[NoScaleOffset];[SingleLineTexture];Create;True;0;0;0;False;1;Space (8);False;None;None;False;white;Auto;Texture2D;False;-1;0;2;SAMPLER2D;0;SAMPLERSTATE;1
-Node;AmplifyShaderEditor.StaticSwitch, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;114;1920,-1616;Inherit;False;Property;_EnableSpecularHighlights;Enable Specular Highlights;9;0;Create;True;0;0;0;False;2;Header(Highlights);Space(8);False;0;1;1;True;;Toggle;2;Key0;Key1;Create;True;True;All;9;1;COLOR;0,0,0,0;False;0;COLOR;0,0,0,0;False;2;COLOR;0,0,0,0;False;3;COLOR;0,0,0,0;False;4;COLOR;0,0,0,0;False;5;COLOR;0,0,0,0;False;6;COLOR;0,0,0,0;False;7;COLOR;0,0,0,0;False;8;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;109;-544,-976;Inherit;False;DirectSpecHighlights;-1;True;1;0;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;102;-2816,-1568;Inherit;False;100;IndirectSpecHighlights;1;0;OBJECT;;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.TexturePropertyNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;131;-2864,-2768;Inherit;True;Property;_NormalMap;Normal Map;6;3;[NoScaleOffset];[Normal];[SingleLineTexture];Create;True;0;0;0;False;1;Space (8);False;None;None;False;white;Auto;Texture2D;False;-1;0;2;SAMPLER2D;0;SAMPLERSTATE;1
-Node;AmplifyShaderEditor.TexturePropertyNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;121;-2864,-3184;Inherit;True;Property;_MainTexture;Main Texture;5;2;[NoScaleOffset];[SingleLineTexture];Create;True;0;0;0;False;1;Space (8);False;None;None;False;white;Auto;Texture2D;False;-1;0;2;SAMPLER2D;0;SAMPLERSTATE;1
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;106;-1760,-1504;Inherit;False;SpecularHighlights;-1;True;1;0;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;128;-2400,-80;Inherit;False;122;MainTexture;1;0;OBJECT;;False;1;SAMPLER2D;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;82;-2448,-1504;Inherit;False;3;3;0;FLOAT3;0,0,0;False;1;COLOR;0,0,0,0;False;2;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;674;-1968,-560;Inherit;False;1;0;FLOAT3;0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.IndirectSpecularLight, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;77;-1600,-80;Inherit;False;World;3;0;FLOAT3;0,0,0;False;1;FLOAT;0.5;False;2;FLOAT;1;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.TexturePropertyNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;123;-2864,-2976;Inherit;True;Property;_TextureRamp;Texture Ramp;2;3;[Header];[NoScaleOffset];[SingleLineTexture];Create;True;1;Textures;0;0;False;1;Space (8);False;None;None;False;white;Auto;Texture2D;False;-1;0;2;SAMPLER2D;0;SAMPLERSTATE;1
-Node;AmplifyShaderEditor.StaticSwitch, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;213;1920,-1392;Inherit;False;Property;_EnableColorTint;Enable Color Tint;0;0;Create;True;0;0;0;False;2;Header(Color);Space(8);False;0;1;1;True;;Toggle;2;Key0;Key1;Create;True;True;All;9;1;COLOR;0,0,0,0;False;0;COLOR;0,0,0,0;False;2;COLOR;0,0,0,0;False;3;COLOR;0,0,0,0;False;4;COLOR;0,0,0,0;False;5;COLOR;0,0,0,0;False;6;COLOR;0,0,0,0;False;7;COLOR;0,0,0,0;False;8;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.StaticSwitch, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;210;1920,-1504;Inherit;False;Property;_EnableRimLighting;Enable Rim Lighting;23;0;Create;True;0;0;0;False;2;Header (Rim Lighting);Space(8);False;0;1;1;True;;Toggle;2;Key0;Key1;Create;True;True;All;9;1;COLOR;0,0,0,0;False;0;COLOR;0,0,0,0;False;2;COLOR;0,0,0,0;False;3;COLOR;0,0,0,0;False;4;COLOR;0,0,0,0;False;5;COLOR;0,0,0,0;False;6;COLOR;0,0,0,0;False;7;COLOR;0,0,0,0;False;8;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;227;2448,-1488;Inherit;False;Property;_Occlusion;Occlusion;32;1;[Header];Create;True;1;Surface Options;0;0;False;1;Space (8);False;1;0;0;1;0;1;FLOAT;0
-Node;AmplifyShaderEditor.ColorNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;211;1344,-1392;Inherit;False;Property;_BaseTint;Base Tint;1;0;Create;True;0;0;0;False;1;Space(8);False;1,1,1,1;0,0,0,0;True;True;0;6;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4;FLOAT3;5
-Node;AmplifyShaderEditor.ColorNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;153;-2320,-3392;Inherit;False;Property;_EmissionColor;Emission Color;17;1;[HDR];Create;True;0;0;0;False;1;Space(8);False;1,1,1,1;0,0,0,0;True;True;0;6;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4;FLOAT3;5
-Node;AmplifyShaderEditor.ColorNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;618;-2320,-3184;Inherit;False;Property;_RimLightColor;Rim Light Color;24;1;[HDR];Create;True;0;0;0;False;1;Space(8);False;1,1,1,1;0,0,0,0;True;True;0;6;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4;FLOAT3;5
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;91;-1712,-1952;Inherit;False;Normals;-1;True;1;0;FLOAT3;0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;220;-1632,-2400;Inherit;False;91;Normals;1;0;OBJECT;;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.TFHCRemapNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;150;-2000,-736;Inherit;False;5;0;FLOAT;0;False;1;FLOAT;0;False;2;FLOAT;1;False;3;FLOAT;-1;False;4;FLOAT;-0.5;False;1;FLOAT;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;69;-2352,-736;Float;False;Property;_SpecularSize;Specular Size;11;0;Create;True;0;0;0;False;1;Space (8);False;0;-0.95;0;1;0;1;FLOAT;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;70;-2000,-848;Float;False;Property;_SpecularSmoothness;Specular Smoothness;13;0;Create;True;0;0;0;False;0;False;0.01;0.04;0.001;1;0;1;FLOAT;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;130;-2672,-1008;Inherit;False;122;MainTexture;1;0;OBJECT;;False;1;SAMPLER2D;0
-Node;AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;129;-2432,-1008;Inherit;True;Property;_TextureSample1;Texture Sample 1;10;0;Create;True;0;0;0;False;0;False;-1;None;None;True;0;False;white;Auto;False;Object;-1;Auto;Texture2D;False;8;0;SAMPLER2D;;False;1;FLOAT2;0,0;False;2;FLOAT;0;False;3;FLOAT2;0,0;False;4;FLOAT2;0,0;False;5;FLOAT;1;False;6;FLOAT;0;False;7;SAMPLERSTATE;;False;6;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4;FLOAT3;5
-Node;AmplifyShaderEditor.ColorNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;85;-2368,-1216;Float;False;Property;_SpecularTint;Specular Tint;10;0;Create;True;0;0;0;False;1;Space(8);False;1,1,1,1;0.5773503,0.5773503,0.5773503,1;False;True;0;6;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4;FLOAT3;5
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;677;-2368,-816;Inherit;False;Property;_SpecularIntensity;Specular Intensity;12;0;Create;True;0;0;0;False;0;False;0.5;0;0;1;0;1;FLOAT;0
-Node;AmplifyShaderEditor.VertexColorNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;678;368,1824;Inherit;False;0;5;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;679;784,1744;Inherit;False;2;2;0;COLOR;0,0,0,0;False;1;FLOAT;0;False;1;COLOR;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;151;2576,-1392;Inherit;False;145;Emission;1;0;OBJECT;;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;145;-480,352;Inherit;False;Emission;-1;True;1;0;FLOAT3;0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;100;-560,-96;Inherit;False;IndirectSpecHighlights;-1;True;1;0;FLOAT3;0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;208;1008,1744;Inherit;False;RimLight;-1;True;1;0;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;143;-2016,352;Inherit;False;4;4;0;FLOAT;0;False;1;FLOAT3;0,0,0;False;2;FLOAT3;0,0,0;False;3;FLOAT;0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;155;-2800,432;Inherit;False;156;EmissionColor;1;0;OBJECT;;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;140;-2800,512;Inherit;False;147;Emission Map;1;0;OBJECT;;False;1;SAMPLER2D;0
-Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;154;-2288,624;Inherit;False;152;EmissionAlpha;1;0;OBJECT;;False;1;FLOAT;0
-Node;AmplifyShaderEditor.StaticSwitch, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;144;-864,352;Inherit;False;Property;_EnableEmission;Enable Emission;16;0;Create;True;0;0;0;False;2;Header (Emission);Space(8);False;0;1;1;True;;Toggle;2;Key0;Key1;Create;True;True;All;9;1;FLOAT3;0,0,0;False;0;FLOAT3;0,0,0;False;2;FLOAT3;0,0,0;False;3;FLOAT3;0,0,0;False;4;FLOAT3;0,0,0;False;5;FLOAT3;0,0,0;False;6;FLOAT3;0,0,0;False;7;FLOAT3;0,0,0;False;8;FLOAT3;0,0,0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;141;-2800,352;Inherit;False;Property;_EmissionIntensity;Emission Intensity;18;0;Create;True;0;0;0;False;0;False;1;0;0;0;0;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;686;-1072,352;Inherit;False;2;2;0;FLOAT3;0,0,0;False;1;FLOAT;0;False;1;FLOAT3;0
-Node;AmplifyShaderEditor.SinOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;681;-1968,752;Inherit;False;1;0;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleSubtractOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;697;-1504,832;Inherit;False;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;689;-1792,912;Inherit;False;Property;_MinIntensity;Min Intensity;21;0;Create;True;0;0;0;False;0;False;0.75;0;0;0;0;1;FLOAT;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;690;-1792,832;Inherit;False;Property;_MaxIntensity;Max Intensity;22;0;Create;True;0;0;0;False;0;False;1;0;0;0;0;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;685;-1504,944;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;682;-1504,1056;Inherit;False;Constant;_Half;Half;30;0;Create;True;0;0;0;False;0;False;0.5;0;0;0;0;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;684;-1344,832;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;698;-1344,944;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;699;-1152,752;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;700;-960,752;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;142;-2576,512;Inherit;True;Property;_TextureSample3;Texture Sample 1;18;0;Create;True;0;0;0;False;0;False;-1;None;None;True;0;False;white;Auto;False;Object;-1;Auto;Texture2D;False;8;0;SAMPLER2D;;False;1;FLOAT2;0,0;False;2;FLOAT;0;False;3;FLOAT2;0,0;False;4;FLOAT2;0,0;False;5;FLOAT;1;False;6;FLOAT;0;False;7;SAMPLERSTATE;;False;6;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4;FLOAT3;5
-Node;AmplifyShaderEditor.SimpleTimeNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;702;-2528,768;Inherit;False;1;0;FLOAT;1;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;703;-2320,768;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;704;-2528,848;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.WorldPosInputsNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;705;-2752,848;Inherit;False;0;4;FLOAT3;0;FLOAT;1;FLOAT;2;FLOAT;3
-Node;AmplifyShaderEditor.SimpleDivideOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;708;-2160,768;Inherit;False;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;707;-2528,960;Inherit;False;Property;_FlickerScale;Flicker Scale;20;0;Create;True;0;0;0;False;0;False;1;1;0;0;0;1;FLOAT;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;706;-2752,768;Inherit;False;Property;_FlickerFrequency;Flicker Frequency;19;0;Create;True;0;0;0;False;0;False;1;1;0;0;0;1;FLOAT;0
-Node;AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;709;-2144,112;Inherit;False;Property;_SpecularOcclusion;Specular Occlusion;14;0;Create;True;0;0;0;False;0;False;1;0;0;12;0;1;FLOAT;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;639;2848,-1616;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;ExtraPrePass;0;0;ExtraPrePass;6;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;True;1;1;False;;0;False;;0;1;False;;0;False;;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;True;True;True;True;0;False;;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;0;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;641;2848,-1616;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;ShadowCaster;0;2;ShadowCaster;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;False;False;True;False;False;False;False;0;False;;False;False;False;False;False;False;False;False;False;True;1;False;;True;3;False;;False;False;True;1;LightMode=ShadowCaster;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;642;2848,-1616;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;DepthOnly;0;3;DepthOnly;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;False;False;True;True;False;False;False;0;False;;False;False;False;False;False;False;False;False;False;True;1;False;;False;False;False;True;1;LightMode=DepthOnly;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;643;2848,-1616;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;Meta;0;4;Meta;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;2;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;1;LightMode=Meta;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;644;2848,-1616;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;Universal2D;0;5;Universal2D;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;True;1;1;False;;0;False;;1;1;False;;0;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;True;True;True;True;0;False;;False;False;False;False;False;False;False;False;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;1;LightMode=Universal2D;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;645;2848,-1616;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;DepthNormals;0;6;DepthNormals;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;True;1;1;False;;0;False;;0;1;False;;0;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;1;False;;True;3;False;;False;False;True;1;LightMode=DepthNormals;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;646;2848,-1616;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;GBuffer;0;7;GBuffer;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;True;1;1;False;;0;False;;1;1;False;;0;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;True;True;True;True;0;False;;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;1;LightMode=UniversalGBuffer;False;True;12;d3d11;gles;metal;vulkan;xboxone;xboxseries;playstation;ps4;ps5;switch;switch2;webgpu;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;647;2848,-1616;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;SceneSelectionPass;0;8;SceneSelectionPass;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;2;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;1;LightMode=SceneSelectionPass;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;648;2848,-1616;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;ScenePickingPass;0;9;ScenePickingPass;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;1;LightMode=Picking;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;649;2848,-1616;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;MotionVectors;0;10;MotionVectors;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;True;True;False;False;0;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;True;1;LightMode=MotionVectors;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;650;2848,-1616;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;XRMotionVectors;0;11;XRMotionVectors;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;True;True;True;True;0;False;;False;False;False;False;False;False;False;True;True;1;False;;255;False;;1;False;;7;False;;3;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;False;False;False;False;True;1;LightMode=XRMotionVectors;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;640;2848,-1616;Float;False;True;-1;3;UnityEditor.ShaderGraphLitGUI;0;15;ToonScapes/URP/Surface;94348b07e5e8bab40bd6c8a1e3df54cd;True;Forward;0;1;Forward;21;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=SimpleLit;True;5;True;14;all;0;False;True;1;1;False;;0;False;;1;1;False;;0;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;True;True;True;True;0;False;;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;1;LightMode=UniversalForward;False;False;0;;0;0;Standard;51;Category;0;0;  Instanced Terrain Normals;1;0;Lighting Model;1;639044713467732969;Workflow;0;0;Surface;0;0;  Keep Alpha;0;0;  Refraction Model;0;0;  Blend;0;0;Two Sided;1;0;Alpha Clipping;0;639044713680619246;  Use Shadow Threshold;0;0;Fragment Normal Space;0;0;Forward Only;0;639046346795939822;Transmission;0;0;  Transmission Shadow;0.5,False,;0;Translucency;0;0;  Translucency Strength;1,False,;0;  Normal Distortion;0.5,False,;0;  Scattering;2,False,;0;  Direct;0.9,False,;0;  Ambient;0.1,False,;0;  Shadow;0.5,False,;0;Cast Shadows;1;0;Receive Shadows;2;0;Specular Highlights;0;639047837814292139;Environment Reflections;2;0;Receive SSAO;1;0;Motion Vectors;1;0;  Add Precomputed Velocity;0;0;  XR Motion Vectors;0;0;GPU Instancing;1;0;LOD CrossFade;1;0;Built-in Fog;1;0;_FinalColorxAlpha;0;0;Meta Pass;1;0;Override Baked GI;0;0;Extra Pre Pass;0;0;Tessellation;0;0;  Phong;0;0;  Strength;0.5,False,;0;  Type;0;0;  Tess;16,False,;0;  Min;10,False,;0;  Max;25,False,;0;  Edge Length;16,False,;0;  Max Displacement;25,False,;0;Write Depth;0;0;  Early Z;0;0;Vertex Position;1;0;Debug Display;1;0;Clear Coat;0;639044721060147681;0;12;False;True;True;True;True;True;True;True;True;True;True;False;False;;False;0
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;586;-1568,2144;Inherit;False;128;100;RimFromLight;0;;1,1,1,1;0;0
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;587;-1568,2512;Inherit;False;159;100;ViewEdge;0;;1,1,1,1;0;0
-Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;588;-1296,2144;Inherit;False;128;100;RimMask;0;;1,1,1,1;0;0
-WireConnection;132;0;131;0
-WireConnection;124;0;123;0
-WireConnection;6;0;51;0
-WireConnection;122;0;121;0
-WireConnection;90;0;6;0
-WireConnection;127;0;128;0
-WireConnection;80;0;76;0
-WireConnection;80;1;77;0
-WireConnection;80;2;78;0
-WireConnection;14;0;126;0
-WireConnection;14;1;225;0
-WireConnection;170;0;18;0
-WireConnection;170;1;14;0
-WireConnection;169;0;170;0
-WireConnection;169;1;218;0
-WireConnection;212;0;213;0
-WireConnection;212;1;279;0
-WireConnection;147;0;146;0
-WireConnection;278;0;18;0
-WireConnection;278;1;281;0
-WireConnection;279;0;169;0
-WireConnection;279;1;278;0
-WireConnection;29;0;210;0
-WireConnection;29;1;212;0
-WireConnection;29;2;114;0
-WireConnection;156;0;153;5
-WireConnection;152;0;153;4
-WireConnection;18;0;125;0
-WireConnection;51;0;134;0
-WireConnection;51;5;52;0
-WireConnection;224;0;223;0
-WireConnection;602;0;601;0
-WireConnection;602;1;596;0
-WireConnection;602;2;603;0
-WireConnection;604;0;602;0
-WireConnection;578;0;577;0
-WireConnection;578;1;579;0
-WireConnection;580;0;576;0
-WireConnection;614;0;613;0
-WireConnection;574;0;609;0
-WireConnection;574;1;568;0
-WireConnection;574;2;581;0
-WireConnection;574;3;565;0
-WireConnection;574;4;598;0
-WireConnection;611;0;574;0
-WireConnection;611;1;580;0
-WireConnection;617;0;611;0
-WireConnection;617;1;614;4
-WireConnection;615;0;611;0
-WireConnection;615;1;617;0
-WireConnection;615;2;616;0
-WireConnection;609;0;566;0
-WireConnection;609;1;612;0
-WireConnection;598;0;625;0
-WireConnection;624;11;622;0
-WireConnection;651;0;623;0
-WireConnection;651;1;652;0
-WireConnection;623;0;624;0
-WireConnection;612;0;487;0
-WireConnection;563;0;653;0
-WireConnection;563;1;562;0
-WireConnection;653;0;564;0
-WireConnection;553;0;606;0
-WireConnection;553;1;551;0
-WireConnection;560;0;553;0
-WireConnection;561;0;560;0
-WireConnection;549;0;561;0
-WireConnection;549;1;653;0
-WireConnection;549;2;563;0
-WireConnection;555;0;571;0
-WireConnection;555;1;607;0
-WireConnection;559;0;555;0
-WireConnection;565;0;544;0
-WireConnection;565;1;549;0
-WireConnection;544;0;559;0
-WireConnection;576;0;578;0
-WireConnection;576;2;575;0
-WireConnection;625;0;593;0
-WireConnection;625;1;651;0
-WireConnection;593;0;594;0
-WireConnection;593;1;595;0
-WireConnection;600;0;597;0
-WireConnection;600;1;621;0
-WireConnection;595;0;608;0
-WireConnection;595;1;600;0
-WireConnection;619;0;618;5
-WireConnection;620;0;618;4
-WireConnection;221;0;220;0
-WireConnection;221;1;219;0
-WireConnection;222;0;221;0
-WireConnection;222;1;667;0
-WireConnection;222;2;668;0
-WireConnection;223;0;222;0
-WireConnection;165;0;166;0
-WireConnection;165;1;168;0
-WireConnection;164;0;165;0
-WireConnection;164;1;167;0
-WireConnection;96;0;164;0
-WireConnection;272;11;274;0
-WireConnection;318;0;272;0
-WireConnection;281;0;126;0
-WireConnection;281;1;664;0
-WireConnection;664;0;318;0
-WireConnection;664;1;670;0
-WireConnection;664;2;669;0
-WireConnection;666;0;662;0
-WireConnection;665;0;663;0
-WireConnection;87;0;63;0
-WireConnection;66;0;83;0
-WireConnection;66;1;65;0
-WireConnection;86;0;87;0
-WireConnection;86;1;70;0
-WireConnection;63;0;85;0
-WireConnection;63;1;129;4
-WireConnection;63;2;677;0
-WireConnection;89;0;72;0
-WireConnection;89;1;86;0
-WireConnection;74;0;63;0
-WireConnection;88;0;89;0
-WireConnection;108;0;74;0
-WireConnection;108;1;88;0
-WireConnection;72;0;150;0
-WireConnection;72;1;675;0
-WireConnection;675;0;66;0
-WireConnection;675;1;674;0
-WireConnection;673;11;672;0
-WireConnection;114;0;107;0
-WireConnection;109;0;108;0
-WireConnection;106;0;82;0
-WireConnection;82;0;102;0
-WireConnection;82;1;111;0
-WireConnection;82;2;97;0
-WireConnection;674;0;673;0
-WireConnection;77;0;73;0
-WireConnection;77;1;127;4
-WireConnection;77;2;709;0
-WireConnection;213;1;217;0
-WireConnection;213;0;211;0
-WireConnection;210;0;209;0
-WireConnection;91;0;90;0
-WireConnection;150;0;69;0
-WireConnection;129;0;130;0
-WireConnection;679;0;615;0
-WireConnection;679;1;678;4
-WireConnection;145;0;144;0
-WireConnection;100;0;80;0
-WireConnection;208;0;679;0
-WireConnection;143;0;141;0
-WireConnection;143;1;155;0
-WireConnection;143;2;142;5
-WireConnection;143;3;154;0
-WireConnection;144;0;686;0
-WireConnection;686;0;143;0
-WireConnection;686;1;700;0
-WireConnection;681;0;708;0
-WireConnection;697;0;690;0
-WireConnection;697;1;689;0
-WireConnection;685;0;690;0
-WireConnection;685;1;689;0
-WireConnection;684;0;697;0
-WireConnection;684;1;682;0
-WireConnection;698;0;685;0
-WireConnection;698;1;682;0
-WireConnection;699;0;681;0
-WireConnection;699;1;684;0
-WireConnection;700;0;699;0
-WireConnection;700;1;698;0
-WireConnection;142;0;140;0
-WireConnection;702;0;706;0
-WireConnection;703;0;702;0
-WireConnection;703;1;704;0
-WireConnection;704;0;705;1
-WireConnection;704;1;705;3
-WireConnection;708;0;703;0
-WireConnection;708;1;707;0
-WireConnection;640;0;29;0
-WireConnection;640;5;227;0
-WireConnection;640;2;151;0
+Version=19912
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":157,"pos":[-2864,288],"params":["Inherit","False","2321.01","875.313","","19","681","141","689","682","690","686","144","684","685","154","142","140","155","143","697","698","699","700","701","Emission","1,0.1319249,0,1","0","0"]}
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":191,"pos":[-2864,1360],"params":["Inherit","False","3821.917","1840.894","","44","679","678","588","587","586","566","562","575","625","581","568","576","544","565","559","549","560","653","563","564","652","612","487","623","651","624","622","598","609","615","617","611","574","616","614","580","613","578","579","577","539","540","599","541","Fresnel","0.7960784,0.7215686,0,1","0","0"]}
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":226,"pos":[-1712,-2448],"params":["Inherit","False","1166.792","305.3181","","7","223","222","221","220","219","668","667","CEL Effect","0.7960785,0.7215686,0,1","0","0"]}
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":605,"pos":[-1472,-2048],"params":["Inherit","False","592.2708","402.95","Normal Lerp","4","603","602","596","601","","0.6392157,0.4745098,1,1","0","0"]}
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":139,"pos":[-2864,-2048],"params":["Inherit","False","1092","325","","6","52","134","51","6","90","745","Normals","0.6382856,0.4745098,1,1","0","0"]}
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":61,"pos":[-2864,-1280],"params":["Inherit","False","2236.144","877.4296","Direct","25","108","88","74","89","63","86","72","85","70","150","66","87","129","69","65","83","130","672","674","675","677","711","719","722","778","","1,0,0.390008,1","0","0"]}
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":104,"pos":[-2864,-384],"params":["Inherit","False","2236.144","596.6401","Indirect","15","73","80","77","76","78","127","128","709","714","715","720","723","737","738","791","","1,0,0.390008,1","0","0"]}
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":163,"pos":[-2864,-2448],"params":["Inherit","False","816","304","","5","164","165","167","168","166","Half Lambert","0.8078432,0.7294118,0,1","0","0"]}
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":149,"pos":[-2864,-1616],"params":["Inherit","False","1044","323","","4","82","102","111","97","Specular Highlights","1,0,0.3882353,1","0","0"]}
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":541,"pos":[-2800,2560],"params":["Inherit","False","452","394.7998","Fresnel","3","553","551","606","","1,1,1,1","0","0"]}
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":540,"pos":[-2800,2112],"params":["Inherit","False","452","394.7998","NdotL","3","571","555","607","","1,1,1,1","0","0"]}
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":539,"pos":[-2128,2592],"params":["Inherit","False","228","162.9502","InvertedViewMask","1","561","","1,1,1,1","0","0"]}
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":599,"pos":[-2800,1440],"params":["Inherit","False","784","363.95","Half Vector","7","595","600","621","593","594","608","597","","1,1,1,1","0","0"]}
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":701,"pos":[-2800,720],"params":["Inherit","False","799.4725","322.7755","Time+Offset","7","708","707","706","705","704","703","702","","1,1,1,1","0","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":132,"pos":[-2624,-2768],"params":["Inherit","False","NormalMap","-1","True","1","0","SAMPLER2D","","False","1","SAMPLER2D","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":124,"pos":[-2624,-2976],"params":["Inherit","False","TextureRamp","-1","True","1","0","SAMPLER2D","","False","1","SAMPLER2D","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":122,"pos":[-2624,-3184],"params":["Inherit","False","MainTexture","-1","True","1","0","SAMPLER2D","","False","1","SAMPLER2D","0"]}
+{"type":"AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor","id":14,"pos":[1280,-976],"params":["Inherit","True","Property","_TextureRamp1","Texture Ramp 1","0","1","[Header]","Create","True","1","Textures","0","0","False","1","Space(8)","False","","-1","None","None","True","0","False","white","Auto","False","Object","-1","Auto","Texture2D","False","8","0","SAMPLER2D","","False","1","FLOAT2","0,0","False","2","FLOAT","0","False","3","FLOAT2","0,0","False","4","FLOAT2","0,0","False","5","FLOAT","1","False","6","FLOAT","0","False","7","SAMPLERSTATE","","False","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":218,"pos":[1760,-1040],"params":["Inherit","False","96","HalfLambert","1","0","OBJECT","","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.ColorNode, AmplifyShaderEditor","id":217,"pos":[1344,-1616],"params":["Inherit","False","Constant","_DefaultTint","Default Tint","19","0","Create","True","0","0","0","False","0","False","Object","-1","","1,1,1,1","0,0,0,0","True","True","0","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":147,"pos":[-2624,-3392],"params":["Inherit","False","Emission Map","-1","True","1","0","SAMPLER2D","","False","1","SAMPLER2D","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":156,"pos":[-2000,-3392],"params":["Inherit","False","EmissionColor","-1","True","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":152,"pos":[-2000,-3280],"params":["Inherit","False","EmissionAlpha","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":126,"pos":[1024,-976],"params":["Inherit","False","124","TextureRamp","1","0","OBJECT","","False","1","SAMPLER2D","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":224,"pos":[-480,-2384],"params":["Inherit","False","CEL Effect","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.LerpOp, AmplifyShaderEditor","id":602,"pos":[-1056,-1808],"params":["Inherit","False","3","0","FLOAT3","0,0,0","False","1","FLOAT3","0,0,0","False","2","FLOAT","0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":608,"pos":[-2752,1552],"params":["Inherit","False","604","NormalLerp","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.WorldPosInputsNode, AmplifyShaderEditor","id":577,"pos":[-1088,1696],"params":["Inherit","False","0","4","FLOAT3","0","FLOAT","1","FLOAT","2","FLOAT","3"]}
+{"type":"AmplifyShaderEditor.WorldSpaceCameraPos, AmplifyShaderEditor","id":579,"pos":[-1088,1888],"params":["Inherit","False","0","4","FLOAT3","0","FLOAT","1","FLOAT","2","FLOAT","3"]}
+{"type":"AmplifyShaderEditor.DistanceOpNode, AmplifyShaderEditor","id":578,"pos":[-832,1696],"params":["Inherit","False","2","0","FLOAT3","0,0,0","False","1","FLOAT3","0,0,0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":613,"pos":[-608,1840],"params":["Inherit","False","122","MainTexture","1","0","OBJECT","","False","1","SAMPLER2D","0"]}
+{"type":"AmplifyShaderEditor.OneMinusNode, AmplifyShaderEditor","id":580,"pos":[-416,1696],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor","id":614,"pos":[-400,1840],"params":["Inherit","True","Property","_TextureSample5","Texture Sample 2","10","0","Create","True","0","0","0","False","0","False","","-1","None","None","True","0","False","white","Auto","False","Object","-1","Auto","Texture2D","False","8","0","SAMPLER2D","","False","1","FLOAT2","0,0","False","2","FLOAT","0","False","3","FLOAT2","0,0","False","4","FLOAT2","0,0","False","5","FLOAT","1","False","6","FLOAT","0","False","7","SAMPLERSTATE","","False","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":616,"pos":[16,1840],"params":["Inherit","False","Property","_SpecularInfluence","Specular Influence","32","0","Create","True","0","0","0","False","0","False","Object","-1","","0","0","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.LerpOp, AmplifyShaderEditor","id":615,"pos":[384,1456],"params":["Inherit","False","3","0","COLOR","0,0,0,0","False","1","COLOR","0,0,0,0","False","2","FLOAT","0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor","id":598,"pos":[-1664,1552],"params":["Inherit","False","1","0","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor","id":624,"pos":[-2576,1856],"params":["Inherit","False","SRP Additional Light","-1","","61164","6c86746ad131a0a408ca599df5f40861","3,6,1,351,1,23,0","6","2","FLOAT3","0,0,0","False","11","FLOAT3","0,0,0","False","345","FLOAT3","0,0,0","False","346","FLOAT3","0,0,0","False","347","FLOAT","0.5","False","32","FLOAT4","0,0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor","id":623,"pos":[-2304,1856],"params":["Inherit","False","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":487,"pos":[-1984,1680],"params":["Inherit","False","Property","_RimIntensity1","Rim Intensity","29","0","Create","True","0","0","0","False","0","False","Object","-1","","0.2","0","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.TFHCRemapNode, AmplifyShaderEditor","id":612,"pos":[-1664,1680],"params":["Inherit","False","5","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","3","FLOAT","0","False","4","FLOAT","1000","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.WorldSpaceLightDirHlpNode, AmplifyShaderEditor","id":571,"pos":[-2752,2192],"params":["Inherit","False","True","1","0","FLOAT","0","False","4","FLOAT3","0","FLOAT","1","FLOAT","2","FLOAT","3"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":607,"pos":[-2752,2368],"params":["Inherit","False","604","NormalLerp","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.ViewDirInputsCoordNode, AmplifyShaderEditor","id":551,"pos":[-2752,2784],"params":["Inherit","False","World","True","0","4","FLOAT3","0","FLOAT","1","FLOAT","2","FLOAT","3"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":606,"pos":[-2736,2640],"params":["Inherit","False","604","NormalLerp","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.LightColorNode, AmplifyShaderEditor","id":652,"pos":[-2576,1968],"params":["Inherit","False","0","3","COLOR","0","FLOAT3","1","FLOAT","2"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":564,"pos":[-2304,2880],"params":["Inherit","False","Property","_ViewEdgeThreshold","ViewEdgeThreshold","27","0","Create","True","0","0","0","False","1","Space (8)","False","Object","-1","","0","0","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.TFHCRemapNode, AmplifyShaderEditor","id":653,"pos":[-2016,2880],"params":["Inherit","False","5","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","3","FLOAT","0.4","False","4","FLOAT","1","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.DotProductOpNode, AmplifyShaderEditor","id":553,"pos":[-2496,2640],"params":["Inherit","False","2","0","FLOAT3","0,0,0","False","1","FLOAT3","0,0,0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor","id":560,"pos":[-2304,2640],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.OneMinusNode, AmplifyShaderEditor","id":561,"pos":[-2080,2640],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SmoothstepOpNode, AmplifyShaderEditor","id":549,"pos":[-1568,2640],"params":["Inherit","False","3","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.DotProductOpNode, AmplifyShaderEditor","id":555,"pos":[-2496,2272],"params":["Inherit","False","2","0","FLOAT3","0,0,0","False","1","FLOAT3","0,0,0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor","id":559,"pos":[-2304,2272],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.OneMinusNode, AmplifyShaderEditor","id":544,"pos":[-1568,2272],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SmoothstepOpNode, AmplifyShaderEditor","id":576,"pos":[-608,1696],"params":["Inherit","False","3","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.LightAttenuation, AmplifyShaderEditor","id":568,"pos":[-1440,1680],"params":["Inherit","False","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.IndirectDiffuseLighting, AmplifyShaderEditor","id":581,"pos":[-1408,1776],"params":["Inherit","False","Tangent","1","0","FLOAT3","0,0,1","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":621,"pos":[-2752,1712],"params":["Inherit","False","Property","_RimSpread","Rim Spread","30","0","Create","True","0","0","0","False","0","False","Object","-1","","0.2","0.2","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.DotProductOpNode, AmplifyShaderEditor","id":595,"pos":[-2288,1552],"params":["Inherit","False","2","0","FLOAT3","0,0,0","False","1","FLOAT3","0,0,0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":575,"pos":[-832,1904],"params":["Inherit","False","Property","_DistanceFade1","Distance Fade","33","0","Create","True","0","0","0","False","1","Space (8)","False","Object","-1","","12","0","0","0","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor","id":597,"pos":[-2752,1632],"params":["Inherit","False","Blinn-Phong Half Vector","-1","","61166","91a149ac9d615be429126c95e20753ce","0","0","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":594,"pos":[-2528,1488],"params":["Inherit","False","Constant","_Float0","Float 0","27","0","Create","True","0","0","0","False","0","False","Object","-1","","-0.2","-0.1","0","0","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":562,"pos":[-2112,3056],"params":["Inherit","False","Property","_ViewEdgeSoftness","ViewEdgeSoftness","28","0","Create","True","0","0","0","False","0","False","Object","-1","","0","0","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":566,"pos":[-1664,1456],"params":["Inherit","False","619","RimLightColor","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":619,"pos":[-2000,-3184],"params":["Inherit","False","RimLightColor","-1","True","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":620,"pos":[-2000,-3072],"params":["Inherit","False","RimLightAlpha","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.WorldSpaceLightDirHlpNode, AmplifyShaderEditor","id":219,"pos":[-1664,-2304],"params":["Inherit","False","True","1","0","FLOAT","0","False","4","FLOAT3","0","FLOAT","1","FLOAT","2","FLOAT","3"]}
+{"type":"AmplifyShaderEditor.DotProductOpNode, AmplifyShaderEditor","id":221,"pos":[-1392,-2384],"params":["Inherit","False","2","0","FLOAT3","0,0,0","False","1","FLOAT3","0,0,0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.ScaleAndOffsetNode, AmplifyShaderEditor","id":222,"pos":[-976,-2384],"params":["Inherit","False","3","0","FLOAT","1","False","1","FLOAT","0.5","False","2","FLOAT","0.5","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor","id":223,"pos":[-720,-2384],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":668,"pos":[-1280,-2240],"params":["Inherit","False","666","RampOffset","1","0","OBJECT","","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":667,"pos":[-1280,-2320],"params":["Inherit","False","665","RampScale","1","0","OBJECT","","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.LightColorNode, AmplifyShaderEditor","id":166,"pos":[-2816,-2400],"params":["Inherit","False","0","3","COLOR","0","FLOAT3","1","FLOAT","2"]}
+{"type":"AmplifyShaderEditor.LightAttenuation, AmplifyShaderEditor","id":168,"pos":[-2816,-2256],"params":["Inherit","False","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":96,"pos":[-1984,-2400],"params":["Inherit","False","HalfLambert","-1","True","1","0","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":666,"pos":[-2000,-2880],"params":["Inherit","False","RampOffset","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":665,"pos":[-2000,-2976],"params":["Inherit","False","RampScale","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":663,"pos":[-2320,-2976],"params":["Inherit","False","Property","_RampScale","Ramp Scale","3","0","Create","True","0","0","0","False","0","False","Object","-1","","0.5","0","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":662,"pos":[-2320,-2880],"params":["Inherit","False","Property","_RampOffset","Ramp Offset","4","0","Create","True","0","0","0","False","0","False","Object","-1","","0.5","0","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.DotProductOpNode, AmplifyShaderEditor","id":66,"pos":[-2480,-704],"params":["Inherit","False","2","0","FLOAT3","0,0,0","False","1","FLOAT3","0,0,0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SwizzleNode, AmplifyShaderEditor","id":74,"pos":[-1600,-1120],"params":["Inherit","False","FLOAT3","0","1","2","3","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.TexturePropertyNode, AmplifyShaderEditor","id":146,"pos":[-2864,-3392],"params":["Inherit","True","Property","_EmissionMap","Emission Map","8","2","[NoScaleOffset]","[SingleLineTexture]","Create","True","0","0","0","False","1","Space (8)","False","","None","None","False","white","Auto","Texture2D","False","-1","0","2","SAMPLER2D","0","SAMPLERSTATE","1"]}
+{"type":"AmplifyShaderEditor.TexturePropertyNode, AmplifyShaderEditor","id":131,"pos":[-2864,-2768],"params":["Inherit","True","Property","_NormalMap","Normal Map","6","3","[NoScaleOffset]","[Normal]","[SingleLineTexture]","Create","True","0","0","0","False","1","Space (8)","False","","None","None","False","white","Auto","Texture2D","False","-1","0","2","SAMPLER2D","0","SAMPLERSTATE","1"]}
+{"type":"AmplifyShaderEditor.TexturePropertyNode, AmplifyShaderEditor","id":121,"pos":[-2864,-3184],"params":["Inherit","True","Property","_MainTexture","Main Texture","5","2","[NoScaleOffset]","[SingleLineTexture]","Create","True","0","0","0","False","1","Space (8)","False","","None","None","False","white","Auto","Texture2D","False","-1","0","2","SAMPLER2D","0","SAMPLERSTATE","1"]}
+{"type":"AmplifyShaderEditor.TexturePropertyNode, AmplifyShaderEditor","id":123,"pos":[-2864,-2976],"params":["Inherit","True","Property","_TextureRamp","Texture Ramp","2","3","[Header]","[NoScaleOffset]","[SingleLineTexture]","Create","True","1","Textures","0","0","False","1","Space (8)","False","","None","None","False","white","Auto","Texture2D","False","-1","0","2","SAMPLER2D","0","SAMPLERSTATE","1"]}
+{"type":"AmplifyShaderEditor.ColorNode, AmplifyShaderEditor","id":211,"pos":[1344,-1392],"params":["Inherit","False","Property","_BaseTint","Base Tint","1","0","Create","True","0","0","0","False","1","Space(8)","False","Object","-1","","1,1,1,1","0,0,0,0","True","True","0","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.ColorNode, AmplifyShaderEditor","id":153,"pos":[-2320,-3392],"params":["Inherit","False","Property","_EmissionColor","Emission Color","19","1","[HDR]","Create","True","0","0","0","False","1","Space(8)","False","Object","-1","","1,1,1,1","0,0,0,0","True","True","0","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.ColorNode, AmplifyShaderEditor","id":618,"pos":[-2320,-3184],"params":["Inherit","False","Property","_RimLightColor","Rim Light Color","26","1","[HDR]","Create","True","0","0","0","False","1","Space(8)","False","Object","-1","","1,1,1,1","0,0,0,0","True","True","0","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":220,"pos":[-1632,-2400],"params":["Inherit","False","91","Normals","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.VertexColorNode, AmplifyShaderEditor","id":678,"pos":[368,1824],"params":["Inherit","False","0","5","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":145,"pos":[-480,352],"params":["Inherit","False","Emission","-1","True","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":155,"pos":[-2800,432],"params":["Inherit","False","156","EmissionColor","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":140,"pos":[-2800,512],"params":["Inherit","False","147","Emission Map","1","0","OBJECT","","False","1","SAMPLER2D","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":154,"pos":[-2288,624],"params":["Inherit","False","152","EmissionAlpha","1","0","OBJECT","","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.StaticSwitch, AmplifyShaderEditor","id":144,"pos":[-864,352],"params":["Inherit","False","Property","_EnableEmission","Enable Emission","18","0","Create","True","0","0","0","False","2","Header (Emission)","Space(8)","False","","0","1","1","True","","Toggle","2","Key0","Key1","Create","True","True","All","9","1","FLOAT3","0,0,0","False","0","FLOAT3","0,0,0","False","2","FLOAT3","0,0,0","False","3","FLOAT3","0,0,0","False","4","FLOAT3","0,0,0","False","5","FLOAT3","0,0,0","False","6","FLOAT3","0,0,0","False","7","FLOAT3","0,0,0","False","8","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":141,"pos":[-2800,352],"params":["Inherit","False","Property","_EmissionIntensity","Emission Intensity","20","0","Create","True","0","0","0","False","0","False","Object","-1","","1","0","0","0","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SinOpNode, AmplifyShaderEditor","id":681,"pos":[-1968,752],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleSubtractOpNode, AmplifyShaderEditor","id":697,"pos":[-1504,832],"params":["Inherit","False","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":689,"pos":[-1792,912],"params":["Inherit","False","Property","_MinIntensity","Min Intensity","23","0","Create","True","0","0","0","False","0","False","Object","-1","","0.75","0","0","0","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":690,"pos":[-1792,832],"params":["Inherit","False","Property","_MaxIntensity","Max Intensity","24","0","Create","True","0","0","0","False","0","False","Object","-1","","1","0","0","0","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":682,"pos":[-1504,1056],"params":["Inherit","False","Constant","_Half","Half","30","0","Create","True","0","0","0","False","0","False","Object","-1","","0.5","0","0","0","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor","id":142,"pos":[-2576,512],"params":["Inherit","True","Property","_TextureSample3","Texture Sample 1","18","0","Create","True","0","0","0","False","0","False","","-1","None","None","True","0","False","white","Auto","False","Object","-1","Auto","Texture2D","False","8","0","SAMPLER2D","","False","1","FLOAT2","0,0","False","2","FLOAT","0","False","3","FLOAT2","0,0","False","4","FLOAT2","0,0","False","5","FLOAT","1","False","6","FLOAT","0","False","7","SAMPLERSTATE","","False","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.SimpleTimeNode, AmplifyShaderEditor","id":702,"pos":[-2528,768],"params":["Inherit","False","1","0","FLOAT","1","False","5","FLOAT","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
+{"type":"AmplifyShaderEditor.WorldPosInputsNode, AmplifyShaderEditor","id":705,"pos":[-2752,848],"params":["Inherit","False","0","4","FLOAT3","0","FLOAT","1","FLOAT","2","FLOAT","3"]}
+{"type":"AmplifyShaderEditor.SimpleDivideOpNode, AmplifyShaderEditor","id":708,"pos":[-2160,768],"params":["Inherit","False","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":707,"pos":[-2528,960],"params":["Inherit","False","Property","_FlickerScale","Flicker Scale","22","0","Create","True","0","0","0","False","0","False","Object","-1","","1","1","0","0","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":706,"pos":[-2752,768],"params":["Inherit","False","Property","_FlickerFrequency","Flicker Frequency","21","0","Create","True","0","0","0","False","0","False","Object","-1","","1","1","0","0","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor","id":674,"pos":[-1968,-512],"params":["Inherit","False","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor","id":83,"pos":[-2784,-704],"params":["Inherit","False","Blinn-Phong Half Vector","-1","","61174","91a149ac9d615be429126c95e20753ce","0","0","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":65,"pos":[-2752,-608],"params":["Inherit","False","91","Normals","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":78,"pos":[-1584,48],"params":["Float","False","Property","_IndirectSpecularContribution","Indirect Specular Contribution","17","0","Create","True","0","0","0","False","0","False","Object","-1","","1","1","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.LerpOp, AmplifyShaderEditor","id":80,"pos":[-1200,-96],"params":["Inherit","False","3","0","FLOAT3","0,0,0","False","1","FLOAT3","0,0,0","False","2","FLOAT","0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":672,"pos":[-2656,-512],"params":["Inherit","False","91","Normals","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":720,"pos":[-2656,-176],"params":["Inherit","False","719","SpecularTint","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor","id":281,"pos":[1280,-784],"params":["Inherit","True","Property","_TextureRamp2","Texture Ramp 1","0","1","[Header]","Create","True","1","Textures","0","0","False","1","Space(8)","False","","-1","None","None","True","0","False","white","Auto","False","Object","-1","Auto","Texture2D","False","8","0","SAMPLER2D","","False","1","FLOAT2","0,0","False","2","FLOAT","0","False","3","FLOAT2","0,0","False","4","FLOAT2","0,0","False","5","FLOAT","1","False","6","FLOAT","0","False","7","SAMPLERSTATE","","False","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":225,"pos":[1024,-896],"params":["Inherit","False","224","CEL Effect","1","0","OBJECT","","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":102,"pos":[-2816,-1392],"params":["Inherit","False","100","IndirectSpecHighlights","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor","id":127,"pos":[-1440,-336],"params":["Inherit","True","Property","_TextureSample2","Texture Sample 2","10","0","Create","True","0","0","0","False","0","False","","-1","None","None","True","0","False","white","Auto","False","Object","-1","Auto","Texture2D","False","8","0","SAMPLER2D","","False","1","FLOAT2","0,0","False","2","FLOAT","0","False","3","FLOAT2","0,0","False","4","FLOAT2","0,0","False","5","FLOAT","1","False","6","FLOAT","0","False","7","SAMPLERSTATE","","False","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":128,"pos":[-1664,-336],"params":["Inherit","False","122","MainTexture","1","0","OBJECT","","False","1","SAMPLER2D","0"]}
+{"type":"AmplifyShaderEditor.WorldNormalVector, AmplifyShaderEditor","id":601,"pos":[-1312,-2000],"params":["Inherit","False","True","1","0","FLOAT3","0,0,1","False","4","FLOAT3","0","FLOAT","1","FLOAT","2","FLOAT","3"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":134,"pos":[-2768,-2000],"params":["Inherit","False","132","NormalMap","1","0","OBJECT","","False","1","SAMPLER2D","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":596,"pos":[-1312,-1840],"params":["Inherit","False","91","Normals","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":604,"pos":[-816,-1808],"params":["Inherit","False","NormalLerp","-1","True","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":622,"pos":[-2800,1856],"params":["Inherit","False","604","NormalLerp","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":603,"pos":[-1408,-1760],"params":["Inherit","False","Property","_NormalMapInfluence","Normal Map Influence","31","0","Create","True","0","0","0","False","1","Space (8)","False","Object","-1","","0","0","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":52,"pos":[-2816,-1888],"params":["Inherit","False","Property","_NormalScale","Normal Scale","7","0","Create","True","0","0","0","False","0","False","Object","-1","","1","1","0","5","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor","id":51,"pos":[-2464,-2000],"params":["Inherit","True","Property","_Normal","Normal","2","0","Create","True","0","0","0","False","0","False","","-1","None","None","True","0","False","white","Auto","True","Object","-1","Auto","Texture2D","False","8","0","SAMPLER2D","","False","1","FLOAT2","0,0","False","2","FLOAT","0","False","3","FLOAT2","0,0","False","4","FLOAT2","0,0","False","5","FLOAT","1","False","6","FLOAT","0","False","7","SAMPLERSTATE","","False","6","FLOAT3","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.WorldNormalVector, AmplifyShaderEditor","id":6,"pos":[-2144,-1888],"params":["Inherit","False","True","1","0","FLOAT3","0,0,1","False","4","FLOAT3","0","FLOAT","1","FLOAT","2","FLOAT","3"]}
+{"type":"AmplifyShaderEditor.NormalizeNode, AmplifyShaderEditor","id":90,"pos":[-1952,-1888],"params":["Inherit","False","False","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":91,"pos":[-1712,-1888],"params":["Inherit","False","Normals","-1","True","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":97,"pos":[-2816,-1472],"params":["Inherit","False","96","HalfLambert","1","0","OBJECT","","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.IndirectDiffuseLighting, AmplifyShaderEditor","id":167,"pos":[-2480,-2256],"params":["Inherit","False","Tangent","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":73,"pos":[-1968,-80],"params":["Inherit","False","91","Normals","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":107,"pos":[1632,-1616],"params":["Inherit","False","106","SpecularHighlights","1","0","OBJECT","","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":125,"pos":[1056,-1168],"params":["Inherit","False","122","MainTexture","1","0","OBJECT","","False","1","SAMPLER2D","0"]}
+{"type":"AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor","id":18,"pos":[1280,-1168],"params":["Inherit","True","Property","_MainTexture1","Main Texture 1","0","0","Create","True","0","0","0","False","0","False","","-1","None","None","True","0","False","white","Auto","False","Instance","-1","Auto","Texture2D","False","8","0","SAMPLER2D","","False","1","FLOAT2","0,0","False","2","FLOAT","0","False","3","FLOAT2","0,0","False","4","FLOAT2","0,0","False","5","FLOAT","1","False","6","FLOAT","0","False","7","SAMPLERSTATE","","False","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":151,"pos":[2608,-1328],"params":["Inherit","False","145","Emission","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":76,"pos":[-1584,-160],"params":["Float","False","Constant","_Float5","Float 5","20","0","Create","True","0","0","0","False","0","False","Object","-1","","1","0","0","0","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.OneMinusNode, AmplifyShaderEditor","id":87,"pos":[-1792,-1024],"params":["Inherit","False","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor","id":88,"pos":[-1216,-864],"params":["Inherit","False","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor","id":722,"pos":[-1600,-736],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleDivideOpNode, AmplifyShaderEditor","id":89,"pos":[-1408,-864],"params":["Inherit","False","2","0","FLOAT","0","False","1","FLOAT3","0.05,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.StaticSwitch, AmplifyShaderEditor","id":213,"pos":[1920,-1392],"params":["Inherit","False","Property","_EnableColorTint","Enable Color Tint","0","0","Create","True","0","0","0","False","2","Header(Color)","Space(8)","False","","0","1","1","True","","Toggle","2","Key0","Key1","Create","True","True","All","9","1","COLOR","0,0,0,0","False","0","COLOR","0,0,0,0","False","2","COLOR","0,0,0,0","False","3","COLOR","0,0,0,0","False","4","COLOR","0,0,0,0","False","5","COLOR","0,0,0,0","False","6","COLOR","0,0,0,0","False","7","COLOR","0,0,0,0","False","8","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.IndirectSpecularLight, AmplifyShaderEditor","id":77,"pos":[-1584,-80],"params":["Inherit","False","World","3","0","FLOAT3","0,0,0","False","1","FLOAT","0.5","False","2","FLOAT","1","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":737,"pos":[-1968,16],"params":["Inherit","False","711","SpecularSmoothness","1","0","OBJECT","","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":130,"pos":[-2688,-1024],"params":["Inherit","False","122","MainTexture","1","0","OBJECT","","False","1","SAMPLER2D","0"]}
+{"type":"AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor","id":129,"pos":[-2448,-1024],"params":["Inherit","True","Property","_TextureSample1","Texture Sample 1","10","0","Create","True","0","0","0","False","0","False","","-1","None","None","True","0","False","white","Auto","False","Object","-1","Auto","Texture2D","False","8","0","SAMPLER2D","","False","1","FLOAT2","0,0","False","2","FLOAT","0","False","3","FLOAT2","0,0","False","4","FLOAT2","0,0","False","5","FLOAT","1","False","6","FLOAT","0","False","7","SAMPLERSTATE","","False","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":109,"pos":[-544,-960],"params":["Inherit","False","DirectSpecHighlights","-1","True","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.StaticSwitch, AmplifyShaderEditor","id":210,"pos":[1920,-1856],"params":["Inherit","False","Property","_EnableRimLighting","Enable Rim Lighting","25","0","Create","True","0","0","0","False","2","Header (Rim Lighting)","Space(8)","False","","0","1","1","True","","Toggle","2","Key0","Key1","Create","True","True","All","9","1","COLOR","0,0,0,0","False","0","COLOR","0,0,0,0","False","2","COLOR","0,0,0,0","False","3","COLOR","0,0,0,0","False","4","COLOR","0,0,0,0","False","5","COLOR","0,0,0,0","False","6","COLOR","0,0,0,0","False","7","COLOR","0,0,0,0","False","8","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":209,"pos":[1696,-1856],"params":["Inherit","False","208","RimLight","1","0","OBJECT","","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":740,"pos":[2608,-1696],"params":["Inherit","False","745","NormalInput","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":745,"pos":[-2144,-2000],"params":["Inherit","False","NormalInput","-1","True","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":227,"pos":[2608,-1408],"params":["Inherit","False","Property","_Occlusion","Occlusion","34","1","[Header]","Create","True","1","Surface Options","0","0","False","1","Space (8)","False","Object","-1","","1","0","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.ViewDirInputsCoordNode, AmplifyShaderEditor","id":723,"pos":[-2656,-336],"params":["Inherit","False","World","True","0","4","FLOAT3","0","FLOAT","1","FLOAT","2","FLOAT","3"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":715,"pos":[-2656,-96],"params":["Inherit","False","711","SpecularSmoothness","1","0","OBJECT","","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":711,"pos":[-1600,-512],"params":["Inherit","False","SpecularSmoothness","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":709,"pos":[-1968,112],"params":["Inherit","False","Property","_SpecularOcclusion","Specular Occlusion","16","0","Create","True","0","0","0","False","0","False","Object","-1","","1","0","0","12","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":100,"pos":[-560,-176],"params":["Inherit","False","IndirectSpecHighlights","-1","True","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":111,"pos":[-2816,-1552],"params":["Inherit","False","109","DirectSpecHighlights","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":208,"pos":[1008,1744],"params":["Inherit","False","RimLight","-1","True","1","0","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor","id":752,"pos":[2384,-1056],"params":["Inherit","True","Property","_MainTexture2","Main Texture 1","0","0","Create","True","0","0","0","False","0","False","","-1","None","None","True","0","False","white","Auto","False","Instance","-1","Auto","Texture2D","False","8","0","SAMPLER2D","","False","1","FLOAT2","0,0","False","2","FLOAT","0","False","3","FLOAT2","0,0","False","4","FLOAT2","0,0","False","5","FLOAT","1","False","6","FLOAT","0","False","7","SAMPLERSTATE","","False","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":748,"pos":[2384,-1232],"params":["Inherit","False","Property","_SpecularIntensity","Specular Intensity","10","0","Create","True","0","0","0","False","0","False","Object","-1","","0","0","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":751,"pos":[2176,-1056],"params":["Inherit","False","122","MainTexture","1","0","OBJECT","","False","1","SAMPLER2D","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":747,"pos":[2608,-1488],"params":["Inherit","False","Property","_Smoothness","Smoothness","11","0","Create","True","0","0","0","False","0","False","Object","-1","","0","0","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":753,"pos":[2448,-1136],"params":["Inherit","False","719","SpecularTint","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":719,"pos":[-1984,-1216],"params":["Inherit","False","SpecularTint","-1","True","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":106,"pos":[-1760,-1504],"params":["Inherit","False","SpecularHighlights","-1","True","1","0","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.TFHCRemapNode, AmplifyShaderEditor","id":150,"pos":[-2000,-736],"params":["Inherit","False","5","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","3","FLOAT","-1","False","4","FLOAT","-0.5","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.OneMinusNode, AmplifyShaderEditor","id":778,"pos":[-1776,-832],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":69,"pos":[-2336,-736],"params":["Float","False","Property","_SecondarySpecularSize","Secondary Specular Size","14","0","Create","True","0","0","0","False","0","False","Object","-1","","0","-0.95","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":677,"pos":[-2448,-832],"params":["Inherit","False","Property","_SecondarySpecularIntensity","Secondary Specular Intensity","13","0","Create","True","0","0","0","False","1","Space(8)","False","Object","-1","","0.5","0","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":70,"pos":[-2064,-832],"params":["Float","False","Property","_SecondarySmoothness","Secondary Smoothness","15","0","Create","True","0","0","0","False","0","False","Object","-1","","1","0.04","0.001","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.ColorNode, AmplifyShaderEditor","id":85,"pos":[-2448,-1216],"params":["Float","False","Property","_SpecularColor","Specular Color","9","1","[Header]","Create","True","1","Specular Highlights","0","0","False","1","Space(8)","False","Object","-1","","1,1,1,1","0.5773503,0.5773503,0.5773503,1","False","True","0","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.StaticSwitch, AmplifyShaderEditor","id":114,"pos":[1920,-1616],"params":["Inherit","False","Property","_EnableSecondaryHighlights","Enable SecondaryHighlights","12","0","Create","True","0","0","0","False","1","Space(8)","False","","0","1","1","True","","Toggle","2","Key0","Key1","Create","True","True","All","9","1","COLOR","0,0,0,0","False","0","COLOR","0,0,0,0","False","2","COLOR","0,0,0,0","False","3","COLOR","0,0,0,0","False","4","COLOR","0,0,0,0","False","5","COLOR","0,0,0,0","False","6","COLOR","0,0,0,0","False","7","COLOR","0,0,0,0","False","8","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":779,"pos":[112,-512],"params":["Inherit","False","Property","_AdditionalLightInfluence","Additional Light Influence","35","0","Create","True","0","0","0","False","0","False","Object","-1","","0.5","15","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":781,"pos":[112,-592],"params":["Inherit","False","Property","_AdditionalLightFalloff","Additional Light Falloff","36","0","Create","True","0","0","0","False","0","False","Object","-1","","1","0","0","12","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.TFHCRemapNode, AmplifyShaderEditor","id":782,"pos":[400,-512],"params":["Inherit","False","5","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","3","FLOAT","0.001","False","4","FLOAT","6","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":783,"pos":[784,-416],"params":["Inherit","False","666","RampOffset","1","0","OBJECT","","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.PowerNode, AmplifyShaderEditor","id":784,"pos":[848,-720],"params":["Inherit","False","True","2","0","FLOAT3","0,0,0","False","1","FLOAT","1","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.ScaleAndOffsetNode, AmplifyShaderEditor","id":785,"pos":[1024,-672],"params":["Inherit","False","3","0","FLOAT3","0,0,0","False","1","FLOAT","1","False","2","FLOAT","0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.TFHCRemapNode, AmplifyShaderEditor","id":786,"pos":[592,-592],"params":["Inherit","False","5","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","12","False","3","FLOAT","0.001","False","4","FLOAT","12","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":789,"pos":[784,-496],"params":["Inherit","False","665","RampScale","1","0","OBJECT","","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":170,"pos":[1792,-1168],"params":["Inherit","False","2","2","0","COLOR","0,0,0,0","False","1","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":169,"pos":[1984,-1168],"params":["Inherit","False","2","2","0","COLOR","0,0,0,0","False","1","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":212,"pos":[2384,-1392],"params":["Inherit","False","2","2","0","COLOR","0,0,0,0","False","1","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":278,"pos":[1792,-944],"params":["Inherit","False","2","2","0","COLOR","0,0,0,0","False","1","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":279,"pos":[2176,-1168],"params":["Inherit","False","2","2","0","COLOR","0,0,0,0","False","1","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":574,"pos":[-1088,1456],"params":["Inherit","False","5","5","0","FLOAT3","0,0,0","False","1","FLOAT","0","False","2","FLOAT3","0,0,0","False","3","FLOAT","0","False","4","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":611,"pos":[-96,1456],"params":["Inherit","False","2","2","0","COLOR","0,0,0,0","False","1","FLOAT","0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":617,"pos":[144,1552],"params":["Inherit","False","2","2","0","COLOR","0,0,0,0","False","1","FLOAT","0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":609,"pos":[-1344,1456],"params":["Inherit","False","2","2","0","FLOAT3","0,0,0","False","1","FLOAT","0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":651,"pos":[-2128,1856],"params":["Inherit","False","2","2","0","FLOAT3","0,0,0","False","1","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":563,"pos":[-1760,2880],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":565,"pos":[-1296,2272],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":625,"pos":[-1904,1488],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":593,"pos":[-2160,1488],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":600,"pos":[-2448,1632],"params":["Inherit","False","2","2","0","FLOAT3","0,0,0","False","1","FLOAT","0.2","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":165,"pos":[-2480,-2400],"params":["Inherit","False","2","2","0","COLOR","0,0,0,0","False","1","FLOAT","0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":164,"pos":[-2208,-2400],"params":["Inherit","False","2","2","0","COLOR","0,0,0,0","False","1","FLOAT3","0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":63,"pos":[-1984,-1120],"params":["Inherit","False","3","3","0","FLOAT3","0,0,0","False","1","FLOAT","1","False","2","FLOAT","0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":679,"pos":[784,1744],"params":["Inherit","False","2","2","0","COLOR","0,0,0,0","False","1","FLOAT","0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":143,"pos":[-2016,352],"params":["Inherit","False","4","4","0","FLOAT","0","False","1","FLOAT3","0,0,0","False","2","FLOAT3","0,0,0","False","3","FLOAT","0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":686,"pos":[-1072,352],"params":["Inherit","False","2","2","0","FLOAT3","0,0,0","False","1","FLOAT","0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":685,"pos":[-1504,944],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":684,"pos":[-1344,832],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":698,"pos":[-1344,944],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":699,"pos":[-1152,752],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":700,"pos":[-960,752],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":703,"pos":[-2320,768],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":704,"pos":[-2528,848],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":108,"pos":[-832,-960],"params":["Inherit","False","2","2","0","FLOAT3","0,0,0","False","1","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":675,"pos":[-1024,-864],"params":["Inherit","False","2","2","0","FLOAT3","0,0,0","False","1","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":82,"pos":[-2432,-1504],"params":["Inherit","False","2","2","0","FLOAT3","0,0,0","False","1","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":738,"pos":[-976,-176],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":29,"pos":[2608,-1616],"params":["Inherit","False","2","2","0","COLOR","0,0,0,0","False","1","COLOR","0,0,0,0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":72,"pos":[-1776,-736],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":86,"pos":[-1600,-864],"params":["Inherit","False","2","2","0","FLOAT3","0,0,0","False","1","FLOAT","0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":754,"pos":[2704,-1232],"params":["Inherit","False","3","3","0","FLOAT","0","False","1","FLOAT3","0,0,0","False","2","FLOAT","0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor","id":714,"pos":[-2352,-336],"params":["Inherit","False","SRP Additional Light","-1","","61182","6c86746ad131a0a408ca599df5f40861","3,6,2,351,1,23,0","6","2","FLOAT3","0,0,0","False","11","FLOAT3","0,0,0","False","345","FLOAT3","0,0,0","False","346","FLOAT3","0,0,0","False","347","FLOAT","0.5","False","32","FLOAT4","0,0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor","id":791,"pos":[-2656,-16],"params":["Inherit","False","Shadow Mask","-1","","61185","b50f5becdd6b8504a861ba5b9b861159","0","1","3","FLOAT2","0,0","False","1","FLOAT4","0"]}
+{"type":"AmplifyShaderEditor.SaturateNode, AmplifyShaderEditor","id":780,"pos":[656,-720],"params":["Inherit","False","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor","id":788,"pos":[400,-720],"params":["Inherit","False","SRP Additional Light","-1","","61187","6c86746ad131a0a408ca599df5f40861","3,6,1,351,1,23,0","6","2","FLOAT3","0,0,0","False","11","FLOAT3","0,0,0","False","345","FLOAT3","0,0,0","False","346","FLOAT3","0,0,0","False","347","FLOAT","0.5","False","32","FLOAT4","0,0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor","id":793,"pos":[112,-696],"params":["Inherit","False","Shadow Mask","-1","","61188","b50f5becdd6b8504a861ba5b9b861159","0","1","3","FLOAT2","0,0","False","1","FLOAT4","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":787,"pos":[176,-776],"params":["Inherit","False","91","Normals","1","0","OBJECT","","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":639,"pos":[2848,-1616],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","15","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","ExtraPrePass","0","0","ExtraPrePass","6","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","True","1","1","False","","0","False","","0","1","False","","0","False","","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","0","False","False","0","","0","0","Standard","0","False","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":641,"pos":[2848,-1616],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","15","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","ShadowCaster","0","2","ShadowCaster","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","False","False","True","False","False","False","False","0","False","","False","False","False","False","False","False","False","False","False","True","1","False","","True","3","False","","False","False","True","1","LightMode=ShadowCaster","False","False","0","","0","0","Standard","0","False","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":642,"pos":[2848,-1616],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","15","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","DepthOnly","0","3","DepthOnly","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","False","False","True","True","False","False","False","0","False","","False","False","False","False","False","False","False","False","False","True","1","False","","False","False","False","True","1","LightMode=DepthOnly","False","False","0","","0","0","Standard","0","False","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":643,"pos":[2848,-1616],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","15","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","Meta","0","4","Meta","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","2","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","1","LightMode=Meta","False","False","0","","0","0","Standard","0","False","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":644,"pos":[2848,-1616],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","15","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","Universal2D","0","5","Universal2D","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","True","1","1","False","","0","False","","1","1","False","","0","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","False","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","1","LightMode=Universal2D","False","False","0","","0","0","Standard","0","False","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":645,"pos":[2848,-1616],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","15","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","DepthNormals","0","6","DepthNormals","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","True","1","1","False","","0","False","","0","1","False","","0","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","1","False","","True","3","False","","False","False","True","1","LightMode=DepthNormals","False","False","0","","0","0","Standard","0","False","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":646,"pos":[2848,-1616],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","15","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","GBuffer","0","7","GBuffer","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","True","1","1","False","","0","False","","1","1","False","","0","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","1","LightMode=UniversalGBuffer","False","True","12","d3d11","gles","metal","vulkan","xboxone","xboxseries","playstation","ps4","ps5","switch","switch2","webgpu","0","","0","0","Standard","0","False","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":647,"pos":[2848,-1616],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","15","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","SceneSelectionPass","0","8","SceneSelectionPass","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","2","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","1","LightMode=SceneSelectionPass","False","False","0","","0","0","Standard","0","False","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":648,"pos":[2848,-1616],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","15","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","ScenePickingPass","0","9","ScenePickingPass","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","1","LightMode=Picking","False","False","0","","0","0","Standard","0","False","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":649,"pos":[2848,-1616],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","15","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","MotionVectors","0","10","MotionVectors","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","True","True","False","False","0","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","True","1","LightMode=MotionVectors","False","False","0","","0","0","Standard","0","False","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":650,"pos":[2848,-1616],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","15","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","XRMotionVectors","0","11","XRMotionVectors","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","True","True","1","False","","255","False","","1","False","","7","False","","3","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","False","False","False","False","True","1","LightMode=XRMotionVectors","False","False","0","","0","0","Standard","0","False","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":640,"pos":[3072,-1616],"params":["Float","False","True","-1","3","UnityEditor.ShaderGraphLitGUI","0","15","ToonScapes/URP/Surface","94348b07e5e8bab40bd6c8a1e3df54cd","True","Forward","0","1","Forward","22","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","True","1","1","False","","0","False","","1","1","False","","0","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","1","LightMode=UniversalForward","False","False","0","","0","0","Standard","52","Category","0","0","  Instanced Terrain Normals","1","0","Lighting Model","0","639163807612933807","Workflow","0","639163790827407710","Surface","0","0","  Keep Alpha","0","0","  Refraction Model","0","0","  Blend","0","0","Two Sided","1","0","Alpha Clipping","0","639044713680619246","  Use Shadow Threshold","0","0","Fragment Normal Space","0","0","Forward Only","0","639179993852610415","Transmission","0","0","  Transmission Shadow","0.5,False,","0","Translucency","0","639070532578427594","  Translucency Strength","1,False,","0","  Normal Distortion","0.5,False,","0","  Scattering","2,False,","0","  Direct","0.9,False,","0","  Ambient","0.1,False,","0","  Shadow","0.5,False,","0","Cast Shadows","1","0","Receive Shadows","2","0","Specular Highlights","1","639164359188704246","Environment Reflections","2","0","Receive SSAO","1","0","Motion Vectors","1","0","  Additional Motion Vectors","1","0","  Alembic Motion Vectors","0","0","  XR Motion Vectors","0","0","GPU Instancing","1","0","LOD CrossFade","1","0","Built-in Fog","1","0","_FinalColorxAlpha","0","0","Meta Pass","1","0","Override Baked GI","0","0","Extra Pre Pass","0","0","Tessellation","0","0","  Phong","0","0","  Strength","0.5,False,","0","  Type","0","0","  Tess","16,False,","0","  Min","10,False,","0","  Max","25,False,","0","  Edge Length","16,False,","0","  Max Displacement","25,False,","0","Write Depth","0","0","  Conservative","0","0","Vertex Position","1","0","Debug Display","1","0","Clear Coat","0","639179992297795610","0","12","False","True","True","True","True","True","True","True","True","True","True","False","False","","False","0"]}
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":586,"pos":[-1568,2144],"params":["Inherit","False","128","100","RimFromLight","0","","1,1,1,1","0","0"]}
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":587,"pos":[-1568,2512],"params":["Inherit","False","159","100","ViewEdge","0","","1,1,1,1","0","0"]}
+{"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":588,"pos":[-1296,2144],"params":["Inherit","False","128","100","RimMask","0","","1,1,1,1","0","0"]}
+{"wire":[132,0,131,0]}
+{"wire":[124,0,123,0]}
+{"wire":[122,0,121,0]}
+{"wire":[14,0,126,0]}
+{"wire":[14,1,225,0]}
+{"wire":[147,0,146,0]}
+{"wire":[156,0,153,5]}
+{"wire":[152,0,153,4]}
+{"wire":[224,0,223,0]}
+{"wire":[602,0,601,0]}
+{"wire":[602,1,596,0]}
+{"wire":[602,2,603,0]}
+{"wire":[578,0,577,0]}
+{"wire":[578,1,579,0]}
+{"wire":[580,0,576,0]}
+{"wire":[614,0,613,0]}
+{"wire":[615,0,611,0]}
+{"wire":[615,1,617,0]}
+{"wire":[615,2,616,0]}
+{"wire":[598,0,625,0]}
+{"wire":[624,11,622,0]}
+{"wire":[623,0,624,0]}
+{"wire":[612,0,487,0]}
+{"wire":[653,0,564,0]}
+{"wire":[553,0,606,0]}
+{"wire":[553,1,551,0]}
+{"wire":[560,0,553,0]}
+{"wire":[561,0,560,0]}
+{"wire":[549,0,561,0]}
+{"wire":[549,1,653,0]}
+{"wire":[549,2,563,0]}
+{"wire":[555,0,571,0]}
+{"wire":[555,1,607,0]}
+{"wire":[559,0,555,0]}
+{"wire":[544,0,559,0]}
+{"wire":[576,0,578,0]}
+{"wire":[576,2,575,0]}
+{"wire":[595,0,608,0]}
+{"wire":[595,1,600,0]}
+{"wire":[619,0,618,5]}
+{"wire":[620,0,618,4]}
+{"wire":[221,0,220,0]}
+{"wire":[221,1,219,0]}
+{"wire":[222,0,221,0]}
+{"wire":[222,1,667,0]}
+{"wire":[222,2,668,0]}
+{"wire":[223,0,222,0]}
+{"wire":[96,0,164,0]}
+{"wire":[666,0,662,0]}
+{"wire":[665,0,663,0]}
+{"wire":[66,0,83,0]}
+{"wire":[66,1,65,0]}
+{"wire":[74,0,63,0]}
+{"wire":[145,0,144,0]}
+{"wire":[144,0,686,0]}
+{"wire":[681,0,708,0]}
+{"wire":[697,0,690,0]}
+{"wire":[697,1,689,0]}
+{"wire":[142,0,140,0]}
+{"wire":[702,0,706,0]}
+{"wire":[708,0,703,0]}
+{"wire":[708,1,707,0]}
+{"wire":[674,0,714,0]}
+{"wire":[80,0,76,0]}
+{"wire":[80,1,77,0]}
+{"wire":[80,2,78,0]}
+{"wire":[281,0,126,0]}
+{"wire":[281,1,785,0]}
+{"wire":[127,0,128,0]}
+{"wire":[604,0,602,0]}
+{"wire":[51,0,134,0]}
+{"wire":[51,5,52,0]}
+{"wire":[6,0,51,0]}
+{"wire":[90,0,6,0]}
+{"wire":[91,0,90,0]}
+{"wire":[18,0,125,0]}
+{"wire":[87,0,63,0]}
+{"wire":[88,0,89,0]}
+{"wire":[722,0,72,0]}
+{"wire":[89,0,722,0]}
+{"wire":[89,1,86,0]}
+{"wire":[213,1,217,0]}
+{"wire":[213,0,211,0]}
+{"wire":[77,0,73,0]}
+{"wire":[77,1,737,0]}
+{"wire":[77,2,709,0]}
+{"wire":[129,0,130,0]}
+{"wire":[109,0,108,0]}
+{"wire":[210,0,209,0]}
+{"wire":[745,0,51,0]}
+{"wire":[711,0,778,0]}
+{"wire":[100,0,738,0]}
+{"wire":[208,0,615,0]}
+{"wire":[752,0,751,0]}
+{"wire":[719,0,85,5]}
+{"wire":[106,0,82,0]}
+{"wire":[150,0,69,0]}
+{"wire":[778,0,70,0]}
+{"wire":[114,0,107,0]}
+{"wire":[782,0,779,0]}
+{"wire":[784,0,780,0]}
+{"wire":[784,1,786,0]}
+{"wire":[785,0,784,0]}
+{"wire":[785,1,782,0]}
+{"wire":[785,2,783,0]}
+{"wire":[786,0,781,0]}
+{"wire":[170,0,18,0]}
+{"wire":[170,1,14,0]}
+{"wire":[169,0,170,0]}
+{"wire":[169,1,218,0]}
+{"wire":[212,0,213,0]}
+{"wire":[212,1,279,0]}
+{"wire":[278,0,18,0]}
+{"wire":[278,1,281,0]}
+{"wire":[279,0,169,0]}
+{"wire":[279,1,278,0]}
+{"wire":[574,0,609,0]}
+{"wire":[574,1,568,0]}
+{"wire":[574,2,581,0]}
+{"wire":[574,3,565,0]}
+{"wire":[574,4,598,0]}
+{"wire":[611,0,574,0]}
+{"wire":[611,1,580,0]}
+{"wire":[617,0,611,0]}
+{"wire":[617,1,614,4]}
+{"wire":[609,0,566,0]}
+{"wire":[609,1,612,0]}
+{"wire":[651,0,623,0]}
+{"wire":[651,1,652,0]}
+{"wire":[563,0,653,0]}
+{"wire":[563,1,562,0]}
+{"wire":[565,0,544,0]}
+{"wire":[565,1,549,0]}
+{"wire":[625,0,593,0]}
+{"wire":[625,1,651,0]}
+{"wire":[593,0,594,0]}
+{"wire":[593,1,595,0]}
+{"wire":[600,0,597,0]}
+{"wire":[600,1,621,0]}
+{"wire":[165,0,166,0]}
+{"wire":[165,1,168,0]}
+{"wire":[164,0,165,0]}
+{"wire":[164,1,167,0]}
+{"wire":[63,0,85,5]}
+{"wire":[63,1,129,4]}
+{"wire":[63,2,677,0]}
+{"wire":[679,0,615,0]}
+{"wire":[679,1,678,4]}
+{"wire":[143,0,141,0]}
+{"wire":[143,1,155,0]}
+{"wire":[143,2,142,5]}
+{"wire":[143,3,154,0]}
+{"wire":[686,0,143,0]}
+{"wire":[686,1,700,0]}
+{"wire":[685,0,690,0]}
+{"wire":[685,1,689,0]}
+{"wire":[684,0,697,0]}
+{"wire":[684,1,682,0]}
+{"wire":[698,0,685,0]}
+{"wire":[698,1,682,0]}
+{"wire":[699,0,681,0]}
+{"wire":[699,1,684,0]}
+{"wire":[700,0,699,0]}
+{"wire":[700,1,698,0]}
+{"wire":[703,0,702,0]}
+{"wire":[703,1,704,0]}
+{"wire":[704,0,705,1]}
+{"wire":[704,1,705,3]}
+{"wire":[108,0,74,0]}
+{"wire":[108,1,88,0]}
+{"wire":[675,0,88,0]}
+{"wire":[675,1,674,0]}
+{"wire":[82,0,111,0]}
+{"wire":[82,1,97,0]}
+{"wire":[738,0,127,4]}
+{"wire":[738,1,80,0]}
+{"wire":[29,0,114,0]}
+{"wire":[29,1,212,0]}
+{"wire":[72,0,150,0]}
+{"wire":[72,1,66,0]}
+{"wire":[86,0,87,0]}
+{"wire":[86,1,778,0]}
+{"wire":[754,0,748,0]}
+{"wire":[754,1,753,0]}
+{"wire":[754,2,752,4]}
+{"wire":[714,11,672,0]}
+{"wire":[714,345,723,0]}
+{"wire":[714,346,720,0]}
+{"wire":[714,347,715,0]}
+{"wire":[714,32,791,0]}
+{"wire":[780,0,788,0]}
+{"wire":[788,11,787,0]}
+{"wire":[788,32,793,0]}
+{"wire":[640,0,29,0]}
+{"wire":[640,1,740,0]}
+{"wire":[640,9,754,0]}
+{"wire":[640,4,747,0]}
+{"wire":[640,5,227,0]}
+{"wire":[640,2,151,0]}
 ASEEND*/
-//CHKSM=C54B1E8C5D2F09DBF82EFFCA478A32274BA9B0CA
+//CHKSM=DD7CDD8F213955A29D3BA45E6E8AE91A4417715F

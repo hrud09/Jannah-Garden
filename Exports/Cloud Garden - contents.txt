@@ -1,0 +1,260 @@
+Assets/3D Assets/Idyllic Fantasy Nature/Materials/Flowers/Flower.mat
+Assets/3D Assets/Idyllic Fantasy Nature/Materials/Flowers/FlowerMeadow.mat
+Assets/3D Assets/Idyllic Fantasy Nature/Materials/Grass/Grass_01.mat
+Assets/3D Assets/Idyllic Fantasy Nature/Materials/Grass/Grass_02.mat
+Assets/3D Assets/Idyllic Fantasy Nature/Materials/Grass/Grass_03.mat
+Assets/3D Assets/Idyllic Fantasy Nature/Materials/Plants/Plant.mat
+Assets/3D Assets/Idyllic Fantasy Nature/Models/Flowers/Flower_Orange.fbx
+Assets/3D Assets/Idyllic Fantasy Nature/Models/Flowers/Flower_Pink.fbx
+Assets/3D Assets/Idyllic Fantasy Nature/Models/Flowers/Flower_Purple.fbx
+Assets/3D Assets/Idyllic Fantasy Nature/Models/Flowers/Flower_White.fbx
+Assets/3D Assets/Idyllic Fantasy Nature/Models/Flowers/Flower_Yellow.fbx
+Assets/3D Assets/Idyllic Fantasy Nature/Models/Flowers/FlowerMeadow_BluePurple.fbx
+Assets/3D Assets/Idyllic Fantasy Nature/Models/Flowers/FlowerMeadow_Orange.fbx
+Assets/3D Assets/Idyllic Fantasy Nature/Models/Flowers/FlowerMeadow_Pink.fbx
+Assets/3D Assets/Idyllic Fantasy Nature/Models/Flowers/FlowerMeadow_Purple.fbx
+Assets/3D Assets/Idyllic Fantasy Nature/Models/Flowers/FlowerMeadow_PurpleRedPink.fbx
+Assets/3D Assets/Idyllic Fantasy Nature/Models/Flowers/FlowerMeadow_RedPink.fbx
+Assets/3D Assets/Idyllic Fantasy Nature/Models/Flowers/FlowerMeadow_White.fbx
+Assets/3D Assets/Idyllic Fantasy Nature/Models/Grass/Grass.fbx
+Assets/3D Assets/Idyllic Fantasy Nature/Models/Plants/Plant_03.fbx
+Assets/3D Assets/Idyllic Fantasy Nature/Models/Plants/Plant_05.fbx
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/Flower_Orange.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/Flower_Pink.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/Flower_Purple.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/Flower_White.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/Flower_Yellow.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/FlowerMeadow_BluePurple.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/FlowerMeadow_Orange.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/FlowerMeadow_Pink.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/FlowerMeadow_Purple.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/FlowerMeadow_PurpleRedPink.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/FlowerMeadow_RedPink.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/FlowerMeadow_White.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/Grass_01.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/Grass_02.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/Grass_03.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/Plant_03.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Prefabs/Plant_05.prefab
+Assets/3D Assets/Idyllic Fantasy Nature/Shader/CustomLighting.hlsl
+Assets/3D Assets/Idyllic Fantasy Nature/Shader/Vegetation.shadergraph
+Assets/3D Assets/Idyllic Fantasy Nature/Textures/Flowers/Flower.png
+Assets/3D Assets/Idyllic Fantasy Nature/Textures/Flowers/FlowerMeadow.png
+Assets/3D Assets/Idyllic Fantasy Nature/Textures/Grass/Grass_01.png
+Assets/3D Assets/Idyllic Fantasy Nature/Textures/Grass/Grass_02.png
+Assets/3D Assets/Idyllic Fantasy Nature/Textures/Grass/Grass_03.png
+Assets/3D Assets/Idyllic Fantasy Nature/Textures/Plants/Plants_Albedo.png
+Assets/3D Assets/Idyllic Fantasy Nature/Textures/Trees/WillowTree_Branch.png
+Assets/3D Assets/Jannah Garden Assets/_Optimized_Unity/Azure_Mosaic_Bench/Azure_Mosaic_Bench.fbx
+Assets/3D Assets/Jannah Garden Assets/_Optimized_Unity/Azure_Mosaic_Bench/Azure_Mosaic_Bench_BaseColor.png
+Assets/3D Assets/Jannah Garden Assets/_Optimized_Unity/Azure_Mosaic_Bench/Azure_Mosaic_Bench_LOD0.mat
+Assets/3D Assets/Jannah Garden Assets/_Optimized_Unity/Azure_Mosaic_Bench/Azure_Mosaic_Bench_LOD1.mat
+Assets/3D Assets/Jannah Garden Assets/_Optimized_Unity/Azure_Mosaic_Bench/Azure_Mosaic_Bench_LOD1_BaseColor.png
+Assets/3D Assets/Jannah Garden Assets/_Optimized_Unity/Azure_Mosaic_Bench/Azure_Mosaic_Bench_LOD1_MetallicSmoothness.png
+Assets/3D Assets/Jannah Garden Assets/_Optimized_Unity/Azure_Mosaic_Bench/Azure_Mosaic_Bench_LOD1_Normal.png
+Assets/3D Assets/Jannah Garden Assets/_Optimized_Unity/Azure_Mosaic_Bench/Azure_Mosaic_Bench_LOD2.mat
+Assets/3D Assets/Jannah Garden Assets/_Optimized_Unity/Azure_Mosaic_Bench/Azure_Mosaic_Bench_LOD2_BaseColor.png
+Assets/3D Assets/Jannah Garden Assets/_Optimized_Unity/Azure_Mosaic_Bench/Azure_Mosaic_Bench_LOD2_MetallicSmoothness.png
+Assets/3D Assets/Jannah Garden Assets/_Optimized_Unity/Azure_Mosaic_Bench/Azure_Mosaic_Bench_LOD2_Normal.png
+Assets/3D Assets/Jannah Garden Assets/_Optimized_Unity/Azure_Mosaic_Bench/Azure_Mosaic_Bench_MetallicSmoothness.png
+Assets/3D Assets/Jannah Garden Assets/_Optimized_Unity/Azure_Mosaic_Bench/Azure_Mosaic_Bench_Normal.png
+Assets/Art/Cloud Garden/CG_PostProfile.asset
+Assets/Art/Cloud Garden/Materials/CG_BarkPale.mat
+Assets/Art/Cloud Garden/Materials/CG_Butterfly.mat
+Assets/Art/Cloud Garden/Materials/CG_Cloud.mat
+Assets/Art/Cloud Garden/Materials/CG_CloudFar.mat
+Assets/Art/Cloud Garden/Materials/CG_CloudFloor.mat
+Assets/Art/Cloud Garden/Materials/CG_CloudFringe.mat
+Assets/Art/Cloud Garden/Materials/CG_CloudSea.mat
+Assets/Art/Cloud Garden/Materials/CG_LeavesBlush.mat
+Assets/Art/Cloud Garden/Materials/CG_LeavesGold.mat
+Assets/Art/Cloud Garden/Materials/CG_LeavesGreen.mat
+Assets/Art/Cloud Garden/Materials/CG_LeavesPink.mat
+Assets/Art/Cloud Garden/Materials/CG_LeavesSage.mat
+Assets/Art/Cloud Garden/Materials/CG_LightShaft.mat
+Assets/Art/Cloud Garden/Materials/CG_Mote.mat
+Assets/Art/Cloud Garden/Materials/CG_Petal.mat
+Assets/Art/Cloud Garden/Materials/CG_Rope.mat
+Assets/Art/Cloud Garden/Materials/CG_Sky.mat
+Assets/Art/Cloud Garden/Materials/CG_VineGreen.mat
+Assets/Art/Cloud Garden/Materials/CG_VinePeach.mat
+Assets/Art/Cloud Garden/Materials/CG_VineWisteria.mat
+Assets/Art/Cloud Garden/Materials/CG_Waterfall.mat
+Assets/Art/Cloud Garden/Materials/CG_Wisps.mat
+Assets/Art/Cloud Garden/Materials/CG_Wood.mat
+Assets/Art/Cloud Garden/Meshes/CG_Cloud_Blossom Isle.asset
+Assets/Art/Cloud Garden/Meshes/CG_Cloud_Grove Isle.asset
+Assets/Art/Cloud Garden/Meshes/CG_Cloud_Islet1.asset
+Assets/Art/Cloud Garden/Meshes/CG_Cloud_Islet2.asset
+Assets/Art/Cloud Garden/Meshes/CG_Cloud_Islet3.asset
+Assets/Art/Cloud Garden/Meshes/CG_Cloud_Islet4.asset
+Assets/Art/Cloud Garden/Meshes/CG_Cloud_Islet5.asset
+Assets/Art/Cloud Garden/Meshes/CG_Cloud_Islet6.asset
+Assets/Art/Cloud Garden/Meshes/CG_Cloud_Islet7.asset
+Assets/Art/Cloud Garden/Meshes/CG_Cloud_Lily Isle.asset
+Assets/Art/Cloud Garden/Meshes/CG_Cloud_Spring Isle.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_0_0.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_0_1.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_0_10.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_0_11.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_0_2.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_0_3.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_0_4.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_0_5.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_0_6.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_0_7.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_0_8.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_0_9.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_1_0.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_1_1.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_1_10.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_1_11.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_1_2.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_1_3.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_1_4.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_1_5.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_1_6.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_1_7.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_1_8.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_1_9.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_2_0.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_2_1.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_2_10.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_2_11.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_2_2.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_2_3.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_2_4.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_2_5.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_2_6.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_2_7.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_2_8.asset
+Assets/Art/Cloud Garden/Meshes/CG_CloudSea_2_9.asset
+Assets/Art/Cloud Garden/Meshes/CG_LightShafts.asset
+Assets/Art/Cloud Garden/Meshes/CG_Rope_Bridge_Blossom-Grove.asset
+Assets/Art/Cloud Garden/Meshes/CG_Rope_Bridge_Blossom-Grove_Collider.asset
+Assets/Art/Cloud Garden/Meshes/CG_Rope_Bridge_Blossom-Spring.asset
+Assets/Art/Cloud Garden/Meshes/CG_Rope_Bridge_Blossom-Spring_Collider.asset
+Assets/Art/Cloud Garden/Meshes/CG_Vines_Blossom_Isle.asset
+Assets/Art/Cloud Garden/Meshes/CG_Vines_Grove_Isle.asset
+Assets/Art/Cloud Garden/Meshes/CG_Vines_Lily_Isle.asset
+Assets/Art/Cloud Garden/Meshes/CG_Vines_Spring_Isle.asset
+Assets/Art/Cloud Garden/Meshes/CG_Waterfall_21.asset
+Assets/Art/Cloud Garden/Meshes/CG_Waterfall_22.asset
+Assets/Art/Cloud Garden/Meshes/CG_Waterfall_23.asset
+Assets/Art/Cloud Garden/Meshes/CG_Waterfall_24.asset
+Assets/Art/Cloud Garden/Meshes/CG_Waterfall_901.asset
+Assets/Art/Cloud Garden/Meshes/CG_Waterfall_904.asset
+Assets/Art/Cloud Garden/Prefabs/Cloud_Blossom Isle.prefab
+Assets/Art/Cloud Garden/Prefabs/Cloud_Grove Isle.prefab
+Assets/Art/Cloud Garden/Prefabs/Cloud_Lily Isle.prefab
+Assets/Art/Cloud Garden/Prefabs/Cloud_Spring Isle.prefab
+Assets/Art/Cloud Garden/Textures/CG_BarkGray.png
+Assets/Art/Cloud Garden/Textures/CG_Butterfly.png
+Assets/Art/Cloud Garden/Textures/CG_FoliageGray.png
+Assets/Art/Cloud Garden/Textures/CG_Mote.png
+Assets/Art/Cloud Garden/Textures/CG_Petal.png
+Assets/Art/Cloud Garden/Textures/CG_Rope.png
+Assets/Art/Cloud Garden/Textures/CG_Wood.png
+Assets/Editor/CloudBankTools.cs
+Assets/Editor/CloudGardenBuilder.cs
+Assets/Materials/Environment/CloudBank.mat
+Assets/Packs and Plugins/OmniShade/Shaders/OmniShade URP.shader
+Assets/Packs and Plugins/OmniShade/Shaders/OmniShade.shader
+Assets/Packs and Plugins/OmniShade/Shaders/OmniShadeCore.cginc
+Assets/Packs and Plugins/OmniShade/Shaders/OmniShadeURP.cginc
+Assets/Packs and Plugins/OmniShade/Shaders/ShaderLibrary/FoveatedRenderingKeywords.hlsl
+Assets/Scenes/Cloud Garden.unity
+Assets/Scripts/Environment/Butterflies.cs
+Assets/Scripts/Environment/CloudBank.cs
+Assets/Shaders/Environment/CloudSolid.shader
+Assets/Shaders/Environment/HeavenlySky.shader
+Assets/Shaders/Environment/LightShaft.shader
+Assets/Shaders/Environment/SkyParticle.shader
+Assets/Shaders/Environment/SkyWaterfall.shader
+Assets/Shaders/Environment/VolumetricCloudBank.shader
+Assets/Shaders/SNB_Nature_URP.shader
+Assets/StylizedNatureBundle/Materials/M_SNB_Trees.mat
+Assets/StylizedNatureBundle/Materials/M_SNB_Vegetation.mat
+Assets/StylizedNatureBundle/Materials/M_SNB_Vegetation_Simple.mat
+Assets/StylizedNatureBundle/Models/Colliders/Tree_01_Collider.FBX
+Assets/StylizedNatureBundle/Models/Colliders/Tree_02_Collider.FBX
+Assets/StylizedNatureBundle/Models/Colliders/Tree_03_Collider.FBX
+Assets/StylizedNatureBundle/Models/Colliders/Tree_04_Collider.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_01_a_LOD0.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_01_a_LOD1.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_01_a_LOD2.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_01_c_LOD0.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_01_c_LOD1.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_01_c_LOD2.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_02_b_LOD0.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_02_b_LOD1.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_02_b_LOD2.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_02_c_LOD0.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_02_c_LOD1.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_02_c_LOD2.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_02_d_LOD0.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_02_d_LOD1.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_02_d_LOD2.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_03_a_LOD0.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_03_a_LOD1.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_03_a_LOD2.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_03_b_LOD0.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_03_b_LOD1.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_03_b_LOD2.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_03_d_LOD0.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_03_d_LOD1.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_03_d_LOD2.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_04_a_LOD0.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_04_a_LOD1.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_04_a_LOD2.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_04_c_LOD0.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_04_c_LOD1.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_04_c_LOD2.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_04_e_LOD0.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_04_e_LOD1.FBX
+Assets/StylizedNatureBundle/Models/Trees/Tree_04_e_LOD2.FBX
+Assets/StylizedNatureBundle/Models/Vegetation/Bush_01_a.FBX
+Assets/StylizedNatureBundle/Models/Vegetation/Bush_01_c.FBX
+Assets/StylizedNatureBundle/Models/Vegetation/Bush_01_e.FBX
+Assets/StylizedNatureBundle/Models/Vegetation/Bush_02_a.FBX
+Assets/StylizedNatureBundle/Models/Vegetation/Bush_02_c.FBX
+Assets/StylizedNatureBundle/Models/Vegetation/Bush_02_e.FBX
+Assets/StylizedNatureBundle/Models/Vegetation/Flower_15_LOD0.FBX
+Assets/StylizedNatureBundle/Models/Vegetation/Flower_15_LOD1.FBX
+Assets/StylizedNatureBundle/Models/Vegetation/Flower_16_LOD0.FBX
+Assets/StylizedNatureBundle/Models/Vegetation/Flower_16_LOD1.FBX
+Assets/StylizedNatureBundle/Models/Vegetation/Plant_01.FBX
+Assets/StylizedNatureBundle/Models/Vegetation/Plant_02_a.FBX
+Assets/StylizedNatureBundle/Models/Vegetation/Plant_02_b.FBX
+Assets/StylizedNatureBundle/Models/Vegetation/Plant_04_a.FBX
+Assets/StylizedNatureBundle/Models/Vegetation/Plant_04_c.FBX
+Assets/StylizedNatureBundle/Prefabs/Trees/LODs/Tree_01_a_LOD.prefab
+Assets/StylizedNatureBundle/Prefabs/Trees/LODs/Tree_01_c_LOD.prefab
+Assets/StylizedNatureBundle/Prefabs/Trees/LODs/Tree_02_b_LOD.prefab
+Assets/StylizedNatureBundle/Prefabs/Trees/LODs/Tree_02_c_LOD.prefab
+Assets/StylizedNatureBundle/Prefabs/Trees/LODs/Tree_02_d_LOD.prefab
+Assets/StylizedNatureBundle/Prefabs/Trees/LODs/Tree_03_a_LOD.prefab
+Assets/StylizedNatureBundle/Prefabs/Trees/LODs/Tree_03_b_LOD.prefab
+Assets/StylizedNatureBundle/Prefabs/Trees/LODs/Tree_03_d_LOD.prefab
+Assets/StylizedNatureBundle/Prefabs/Trees/LODs/Tree_04_a_LOD.prefab
+Assets/StylizedNatureBundle/Prefabs/Trees/LODs/Tree_04_c_LOD.prefab
+Assets/StylizedNatureBundle/Prefabs/Trees/LODs/Tree_04_e_LOD.prefab
+Assets/StylizedNatureBundle/Prefabs/Vegetation/Bush_01_a.prefab
+Assets/StylizedNatureBundle/Prefabs/Vegetation/Bush_01_c.prefab
+Assets/StylizedNatureBundle/Prefabs/Vegetation/Bush_01_e.prefab
+Assets/StylizedNatureBundle/Prefabs/Vegetation/Bush_02_a.prefab
+Assets/StylizedNatureBundle/Prefabs/Vegetation/Bush_02_c.prefab
+Assets/StylizedNatureBundle/Prefabs/Vegetation/Bush_02_e.prefab
+Assets/StylizedNatureBundle/Prefabs/Vegetation/Flower_15_LOD.prefab
+Assets/StylizedNatureBundle/Prefabs/Vegetation/Flower_16_LOD.prefab
+Assets/StylizedNatureBundle/Prefabs/Vegetation/Plant_01.prefab
+Assets/StylizedNatureBundle/Prefabs/Vegetation/Plant_02_a.prefab
+Assets/StylizedNatureBundle/Prefabs/Vegetation/Plant_02_b.prefab
+Assets/StylizedNatureBundle/Prefabs/Vegetation/Plant_04_a.prefab
+Assets/StylizedNatureBundle/Prefabs/Vegetation/Plant_04_c.prefab
+Assets/StylizedNatureBundle/Textures/T_SNB_Trees_BaseColor.tga
+Assets/StylizedNatureBundle/Textures/T_SNB_Trees_Normal.tga
+Assets/StylizedNatureBundle/Textures/T_SNB_Vegetation_BaseColor.tga
+Assets/StylizedNatureBundle/Textures/T_SNB_Vegetation_Normal.tga
+Assets/StylizedNatureBundle/Textures/T_SNB_Vegetation_Surface.tga
+Assets/Textures/Environment/CloudBankNoise.png
