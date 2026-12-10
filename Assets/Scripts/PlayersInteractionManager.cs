@@ -78,6 +78,10 @@ public class PlayersInteractionManager : MonoBehaviour
              "one is copied from the other interaction buttons at start.")]
     public Button orbRunButton;
 
+    [Tooltip("Shown beside Dismount/Auto Travel while riding a Pegasus. Watch an ad to fly to Cloud Blossom Island, " +
+             "then tap again to return to Jannah Garden. Left empty, copied from the ad template button.")]
+    public Button cloudTravelButton;
+
     [Tooltip("Gap between the riding buttons in their row (canvas units).")]
     public float rideButtonSpacing = 24f;
 
@@ -136,6 +140,7 @@ public class PlayersInteractionManager : MonoBehaviour
         RegisterButton(dismountButton, OnLandOrDismountButtonClicked);
         RegisterButton(autoTravelButton, OnAutoTravelButtonClicked);
         RegisterButton(orbRunButton, OnOrbRunButtonClicked);
+        RegisterButton(cloudTravelButton, OnCloudTravelButtonClicked);
 
         EnsurePlacedItemActionsUI();
     }
@@ -150,6 +155,7 @@ public class PlayersInteractionManager : MonoBehaviour
         UnregisterButton(dismountButton, OnLandOrDismountButtonClicked);
         UnregisterButton(autoTravelButton, OnAutoTravelButtonClicked);
         UnregisterButton(orbRunButton, OnOrbRunButtonClicked);
+        UnregisterButton(cloudTravelButton, OnCloudTravelButtonClicked);
 
         if (Instance == this) Instance = null;
     }
@@ -265,6 +271,57 @@ public class PlayersInteractionManager : MonoBehaviour
         if (rider != null && JungleOrbRun.Instance != null) JungleOrbRun.Instance.Offer(rider);
     }
 
+    private void OnCloudTravelButtonClicked()
+    {
+        if (rider == null || !rider.IsRiding || rider.IsTransitioning) return;
+        if (rider.Mount == null || !rider.Mount.canFly) return;
+
+        CloudIslandTravel cloudTravel = CloudIslandTravel.GetOrCreate(rider);
+        if (cloudTravel == null || cloudTravel.IsInTransit) return;
+
+        if (cloudTravel.IsOnCloud)
+        {
+            cloudTravel.FlyToGarden(rider);
+            return;
+        }
+
+        GrazingAnimal animal = rider.Mount;
+
+        void StartCloudFlight()
+        {
+            if (rider == null || !rider.IsRiding) return;
+            if (cloudTravel.FlyToCloud(rider))
+                RideFeatures.Toast("Flying to Cloud Blossom Island!", ToastTone.Success);
+            else
+                RideFeatures.Toast("Could not find Cloud Blossom Island.", ToastTone.Warning);
+        }
+
+        RidePromptPanel panel = RidePromptPanel.Instance;
+        if (panel == null)
+        {
+            RideAdGate.ShowAd(earned =>
+            {
+                if (earned) StartCloudFlight();
+                else RideFeatures.Toast(RideFeatures.Loc("ride.ad_failed"), ToastTone.Warning);
+            });
+            return;
+        }
+
+        panel.Show(
+            "Cloud Blossom Island",
+            "Watch an ad to fly your Pegasus up to the floating Cloud Blossom Island!",
+            "You can return to Jannah Garden anytime.",
+            RideFeatures.Instance != null ? RideFeatures.Instance.IconFor(animal) : null,
+            RideFeatures.Loc("ride.watch_ad"), true,
+            () => RideAdGate.ShowAd(earned =>
+            {
+                if (earned) StartCloudFlight();
+                else RideFeatures.Toast(RideFeatures.Loc("ride.ad_failed"), ToastTone.Warning);
+            }),
+            null, null,
+            null);
+    }
+
     // ─── Riding ───────────────────────────────────────────────────────────────
 
     /// <summary>The player's rider, added on first use. Null until a player exists.</summary>
@@ -334,6 +391,34 @@ public class PlayersInteractionManager : MonoBehaviour
                                       step * 1.2f);
         }
 
+        if (cloudTravelButton == null)
+        {
+            Button adTemplate = treasureBoxInteractButton != null ? treasureBoxInteractButton : template;
+            cloudTravelButton = CopyButton(adTemplate, "Cloud Travel Button", "interaction.cloud_island_button",
+                                           "cloud island", step * 1.2f);
+            _cloudTravelLabel = cloudTravelButton.GetComponentInChildren<LocalizedText>(true);
+            if (_cloudTravelLabel != null) _cloudTravelLabel.enabled = false;
+            _cloudTravelTmpText = cloudTravelButton.GetComponentInChildren<TMPro.TMP_Text>(true);
+            if (_cloudTravelTmpText != null)
+            {
+                _cloudTravelTmpText.text = "cloud island";
+                _cloudTravelTmpText.alignment = TMPro.TextAlignmentOptions.Center;
+                _cloudTravelTmpText.enableAutoSizing = true;
+                _cloudTravelTmpText.fontSizeMin = 12f;
+                if (_cloudTravelTmpText.fontSizeMax < _cloudTravelTmpText.fontSize)
+                    _cloudTravelTmpText.fontSizeMax = _cloudTravelTmpText.fontSize;
+                CacheTextLayout(_cloudTravelTmpText.rectTransform, out _cloudTravelAdTextLayout);
+            }
+            TMPro.TMP_Text centeredTemplateText = template != null ? template.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
+            if (centeredTemplateText != null)
+            {
+                CacheTextLayout(centeredTemplateText.rectTransform, out _cloudTravelCenteredTextLayout);
+                _hasCloudTravelCenteredLayout = true;
+            }
+            Transform adIcon = cloudTravelButton.transform.Find("Ad Icon");
+            _cloudTravelAdIcon = adIcon != null ? adIcon.gameObject : null;
+        }
+
         _rideRowBaseY = ((RectTransform)dismountButton.transform).anchoredPosition.y;
         _rideRowBaseX = ((RectTransform)template.transform).anchoredPosition.x;
     }
@@ -343,11 +428,48 @@ public class PlayersInteractionManager : MonoBehaviour
     private LocalizedText _autoTravelLabel;
     private GameObject _autoTravelAdIcon;
     private bool _autoTravelShowsStop;
+    private struct TextRectLayout
+    {
+        public Vector2 anchorMin;
+        public Vector2 anchorMax;
+        public Vector2 pivot;
+        public Vector2 anchoredPosition;
+        public Vector2 sizeDelta;
+    }
+
+    private static void CacheTextLayout(RectTransform rt, out TextRectLayout layout)
+    {
+        layout = new TextRectLayout
+        {
+            anchorMin = rt.anchorMin,
+            anchorMax = rt.anchorMax,
+            pivot = rt.pivot,
+            anchoredPosition = rt.anchoredPosition,
+            sizeDelta = rt.sizeDelta
+        };
+    }
+
+    private static void ApplyTextLayout(RectTransform rt, in TextRectLayout layout)
+    {
+        rt.anchorMin = layout.anchorMin;
+        rt.anchorMax = layout.anchorMax;
+        rt.pivot = layout.pivot;
+        rt.anchoredPosition = layout.anchoredPosition;
+        rt.sizeDelta = layout.sizeDelta;
+    }
+
+    private LocalizedText _cloudTravelLabel;
+    private TMPro.TMP_Text _cloudTravelTmpText;
+    private GameObject _cloudTravelAdIcon;
+    private bool _cloudTravelShowsGarden;
+    private TextRectLayout _cloudTravelAdTextLayout;
+    private TextRectLayout _cloudTravelCenteredTextLayout;
+    private bool _hasCloudTravelCenteredLayout;
     private float _rideRowBaseX, _rideRowBaseY;
-    private readonly System.Collections.Generic.List<Button> _rideRow = new System.Collections.Generic.List<Button>(3);
+    private readonly System.Collections.Generic.List<Button> _rideRow = new System.Collections.Generic.List<Button>(4);
 
     /// <summary>
-    /// Lines up whichever riding buttons are showing (Orb Run, Dismount, Auto Travel) side by side,
+    /// Lines up whichever riding buttons are showing (Orb Run, Dismount, Auto Travel, Cloud Travel) side by side,
     /// centred where Dismount sits, so none overlaps whatever else is on screen.
     /// </summary>
     private void LayoutRideRow()
@@ -356,6 +478,7 @@ public class PlayersInteractionManager : MonoBehaviour
         if (orbRunButton != null && orbRunButton.gameObject.activeSelf) _rideRow.Add(orbRunButton);
         if (dismountButton != null && dismountButton.gameObject.activeSelf) _rideRow.Add(dismountButton);
         if (autoTravelButton != null && autoTravelButton.gameObject.activeSelf) _rideRow.Add(autoTravelButton);
+        if (cloudTravelButton != null && cloudTravelButton.gameObject.activeSelf) _rideRow.Add(cloudTravelButton);
         if (_rideRow.Count == 0) return;
 
         float total = -rideButtonSpacing;
@@ -381,6 +504,41 @@ public class PlayersInteractionManager : MonoBehaviour
             _autoTravelLabel.SetKey(travelling ? "interaction.auto_travel_stop" : "interaction.auto_travel_button");
         }
         if (_autoTravelAdIcon != null) _autoTravelAdIcon.SetActive(!travelling);
+    }
+
+    private void UpdateCloudTravelLabel(bool onCloud)
+    {
+        if (cloudTravelButton == null || onCloud == _cloudTravelShowsGarden) return;
+        _cloudTravelShowsGarden = onCloud;
+        if (_cloudTravelLabel != null)
+        {
+            _cloudTravelLabel.enabled = false;
+        }
+        if (_cloudTravelTmpText != null)
+        {
+            _cloudTravelTmpText.text = onCloud ? "jannah garden" : "cloud island";
+            if (onCloud)
+            {
+                if (_hasCloudTravelCenteredLayout)
+                {
+                    ApplyTextLayout(_cloudTravelTmpText.rectTransform, _cloudTravelCenteredTextLayout);
+                }
+                else
+                {
+                    RectTransform rt = _cloudTravelTmpText.rectTransform;
+                    rt.anchorMin = Vector2.zero;
+                    rt.anchorMax = Vector2.one;
+                    rt.offsetMin = new Vector2(18f, 6f);
+                    rt.offsetMax = new Vector2(-18f, -6f);
+                }
+            }
+            else
+            {
+                ApplyTextLayout(_cloudTravelTmpText.rectTransform, _cloudTravelAdTextLayout);
+            }
+            _cloudTravelTmpText.alignment = TMPro.TextAlignmentOptions.Center;
+        }
+        if (_cloudTravelAdIcon != null) _cloudTravelAdIcon.SetActive(!onCloud);
     }
 
     private void UpdateDismountLabel(bool flying)
@@ -471,9 +629,7 @@ public class PlayersInteractionManager : MonoBehaviour
                 AnimalRider r = ResolveRider();
                 if (r != null && currentTargetAnimal != null)
                 {
-                    GrazingAnimal animal = currentTargetAnimal;
-                    // Every few rides ask for (or offer) an ad first; see RideAdGate for the cycle.
-                    RideAdGate.Request(animal, () => r.TryMount(animal));
+                    r.TryMount(currentTargetAnimal);
                 }
                 break;
         }
@@ -655,27 +811,39 @@ public class PlayersInteractionManager : MonoBehaviour
         ShowOnly(itemInteractButton, wanted);
         ShowOnly(rideInteractButton, wanted);
 
-        // The riding action lands a flying pegasus first, then offers Dismount after touchdown.
-        bool canRideAction = rider != null && rider.IsRiding && !rider.IsTransitioning;
-        UpdateDismountLabel(rider != null && rider.IsFlying);
-        ShowOnly(dismountButton, canRideAction ? dismountButton : null);
-
         bool riding = rider != null && rider.IsRiding;
+        CloudIslandTravel cloudTravel = riding ? rider.GetComponent<CloudIslandTravel>() : null;
+        bool cloudLocked = cloudTravel != null && cloudTravel.IsDismountLocked;
+        bool cloudInTransit = cloudTravel != null && cloudTravel.IsInTransit;
+        bool onCloud = cloudTravel != null && cloudTravel.IsOnCloud;
+        bool isPegasus = riding && rider.Mount != null && rider.Mount.canFly;
+
+        // The riding action lands a flying pegasus first, then offers Dismount after touchdown.
+        // Hidden while flying to or exploring Cloud Blossom Island so the player stays mounted.
+        bool canRideAction = riding && !rider.IsTransitioning;
+        UpdateDismountLabel(rider != null && rider.IsFlying);
+        ShowOnly(dismountButton, canRideAction && !cloudLocked ? dismountButton : null);
+
         RideAutoTravel travel = riding ? rider.GetComponent<RideAutoTravel>() : null;
         bool travelling = travel != null && travel.IsTravelling;
 
-        // Auto Travel stays on offer all ride long; it turns into Stop while a tour runs.
-        ShowOnly(autoTravelButton, canRideAction || travelling ? autoTravelButton : null);
+        // Auto Travel stays on offer while in Jannah Garden; hidden while on Cloud Island.
+        ShowOnly(autoTravelButton, !cloudLocked && (canRideAction || travelling) ? autoTravelButton : null);
         UpdateAutoTravelLabel(travelling);
 
-        bool canOrbRun = canRideAction && JungleOrbRun.Instance != null && JungleOrbRun.Instance.CanOffer(rider);
+        // Cloud Island button is shown for Pegasus in Jannah Garden and on Cloud Blossom Island (hidden in transit).
+        bool showCloudButton = isPegasus && !rider.IsTransitioning && !cloudInTransit;
+        ShowOnly(cloudTravelButton, showCloudButton ? cloudTravelButton : null);
+        UpdateCloudTravelLabel(onCloud);
+
+        bool canOrbRun = canRideAction && !cloudLocked && JungleOrbRun.Instance != null && JungleOrbRun.Instance.CanOffer(rider);
         ShowOnly(orbRunButton, canOrbRun ? orbRunButton : null);
 
         LayoutRideRow();
 
-        // The altitude stick stays up for as long as the player rides something that flies, unless a
-        // tour is flying it for them.
-        bool canFly = canRideAction && rider.Mount != null && rider.Mount.canFly && !travelling;
+        // The altitude stick stays up for as long as the player rides something that flies, unless
+        // Auto Travel or Cloud Island transit is flying it for them.
+        bool canFly = canRideAction && isPegasus && !travelling && !cloudInTransit;
         SetAltitudeStick(canFly);
     }
 
@@ -854,6 +1022,7 @@ public class PlayersInteractionManager : MonoBehaviour
         ShowOnly(dismountButton, null);
         ShowOnly(autoTravelButton, null);
         ShowOnly(orbRunButton, null);
+        ShowOnly(cloudTravelButton, null);
         SetAltitudeStick(false);
     }
 

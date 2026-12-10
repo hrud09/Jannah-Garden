@@ -173,8 +173,8 @@ MonoBehaviour:
   autoSeatBack: 0.2
   seatBone: {fileID: 0}
   seatBoneName: spine_02
-  rideWalkSpeed: 2.4
-  rideRunSpeed: 8
+  rideWalkSpeed: 1.6
+  rideRunSpeed: 1.6
   rideReverseSpeed: 1
   rideTurnSpeed: 75
   maxRideAnimationSpeed: 1.8

@@ -611,6 +611,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
+      alignToTerrain: 1
       roadSectionId: 
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 4483a04bbba37ad4989785d779bfd523, type: 3}
@@ -743,6 +744,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
+      alignToTerrain: 1
       roadSectionId: 
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 297a34b52e6accd4a873378da94b4dee, type: 3}
@@ -1043,6 +1045,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
+      alignToTerrain: 1
       roadSectionId: 
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: ed8e449fda2b94a47bb33e392d72e895, type: 3}
@@ -1508,6 +1511,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
+      alignToTerrain: 1
       roadSectionId: 
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 0c52e453c45e4d94d9865e5700aa5790, type: 3}
@@ -1706,6 +1710,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
+      alignToTerrain: 1
       roadSectionId: 
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 6e341771bd87ab44b8e807011e69ab8e, type: 3}
@@ -1874,6 +1879,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
+      alignToTerrain: 1
       roadSectionId: 
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: c83e9d413057fd546b5f554071ba5d7a, type: 3}
@@ -2241,275 +2247,6 @@ MonoBehaviour:
       gridFootprintOverride: {x: 14, y: 25}
       footprintScale: 1
       roadSectionId: 
-      itemPrice: 
-  - category: 11
-    maxVisibleItems: 0
-    items:
-    - itemIcon: {fileID: 21300000, guid: e3a2e50cbb2979c419c903aca38155cf, type: 3}
-      itemName: Stepping Stone Southwest Path
-      itemDescription: Round stones set down the middle of the path, one stride apart.
-        Paves the southwest stretch of the garden road with 71 Garden Tiles.
-      itemID: road_section_1
-      acquisitionType: 0
-      noorCoinCost: 100
-      isDailyOffer: 0
-      offerCooldownHours: 24
-      iapProductId: 
-      realMoneyPriceLabel: $0.99
-      noorCoinReward: 0
-      itemCategory: 11
-      itemTier: 1
-      sortOrder: 0
-      requiredXPLevel: 1
-      itemPrefabRef:
-        m_AssetGUID: 
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-      itemPlacementModelPrefabRef:
-        m_AssetGUID: 
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-      placementTimerDuration: 0
-      gridFootprintOverride: {x: 0, y: 0}
-      footprintScale: 1
-      roadSectionId: road_section_1
-      itemPrice: 
-    - itemIcon: {fileID: 21300000, guid: 43192b9eda95097478378e483f2c0c75, type: 3}
-      itemName: Flagstone South Path
-      itemDescription: Irregular flagstones laid edge to edge like an old courtyard.
-        Paves the south stretch of the garden road with 292 Garden Tiles.
-      itemID: road_section_2
-      acquisitionType: 0
-      noorCoinCost: 100
-      isDailyOffer: 0
-      offerCooldownHours: 24
-      iapProductId: 
-      realMoneyPriceLabel: $0.99
-      noorCoinReward: 0
-      itemCategory: 11
-      itemTier: 1
-      sortOrder: 1
-      requiredXPLevel: 1
-      itemPrefabRef:
-        m_AssetGUID: 
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-      itemPlacementModelPrefabRef:
-        m_AssetGUID: 
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-      placementTimerDuration: 0
-      gridFootprintOverride: {x: 0, y: 0}
-      footprintScale: 1
-      roadSectionId: road_section_2
-      itemPrice: 
-    - itemIcon: {fileID: 21300000, guid: 1f18104386e9647468f8b77b7418b2bd, type: 3}
-      itemName: Garden Square Southeast Path
-      itemDescription: Soft-cornered square slabs laid in rows that follow the bend
-        of the road. Paves the southeast stretch of the garden road with 414 Garden
-        Tiles.
-      itemID: road_section_3
-      acquisitionType: 0
-      noorCoinCost: 100
-      isDailyOffer: 0
-      offerCooldownHours: 24
-      iapProductId: 
-      realMoneyPriceLabel: $0.99
-      noorCoinReward: 0
-      itemCategory: 11
-      itemTier: 2
-      sortOrder: 2
-      requiredXPLevel: 1
-      itemPrefabRef:
-        m_AssetGUID: 
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-      itemPlacementModelPrefabRef:
-        m_AssetGUID: 
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-      placementTimerDuration: 0
-      gridFootprintOverride: {x: 0, y: 0}
-      footprintScale: 1
-      roadSectionId: road_section_3
-      itemPrice: 
-    - itemIcon: {fileID: 21300000, guid: 04e21d9544638b94daf0489e8288dc27, type: 3}
-      itemName: Brick Bond West Path
-      itemDescription: Long paving bricks in a running bond along the road. Paves
-        the west stretch of the garden road with 489 Garden Tiles.
-      itemID: road_section_4
-      acquisitionType: 0
-      noorCoinCost: 100
-      isDailyOffer: 0
-      offerCooldownHours: 24
-      iapProductId: 
-      realMoneyPriceLabel: $0.99
-      noorCoinReward: 0
-      itemCategory: 11
-      itemTier: 2
-      sortOrder: 3
-      requiredXPLevel: 1
-      itemPrefabRef:
-        m_AssetGUID: 
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-      itemPlacementModelPrefabRef:
-        m_AssetGUID: 
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-      placementTimerDuration: 0
-      gridFootprintOverride: {x: 0, y: 0}
-      footprintScale: 1
-      roadSectionId: road_section_4
-      itemPrice: 
-    - itemIcon: {fileID: 21300000, guid: 913e3881745e3b549a6476a0f04d8f83, type: 3}
-      itemName: Honeycomb Northeast Path
-      itemDescription: Hexagonal tiles fitted together in a honeycomb. Paves the
-        northeast stretch of the garden road with 452 Garden Tiles.
-      itemID: road_section_5
-      acquisitionType: 0
-      noorCoinCost: 100
-      isDailyOffer: 0
-      offerCooldownHours: 24
-      iapProductId: 
-      realMoneyPriceLabel: $0.99
-      noorCoinReward: 0
-      itemCategory: 11
-      itemTier: 3
-      sortOrder: 4
-      requiredXPLevel: 1
-      itemPrefabRef:
-        m_AssetGUID: 
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-      itemPlacementModelPrefabRef:
-        m_AssetGUID: 
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-      placementTimerDuration: 0
-      gridFootprintOverride: {x: 0, y: 0}
-      footprintScale: 1
-      roadSectionId: road_section_5
-      itemPrice: 
-    - itemIcon: {fileID: 21300000, guid: 20b0bf93df61ef94babfa37447f4d36b, type: 3}
-      itemName: Basketweave East Path
-      itemDescription: Paired bricks turned at right angles, woven like a basket.
-        Paves the east stretch of the garden road with 248 Garden Tiles.
-      itemID: road_section_6
-      acquisitionType: 0
-      noorCoinCost: 100
-      isDailyOffer: 0
-      offerCooldownHours: 24
-      iapProductId: 
-      realMoneyPriceLabel: $0.99
-      noorCoinReward: 0
-      itemCategory: 11
-      itemTier: 3
-      sortOrder: 5
-      requiredXPLevel: 1
-      itemPrefabRef:
-        m_AssetGUID: 
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-      itemPlacementModelPrefabRef:
-        m_AssetGUID: 
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-      placementTimerDuration: 0
-      gridFootprintOverride: {x: 0, y: 0}
-      footprintScale: 1
-      roadSectionId: road_section_6
-      itemPrice: 
-    - itemIcon: {fileID: 21300000, guid: ec9227bd6d9c1564ba1eca56d1007f06, type: 3}
-      itemName: Diamond Northwest Path
-      itemDescription: Square tiles turned on their points in a diamond lattice.
-        Paves the northwest stretch of the garden road with 579 Garden Tiles.
-      itemID: road_section_7
-      acquisitionType: 0
-      noorCoinCost: 150
-      isDailyOffer: 0
-      offerCooldownHours: 24
-      iapProductId: 
-      realMoneyPriceLabel: $0.99
-      noorCoinReward: 0
-      itemCategory: 11
-      itemTier: 4
-      sortOrder: 6
-      requiredXPLevel: 1
-      itemPrefabRef:
-        m_AssetGUID: 
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-      itemPlacementModelPrefabRef:
-        m_AssetGUID: 
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-      placementTimerDuration: 0
-      gridFootprintOverride: {x: 0, y: 0}
-      footprintScale: 1
-      roadSectionId: road_section_7
-      itemPrice: 
-    - itemIcon: {fileID: 21300000, guid: 561912dbc50a04148b11d2280571d6e0, type: 3}
-      itemName: Mosaic North Path
-      itemDescription: "Every stone in the set \u2014 rounds, hexagons and flagstones
-        \u2014 in a hand-laid mosaic. Paves the north stretch of the garden road
-        with 603 Garden Tiles."
-      itemID: road_section_8
-      acquisitionType: 0
-      noorCoinCost: 175
-      isDailyOffer: 0
-      offerCooldownHours: 24
-      iapProductId: 
-      realMoneyPriceLabel: $0.99
-      noorCoinReward: 0
-      itemCategory: 11
-      itemTier: 4
-      sortOrder: 7
-      requiredXPLevel: 1
-      itemPrefabRef:
-        m_AssetGUID: 
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-      itemPlacementModelPrefabRef:
-        m_AssetGUID: 
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-      placementTimerDuration: 0
-      gridFootprintOverride: {x: 0, y: 0}
-      footprintScale: 1
-      roadSectionId: road_section_8
       itemPrice: 
   - category: 8
     maxVisibleItems: 4

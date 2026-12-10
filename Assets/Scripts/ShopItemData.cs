@@ -114,16 +114,9 @@ public class ShopItemData
              "Override is set). 1 = the default footprint; lower shrinks it, higher grows it.")]
     public float footprintScale = 1f;
 
-    // ---------------------------------------------------------------------
-    // Roads — a road section to pave instead of a prefab to place.
-    // ---------------------------------------------------------------------
-    [Header("Road Section (itemCategory = Roads)")]
-    [Tooltip("Id of the RoadTileLayout section this item paves. Set by Jannah/Roads/Build Road Tiles. " +
-             "When set, buying the item reveals that section's tiles instead of starting placement.")]
-    public string roadSectionId;
-
-    /// <summary>True for a Roads item: acquiring it paves a road section rather than placing a prefab.</summary>
-    public bool IsRoadSection => !string.IsNullOrEmpty(roadSectionId);
+    [Tooltip("When true, the item tilts to match the terrain surface normal under it while placing " +
+             "(e.g. path tiles and ground slabs). The rotation slider still spins it around that surface normal.")]
+    public bool alignToTerrain = false;
 
     // ---------------------------------------------------------------------
     // Deprecated
@@ -197,10 +190,6 @@ public enum ShopItemCategory
     /// <summary>Camels, pegasi and other living companions. Acquired only by watching a rewarded ad.</summary>
     Animals = 10,               // appended
 
-    /// <summary>Paved road sections. Buying one lays Garden Tiles along a stretch of the painted roads
-    /// (see RoadDecorationManager) instead of handing over something to place.</summary>
-    Roads = 11,                 // appended
-
     // ── Inventory (treasure box) rarity tabs ──────────────────────────────
     Silver = 4,
     Gold = 5,
@@ -241,8 +230,7 @@ public static class ShopTaxonomy
         ShopItemCategory.Architecture,
         ShopItemCategory.DecorAndSacredObjects,
         ShopItemCategory.CelestialAndLight,
-        ShopItemCategory.Animals,
-        ShopItemCategory.Roads
+        ShopItemCategory.Animals
     };
 
     /// <summary>The rarity tabs on the inventory side of the panel.</summary>
@@ -265,7 +253,6 @@ public static class ShopTaxonomy
             case ShopItemCategory.DecorAndSacredObjects:
             case ShopItemCategory.CelestialAndLight:
             case ShopItemCategory.Animals:
-            case ShopItemCategory.Roads:
             case ShopItemCategory.NoorCoins:
                 return true;
             default:
@@ -286,7 +273,6 @@ public static class ShopTaxonomy
             case ShopItemCategory.DecorAndSacredObjects: return Localized("shop.category.decor_sacred", "Decor & Sacred");
             case ShopItemCategory.CelestialAndLight: return Localized("shop.category.celestial_light", "Celestial & Light");
             case ShopItemCategory.Animals: return Localized("shop.category.animals", "Animals");
-            case ShopItemCategory.Roads: return Localized("shop.category.roads", "Roads");
             case ShopItemCategory.NoorCoins: return Localized("shop.category.noor_coins", "Noor Coins");
             case ShopItemCategory.Silver: return TreasureBoxData.GetLocalizedShortTierName(TreasureBoxTier.Silver);
             case ShopItemCategory.Gold: return TreasureBoxData.GetLocalizedShortTierName(TreasureBoxTier.Gold);
@@ -324,7 +310,6 @@ public static class ShopTaxonomy
             case ShopItemCategory.DecorAndSacredObjects: return new Color(0.75f, 0.45f, 0.78f); // mosaic violet
             case ShopItemCategory.CelestialAndLight: return new Color(0.99f, 0.83f, 0.36f); // lantern gold
             case ShopItemCategory.Animals: return new Color(0.86f, 0.55f, 0.32f);           // camel tan
-            case ShopItemCategory.Roads: return new Color(0.72f, 0.68f, 0.62f);             // paving stone
             case ShopItemCategory.NoorCoins: return new Color(1.00f, 0.76f, 0.20f);        // coin amber
             default: return Color.white;
         }

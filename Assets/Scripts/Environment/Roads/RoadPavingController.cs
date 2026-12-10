@@ -48,11 +48,6 @@ public class RoadPavingController : MonoBehaviour
     [Range(0f, 90f)]
     [SerializeField] private float maxSlopeDegrees = 32f;
 
-    [Tooltip("Fraction of the price given back for lifting a stone laid earlier in the session. The " +
-             "stone just laid always comes back in full.")]
-    [Range(0f, 1f)]
-    [SerializeField] private float pickUpRefundRate = 0.5f;
-
     /// <summary>Raised when the mode changes, so the panel can show the right step.</summary>
     public event Action<Mode> ModeChanged;
 
@@ -67,6 +62,8 @@ public class RoadPavingController : MonoBehaviour
     private MaterialPropertyBlock _block;
 
     private int _tileType;
+    private int _selectedColorIndex = RoadTilePalette.RandomMixIndex;
+    private int _nextRandomColorIndex = 1;
     private float _freeYaw;
     private RoadTileFit _fit;
     private Block _why = Block.None;
@@ -78,6 +75,9 @@ public class RoadPavingController : MonoBehaviour
     public Mode CurrentMode => _mode;
     public Block BlockReason => _why;
     public int TileType => _tileType;
+    public int SelectedColorIndex => _selectedColorIndex;
+    public int ActiveColorIndex =>
+        _selectedColorIndex == RoadTilePalette.RandomMixIndex ? _nextRandomColorIndex : _selectedColorIndex;
     public bool CanUndo => _lastLaid != null;
 
     private RoadPavingStore Store => RoadPavingStore.Instance;
@@ -108,6 +108,7 @@ public class RoadPavingController : MonoBehaviour
 
         if (terrain == null && terrainCollider != null) terrain = terrainCollider.GetComponent<Terrain>();
         if (terrainCollider == null && terrain != null) terrainCollider = terrain.GetComponent<TerrainCollider>();
+        _nextRandomColorIndex = RoadTilePalette.PickRandomColorful();
     }
 
     private void OnDestroy()
@@ -144,6 +145,19 @@ public class RoadPavingController : MonoBehaviour
         GameSfx.Play(SoundEffect.ItemSelect);
         BuildGhost();
         SetMode(Mode.Laying);
+        Readout?.Invoke();
+    }
+
+    /// <summary>Chooses the tile color swatch, or <see cref="RoadTilePalette.RandomMixIndex"/> for random mix.</summary>
+    public void ChooseColor(int colorIndex)
+    {
+        if (colorIndex != RoadTilePalette.RandomMixIndex &&
+            (colorIndex < 0 || colorIndex >= RoadTilePalette.Count))
+            return;
+        _selectedColorIndex = colorIndex;
+        if (_selectedColorIndex == RoadTilePalette.RandomMixIndex)
+            _nextRandomColorIndex = RoadTilePalette.PickRandomColorful(_nextRandomColorIndex);
+        GameSfx.Play(SoundEffect.ItemSelect);
         Readout?.Invoke();
     }
 
@@ -190,16 +204,25 @@ public class RoadPavingController : MonoBehaviour
         _fit = RoadTileSnapper.Fit(Store, Layout, _tileType, aim, _freeYaw);
 
         Vector3 pos = Ground(_fit.centre);
+        Quaternion rot = RoadPavingStore.AlignToTerrain(terrain, _fit.centre, _fit.yaw);
 
         _ghost.SetActive(true);
-        _ghost.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, _fit.yaw, 0f));
+        _ghost.transform.SetPositionAndRotation(pos, rot);
 
         _why = Evaluate(_fit, pos);
         _fitValid = true;
 
-        Color tint = _why != Block.None ? ghostBlockedTint
-                   : _fit.snapped ? ghostSnappedTint
-                   : ghostFreeTint;
+        Color tint;
+        if (_why != Block.None)
+        {
+            tint = ghostBlockedTint;
+        }
+        else
+        {
+            Color swatch = RoadTilePalette.ColorOf(ActiveColorIndex);
+            float alpha = _fit.snapped ? 0.88f : 0.72f;
+            tint = new Color(swatch.r, swatch.g, swatch.b, alpha);
+        }
         if (_ghostRenderer != null)
         {
             _ghostRenderer.GetPropertyBlock(_block);
@@ -293,7 +316,10 @@ public class RoadPavingController : MonoBehaviour
             return;
         }
 
-        _lastLaid = Store.Add(_tileType, Ground(_fit.centre), _fit.yaw);
+        int colorIdx = ActiveColorIndex;
+        _lastLaid = Store.Add(_tileType, Ground(_fit.centre), _fit.yaw, colorIdx);
+        if (_selectedColorIndex == RoadTilePalette.RandomMixIndex)
+            _nextRandomColorIndex = RoadTilePalette.PickRandomColorful(colorIdx);
         GameSfx.Play(SoundEffect.ItemPlace);
         Readout?.Invoke();
     }
@@ -312,34 +338,6 @@ public class RoadPavingController : MonoBehaviour
         if (NoorCoinManager.Instance != null)
             NoorCoinManager.Instance.Earn(Layout.CostOf(tile.type), true, GameEvents.CoinSource.Refund,
                                           RoadTileItemId(tile.type));
-        GameSfx.Play(SoundEffect.ItemPickUp);
-        Readout?.Invoke();
-    }
-
-    /// <summary>
-    /// Lifts the stone nearest the crosshair, whenever it was laid. Older stones come back at
-    /// <see cref="pickUpRefundRate"/>, the same bargain as taking an item back to the store.
-    /// </summary>
-    public void LiftTileUnderCrosshair()
-    {
-        if (_mode != Mode.Laying || crosshairRect == null) return;
-        if (!RaycastGround(crosshairRect.position, out Vector3 hit)) return;
-
-        PavedTile tile = Store.NearestTile(hit, 0.6f);
-        if (tile == null)
-        {
-            GameSfx.Play(SoundEffect.ItemPlaceBlocked);
-            return;
-        }
-
-        bool justLaid = ReferenceEquals(_lastLaid, tile);
-        if (justLaid) _lastLaid = null;
-
-        int back = Mathf.RoundToInt(Layout.CostOf(tile.type) * (justLaid ? 1f : pickUpRefundRate));
-        if (!Store.Remove(tile)) return;
-
-        if (back > 0 && NoorCoinManager.Instance != null)
-            NoorCoinManager.Instance.Earn(back, true, GameEvents.CoinSource.Refund, RoadTileItemId(tile.type));
         GameSfx.Play(SoundEffect.ItemPickUp);
         Readout?.Invoke();
     }

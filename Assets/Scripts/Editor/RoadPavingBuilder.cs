@@ -18,6 +18,7 @@ using Object = UnityEngine.Object;
 public static class RoadPavingBuilder
 {
     private const string KitFolder = "Assets/2D Assets/UI/Jannah UI Kit";
+    private const string NoorCoinSpritePath = "Assets/2D Assets/UI/UI Elements/jg_noor_coin_fly.png";
     private const string TileFolder = "Assets/3D Assets/Garden Tiles";
     private const string ShaderName = "Jannah/Road Paving Overlay";
     private const string GhostMaterialPath = TileFolder + "/M_RoadTileGhost.mat";
@@ -25,7 +26,7 @@ public static class RoadPavingBuilder
 
     /// <summary>Panel size, and where its rows start below the title, hint and status line.</summary>
     private const float PanelWidth = 780f;
-    private const float PanelHeight = 390f;
+    private const float PanelHeight = 435f;
     private const float ContentTop = 164f;
 
     /// <summary>
@@ -187,18 +188,21 @@ public static class RoadPavingBuilder
         var tray = Row(choose, "Tile Tray", ContentTop + 26f, new Vector2(720f, 130f));
         Button tileTemplate = TileCard(tray);
 
-        // Step 2 — lay it. Three rows: what you are holding, what to do with it, and the way back.
+        // Step 2 — lay it. Four rows: stone/cost, color swatches, Lay/Undo, and Change stone.
         var lay = Group(rt, "Lay Step");
         Button rotL = CircleButton(lay, "Rotate Left", "jg_btn_circle_sage", -300f, ContentTop, 54f, "<");
-        TMP_Text tileName = Text(lay, "Tile Name", 24f, -60f, ContentTop + 8f, new Vector2(300f, 36f), Cream);
-        TMP_Text cost = Text(lay, "Cost", 26f, 160f, ContentTop + 8f, new Vector2(130f, 36f), Gold);
+        TMP_Text tileName = Text(lay, "Tile Name", 24f, -60f, ContentTop + 8f, new Vector2(340f, 36f), Cream);
+        TMP_Text cost = CostRow(lay, "Cost", 26f, 28f, 175f, ContentTop + 8f, new Vector2(140f, 36f));
         Button rotR = CircleButton(lay, "Rotate Right", "jg_btn_circle_sage", 300f, ContentTop, 54f, ">");
 
-        Button lift = WideButton(lay, "Lift", "jg_btn_clay", -232f, ContentTop + 66f, new Vector2(190f, 62f), "Lift");
-        Button layBtn = WideButton(lay, "Lay", "jg_btn_green", 0f, ContentTop + 62f, new Vector2(224f, 70f), "Lay");
-        Button undo = WideButton(lay, "Undo", "jg_btn_sage", 232f, ContentTop + 66f, new Vector2(190f, 62f), "Undo");
+        var colorTray = Row(lay, "Color Tray", ContentTop + 60f, new Vector2(720f, 44f));
+        colorTray.GetComponent<HorizontalLayoutGroup>().spacing = 8f;
+        Button colorTemplate = ColorSwatchTemplate(colorTray);
 
-        Button change = WideButton(lay, "Change Tile", "jg_btn_sage", 0f, ContentTop + 146f,
+        Button layBtn = WideButton(lay, "Lay", "jg_btn_green", -107f, ContentTop + 114f, new Vector2(224f, 68f), "Lay");
+        Button undo = WideButton(lay, "Undo", "jg_btn_sage", 124f, ContentTop + 118f, new Vector2(190f, 60f), "Undo");
+
+        Button change = WideButton(lay, "Change Tile", "jg_btn_sage", 0f, ContentTop + 196f,
                                    new Vector2(300f, 50f), "Change stone");
 
         var so = new SerializedObject(ui);
@@ -213,8 +217,9 @@ public static class RoadPavingBuilder
         Set(so, "tileButtonTemplate", tileTemplate);
 
         Set(so, "layGroup", lay.gameObject);
+        Set(so, "colorTray", colorTray);
+        Set(so, "colorButtonTemplate", colorTemplate);
         Set(so, "layButton", layBtn);
-        Set(so, "liftButton", lift);
         Set(so, "undoButton", undo);
         Set(so, "rotateLeftButton", rotL);
         Set(so, "rotateRightButton", rotR);
@@ -355,10 +360,77 @@ public static class RoadPavingBuilder
         // Grows downward into the gap above the price rather than spilling over the card's top edge,
         // which is what a centred two-line name did to the longest of them.
         name.alignment = TextAlignmentOptions.Top;
-        Text(rt, "Cost", 22f, 0f, 74f, new Vector2(124f, 30f), Gold);
+        CostRow(rt, "Cost", 22f, 24f, 0f, 74f, new Vector2(124f, 30f));
 
         go.SetActive(false);
         return button;
+    }
+
+    /// <summary>Template for one color swatch button in the lay step. Left inactive; cloned per swatch.</summary>
+    private static Button ColorSwatchTemplate(RectTransform tray)
+    {
+        var go = new GameObject("Color Swatch Template", typeof(RectTransform), typeof(CanvasRenderer),
+                                typeof(Image), typeof(Button));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(tray, false);
+        rt.sizeDelta = new Vector2(38f, 38f);
+
+        var img = go.GetComponent<Image>();
+        img.sprite = Kit("jg_btn_circle_sage");
+
+        var button = go.GetComponent<Button>();
+        button.targetGraphic = img;
+
+        TMP_Text label = Centred(rt, "Label", 12f, new Vector2(38f, 38f), Cream);
+        label.text = string.Empty;
+
+        go.SetActive(false);
+        return button;
+    }
+
+    private static TMP_Text CostRow(RectTransform parent, string name, float fontSize, float iconSize,
+                                    float x, float fromTop, Vector2 box)
+    {
+        var rowGo = new GameObject(name + " Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+        var rowRt = (RectTransform)rowGo.transform;
+        rowRt.SetParent(parent, false);
+        PlaceFromTop(rowRt, x, fromTop, box);
+
+        var hlg = rowGo.GetComponent<HorizontalLayoutGroup>();
+        hlg.spacing = 6f;
+        hlg.childAlignment = TextAnchor.MiddleCenter;
+        hlg.childForceExpandWidth = false;
+        hlg.childForceExpandHeight = false;
+        hlg.childControlWidth = false;
+        hlg.childControlHeight = false;
+
+        var iconGo = new GameObject("Noor Coin Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var iconRt = (RectTransform)iconGo.transform;
+        iconRt.SetParent(rowRt, false);
+        iconRt.sizeDelta = new Vector2(iconSize, iconSize);
+        var img = iconGo.GetComponent<Image>();
+        img.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(NoorCoinSpritePath);
+        img.raycastTarget = false;
+        img.preserveAspect = true;
+
+        var textGo = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI),
+                                    typeof(ContentSizeFitter));
+        var textRt = (RectTransform)textGo.transform;
+        textRt.SetParent(rowRt, false);
+        textRt.sizeDelta = new Vector2(0f, box.y);
+
+        var fitter = textGo.GetComponent<ContentSizeFitter>();
+        fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        fitter.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
+
+        var t = textGo.GetComponent<TextMeshProUGUI>();
+        if (_font != null) t.font = _font;
+        t.fontSize = fontSize;
+        t.color = Gold;
+        t.alignment = TextAlignmentOptions.MidlineLeft;
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        t.raycastTarget = false;
+        return t;
     }
 
     private static Button WideButton(RectTransform parent, string name, string sprite, float x, float fromTop,

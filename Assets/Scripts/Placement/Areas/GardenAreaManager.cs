@@ -80,9 +80,6 @@ public class GardenAreaManager : MonoBehaviour
     private bool _showAlways;
     private bool _showAlwaysLoaded;
 
-    /// <summary>The XP manager whose level event is currently hooked, so it can be unhooked again.</summary>
-    private PlayerXPManager _subscribedXp;
-
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -99,25 +96,8 @@ public class GardenAreaManager : MonoBehaviour
         EnsureVisualsFlagLoaded();
     }
 
-    private void Start()
-    {
-        SyncXpSubscription();
-    }
-
-    /// <summary>
-    /// Keeps the level subscription pointed at whichever XP manager currently exists.
-    ///
-    /// <para>Polled rather than hooked once, for the same reason <c>PlacementGridView</c> polls for
-    /// this manager: the two are independent scene objects and neither controls the order the other
-    /// wakes in, so a subscription taken in <c>Awake</c> would be a coin flip.</para>
-    /// </summary>
-    private void Update() => SyncXpSubscription();
-
     private void OnDestroy()
     {
-        if (_subscribedXp != null) _subscribedXp.OnXPChanged -= HandleXpChanged;
-        _subscribedXp = null;
-
         if (Instance == this)
         {
             CloudSave.Unregister(SaveKey, HandleCloudData);
@@ -136,9 +116,9 @@ public class GardenAreaManager : MonoBehaviour
     public IReadOnlyCollection<string> UnlockedIds => _unlocked;
 
     public bool IsUnlocked(GardenAreaDefinition area) =>
-        area != null && !string.IsNullOrEmpty(area.id) && _unlocked.Contains(area.id);
+        area != null && !string.IsNullOrEmpty(area.id);
 
-    public bool IsUnlocked(string id) => !string.IsNullOrEmpty(id) && _unlocked.Contains(id);
+    public bool IsUnlocked(string id) => !string.IsNullOrEmpty(id);
 
     /// <summary>
     /// True when an item may stand on the single point <paramref name="world"/>.
@@ -249,56 +229,11 @@ public class GardenAreaManager : MonoBehaviour
     //  LEVEL-DRIVEN UNLOCKS
     // ═══════════════════════════════════════════════════════════════════════════
 
-    /// <summary>The XP level <paramref name="area"/> opens at. 0 for an area that is already open.</summary>
-    public int LevelFor(GardenAreaDefinition area)
-    {
-        if (area == null) return 0;
-        return IsUnlocked(area) ? 0 : area.RequiredLevel;
-    }
+    /// <summary>All areas are unlocked from the beginning, so no XP level is required.</summary>
+    public int LevelFor(GardenAreaDefinition area) => 0;
 
-    /// <summary>
-    /// Opens every area the player's level has earned, and returns the ones that were still shut.
-    ///
-    /// <para>Written as "bring the world up to this level" rather than "the player just levelled up",
-    /// so the same call serves both the level-up moment and load — a player who gained levels while
-    /// the areas were unwired, or whose save predates them, is caught up on their next launch instead
-    /// of having to level again to collect ground they already earned.</para>
-    /// </summary>
-    public List<GardenAreaDefinition> SyncUnlocksToLevel(int level)
-    {
-        List<GardenAreaDefinition> opened = null;
-        if (!IsReady) return opened;
-
-        // In number order so a jump of several levels announces the areas in the order the player
-        // was meant to meet them, rather than in whatever order the bake happened to list them.
-        foreach (GardenAreaDefinition area in map.InNumberOrder())
-        {
-            if (area == null || IsUnlocked(area) || area.RequiredLevel > level) continue;
-
-            if (Unlock(area)) (opened ??= new List<GardenAreaDefinition>()).Add(area);
-        }
-
-        return opened;
-    }
-
-    private void SyncXpSubscription()
-    {
-        PlayerXPManager xp = PlayerXPManager.Instance;
-        if (_subscribedXp == xp) return;
-
-        if (_subscribedXp != null) _subscribedXp.OnXPChanged -= HandleXpChanged;
-
-        _subscribedXp = xp;
-
-        if (_subscribedXp == null) return;
-
-        _subscribedXp.OnXPChanged += HandleXpChanged;
-
-        // The level the player already holds, applied the moment the two objects find each other.
-        SyncUnlocksToLevel(_subscribedXp.xpLevel);
-    }
-
-    private void HandleXpChanged(int level, float currentXp, float xpToNext) => SyncUnlocksToLevel(level);
+    /// <summary>All areas are unlocked from the beginning; XP levels no longer unlock areas.</summary>
+    public List<GardenAreaDefinition> SyncUnlocksToLevel(int level) => null;
 
     // ═══════════════════════════════════════════════════════════════════════════
     //  LOCKED AREA VISUALS
@@ -397,40 +332,17 @@ public class GardenAreaManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Opens the areas the map flags as starting ground.
-    ///
-    /// Runs on every load rather than only on a fresh save so that flagging another area as starting
-    /// ground — or re-baking a map that gained one — reaches players who already have a save, instead
-    /// of only ever affecting brand new ones.
+    /// Opens every area in the map from the start — there is no area unlock progression.
     /// </summary>
     private void ApplyStartingUnlocks()
     {
         if (!IsReady) return;
 
-        bool changed = false;
-        bool anyFlagged = false;
-
         foreach (GardenAreaDefinition area in map.areas)
         {
-            if (area == null || !area.unlockedFromStart) continue;
-            anyFlagged = true;
-            if (!string.IsNullOrEmpty(area.id) && _unlocked.Add(area.id)) changed = true;
+            if (area == null || string.IsNullOrEmpty(area.id)) continue;
+            _unlocked.Add(area.id);
         }
-
-        // A map where nobody remembered to flag a starting area would otherwise leave a new player
-        // unable to place anything at all, with no in-game way out of it.
-        if (!anyFlagged && unlockLowestNumberedIfNoneFlagged && _unlocked.Count == 0)
-        {
-            GardenAreaDefinition lowest = NextLockedArea();
-            if (lowest != null && !string.IsNullOrEmpty(lowest.id) && _unlocked.Add(lowest.id))
-            {
-                changed = true;
-                Debug.LogWarning("[GardenAreaManager] No area is flagged 'unlocked from start' — " +
-                                 "opened area " + lowest.number + " so the player has somewhere to build.");
-            }
-        }
-
-        if (changed) Save();
     }
 
     private void Save()
@@ -460,9 +372,6 @@ public class GardenAreaManager : MonoBehaviour
         }
 
         ApplyStartingUnlocks();
-
-        // Whatever the player's level has already earned stays open, whichever copy this came from.
-        if (_subscribedXp != null) SyncUnlocksToLevel(_subscribedXp.xpLevel);
 
         Debug.Log($"[GardenAreaManager] Area unlocks replaced from the cloud — {_unlocked.Count} open.");
         UnlocksChanged?.Invoke();

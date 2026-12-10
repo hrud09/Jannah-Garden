@@ -158,7 +158,6 @@ public static class GardenRoadTiler
         AssetDatabase.SaveAssets();
 
         EnsureSceneManager(layout);
-        BuildShopItems(layout, near);
 
         Debug.Log($"[Roads] Laid {layout.sections.Sum(x => x.tileCount)} tiles in {layout.sections.Count} hidden sections:\n  "
                   + string.Join("\n  ", report));
@@ -872,65 +871,6 @@ public static class GardenRoadTiler
         so.ApplyModifiedProperties();
         EditorSceneManager.MarkSceneDirty(mgr.gameObject.scene);
         EditorSceneManager.SaveScene(mgr.gameObject.scene);
-    }
-
-    private static void BuildShopItems(RoadTileLayout layout, Mesh[] near)
-    {
-        ShopItemsData db = LoadDatabase();
-        if (db == null) return;
-
-        EnsureFolder(IconFolder);
-        ShopItemCategoryGroup group = db.categories.FirstOrDefault(g => g.category == ShopItemCategory.Roads);
-        if (group == null)
-        {
-            group = new ShopItemCategoryGroup { category = ShopItemCategory.Roads };
-            db.categories.Add(group);
-        }
-
-        for (int s = 0; s < layout.sections.Count; s++)
-        {
-            RoadTileSection section = layout.sections[s];
-            Style style = Styles[s % Styles.Length];
-            string id = "road_" + section.id.Replace("road_", "");
-
-            ShopItemData item = null;
-            foreach (ShopItemCategoryGroup g in db.categories)
-            {
-                item = g.items.FirstOrDefault(i => i != null && i.itemID == id);
-                if (item == null) continue;
-                if (g != group) { g.items.Remove(item); group.items.Add(item); }
-                break;
-            }
-            if (item == null)
-            {
-                item = new ShopItemData { itemID = id };
-                group.items.Add(item);
-            }
-
-            item.itemName = section.displayName;
-            item.itemDescription = $"{style.blurb} Paves the {Compass2(section.displayName)} stretch of the garden road with {section.tileCount} Garden Tiles.";
-            item.roadSectionId = section.id;
-            item.itemCategory = ShopItemCategory.Roads;
-            item.itemTier = style.tier;
-            item.acquisitionType = ShopAcquisitionType.NoorCoins;
-            item.noorCoinCost = Mathf.Clamp(Mathf.RoundToInt(section.tileCount * (0.12f + 0.04f * (int)style.tier) / 25f) * 25, 100, 1500);
-            item.noorCoinReward = 0;
-            item.isDailyOffer = false;
-            item.requiredXPLevel = 1; // Every road is unlocked; where the player stands gates the purchase.
-            item.sortOrder = s;
-            item.placementTimerDuration = 0f;
-            item.itemPrefabRef = new UnityEngine.AddressableAssets.AssetReferenceGameObject(string.Empty);
-            item.itemPlacementModelPrefabRef = new UnityEngine.AddressableAssets.AssetReferenceGameObject(string.Empty);
-            string iconPath = $"{IconFolder}/{id}.png";
-            item.itemIcon = File.Exists(iconPath)
-                ? AssetDatabase.LoadAssetAtPath<Sprite>(iconPath)
-                : RenderIcon(style, near, layout.material, id);
-        }
-
-        EditorUtility.SetDirty(db);
-        AssetDatabase.SaveAssets();
-        ShopCategoryTabBuilder.RebuildTabs();
-        ShopCategoryTabBuilder.RefreshShopItemList();
     }
 
     private static string Compass2(string displayName)

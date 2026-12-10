@@ -219,6 +219,17 @@ public class GardenGrid : MonoBehaviour
         return terrain.SampleHeight(world) + terrain.transform.position.y;
     }
 
+    /// <summary>World-space terrain surface normal under <paramref name="world"/>, or <see cref="Vector3.up"/> if unbound.</summary>
+    public Vector3 SampleNormal(Vector3 world)
+    {
+        TerrainData data = terrain != null ? terrain.terrainData : null;
+        if (data == null || _terrainSize.x <= 0f || _terrainSize.y <= 0f) return Vector3.up;
+
+        float u = Mathf.Clamp01((world.x - _origin.x) / _terrainSize.x);
+        float v = Mathf.Clamp01((world.z - _origin.z) / _terrainSize.y);
+        return data.GetInterpolatedNormal(u, v).normalized;
+    }
+
     /// <summary>Puts <paramref name="world"/> on the ground, keeping its XZ.</summary>
     public Vector3 DropToGround(Vector3 world)
     {

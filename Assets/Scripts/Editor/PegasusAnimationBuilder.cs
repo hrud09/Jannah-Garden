@@ -628,8 +628,8 @@ public static class PegasusAnimationBuilder
         a.seatBoneName = "spine_02";
         // The dip of the saddle, measured off the harness mesh in the idle pose (between pommel and cantle).
         a.seatOffset = new Vector3(0f, 2.38f, -0.45f);
-        a.rideWalkSpeed = 2.4f;
-        a.rideRunSpeed = 8f;
+        a.rideWalkSpeed = 1.6f;
+        a.rideRunSpeed = 1.6f;
         a.rideReverseSpeed = 1f;
         a.rideTurnSpeed = 75f;
         a.maxRideAnimationSpeed = 1.8f;

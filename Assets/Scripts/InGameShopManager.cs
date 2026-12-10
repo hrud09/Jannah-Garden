@@ -657,28 +657,6 @@ public class InGameShopManager : MonoBehaviour
 
         GameSfx.Play(SoundEffect.ItemSelect);
 
-        // ── Road Gate — paved once, and only while standing on/near that road ─
-        if (data.IsRoadSection)
-        {
-            RoadDecorationManager roads = RoadDecorationManager.Instance;
-            RoadDecorationManager.PurchaseState state = roads != null
-                ? roads.GetPurchaseState(data.roadSectionId)
-                : RoadDecorationManager.PurchaseState.NotNearby;
-            if (state != RoadDecorationManager.PurchaseState.Available)
-            {
-                bool paved = state == RoadDecorationManager.PurchaseState.AlreadyPaved;
-                GameEvents.ShopBlocked(paved ? "AlreadyOwned" : "NotOnRoad", data.itemID);
-                item.PlayDenied();
-                if (ToastMessageManager.Instance != null)
-                {
-                    ToastMessageManager.Instance.ShowToast(paved
-                        ? LocalizationManager.Instance.Get("shop.road_already_paved")
-                        : LocalizationManager.Instance.Get("shop.road_go_there", data.LocalizedName), ToastTone.Silent);
-                }
-                return;
-            }
-        }
-
         // ── Level Gate (applies to every acquisition type) ─────────────────────
         if (PlayerXPManager.Instance != null && PlayerXPManager.Instance.xpLevel < data.requiredXPLevel)
         {
@@ -928,27 +906,6 @@ public class InGameShopManager : MonoBehaviour
         }
 
         OnShopItemUsed?.Invoke(data);
-
-        // ── Road section: pave it, nothing to place ──────────────────────────
-        if (data.IsRoadSection)
-        {
-            if (RoadDecorationManager.Instance == null)
-            {
-                Debug.LogError($"[InGameShopManager] '{data.itemName}' paves a road section but there is no "
-                    + "RoadDecorationManager in the scene.");
-                return;
-            }
-
-            RoadDecorationManager.Instance.Unlock(data.roadSectionId);
-            if (ToastMessageManager.Instance != null)
-            {
-                ToastMessageManager.Instance.ShowToast(
-                    LocalizationManager.Instance.Get("shop.road_paved", data.LocalizedName));
-            }
-            // Close the shop so the player sees the tiles rise into place.
-            SetShopOpen(false, smooth: true);
-            return;
-        }
 
         // ── Grant the item itself ─────────────────────────────────────────────
         if (!data.IsPlaceable)

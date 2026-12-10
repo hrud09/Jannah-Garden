@@ -2,6 +2,69 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Colorful palette for hand-laid garden tiles. Index 0 is Natural Stone (white tint) so older saves
+/// without a saved color index remain unchanged; indices 1..N are vibrant, garden-friendly stone tints.
+/// </summary>
+public static class RoadTilePalette
+{
+    public const int RandomMixIndex = -1;
+
+    public readonly struct Swatch
+    {
+        public readonly string name;
+        public readonly Color color;
+
+        public Swatch(string name, byte r, byte g, byte b)
+        {
+            this.name = name;
+            this.color = new Color32(r, g, b, 255);
+        }
+    }
+
+    public static readonly Swatch[] Swatches =
+    {
+        new Swatch("Natural",    0xFF, 0xFF, 0xFF),
+        new Swatch("Turquoise",  0x38, 0xC6, 0xB8),
+        new Swatch("Terracotta", 0xE0, 0x6D, 0x44),
+        new Swatch("Amber",      0xF0, 0xB8, 0x3C),
+        new Swatch("Emerald",    0x2F, 0xA8, 0x66),
+        new Swatch("Rose",       0xE8, 0x74, 0x9A),
+        new Swatch("Sapphire",   0x3B, 0x82, 0xD6),
+        new Swatch("Amethyst",   0x9B, 0x6B, 0xCE),
+        new Swatch("Coral",      0xF2, 0x79, 0x66),
+        new Swatch("Jade",       0x6B, 0xD4, 0x9E),
+        new Swatch("Azure",      0x5C, 0xB8, 0xF0),
+        new Swatch("Marigold",   0xF5, 0x96, 0x2A),
+        new Swatch("Crimson",    0xD6, 0x45, 0x5D),
+    };
+
+    public static int Count => Swatches.Length;
+
+    public static Color ColorOf(int index)
+    {
+        if (index < 0 || index >= Swatches.Length) return Color.white;
+        return Swatches[index].color;
+    }
+
+    public static string NameOf(int index)
+    {
+        if (index == RandomMixIndex) return "Mix";
+        if (index < 0 || index >= Swatches.Length) return "Natural";
+        return Swatches[index].name;
+    }
+
+    /// <summary>Picks a random colorful swatch (skipping Natural), avoiding repeating <paramref name="previous"/>.</summary>
+    public static int PickRandomColorful(int previous = -1)
+    {
+        if (Swatches.Length <= 2) return Swatches.Length - 1;
+        int picked = UnityEngine.Random.Range(1, Swatches.Length);
+        if (picked == previous)
+            picked = 1 + (picked % (Swatches.Length - 1));
+        return picked;
+    }
+}
+
 /// <summary>One tile the player laid by hand. Flat data: this is what goes in the save file.</summary>
 [Serializable]
 public class PavedTile
@@ -11,6 +74,9 @@ public class PavedTile
 
     /// <summary>Degrees about Y.</summary>
     public float yaw;
+
+    /// <summary>Index into <see cref="RoadTilePalette.Swatches"/>. Defaults to 0 (Natural) for older saves.</summary>
+    public int colorIndex;
 
     public Vector3 Position => new Vector3(x, y, z);
 }
@@ -56,13 +122,56 @@ public class RoadPavingStore : MonoBehaviour
     private readonly RoadPavingSaveData _data = new RoadPavingSaveData();
     private readonly Dictionary<Vector2Int, List<int>> _hash = new Dictionary<Vector2Int, List<int>>();
 
-    private readonly List<RoadTileChunk> _chunks = new List<RoadTileChunk>();
+    private struct PavedChunk
+    {
+        public int tileType;
+        public int colorIndex;
+        public Bounds bounds;
+        public Matrix4x4[] matrices;
+    }
+
+    private readonly struct ChunkKey : IEquatable<ChunkKey>
+    {
+        public readonly int tileType;
+        public readonly int colorIndex;
+        public readonly int cx;
+        public readonly int cz;
+
+        public ChunkKey(int tileType, int colorIndex, int cx, int cz)
+        {
+            this.tileType = tileType;
+            this.colorIndex = colorIndex;
+            this.cx = cx;
+            this.cz = cz;
+        }
+
+        public bool Equals(ChunkKey other) =>
+            tileType == other.tileType && colorIndex == other.colorIndex && cx == other.cx && cz == other.cz;
+
+        public override bool Equals(object obj) => obj is ChunkKey other && Equals(other);
+
+        public override int GetHashCode()
+        {
+            unchecked
+            {
+                int h = tileType;
+                h = (h * 397) ^ colorIndex;
+                h = (h * 397) ^ cx;
+                h = (h * 397) ^ cz;
+                return h;
+            }
+        }
+    }
+
+    private readonly List<PavedChunk> _chunks = new List<PavedChunk>();
     private bool _chunksDirty = true;
     private float _nextSave;
     private bool _savePending;
 
     private readonly Plane[] _planes = new Plane[6];
     private Camera _cam;
+    private Terrain _terrain;
+    private MaterialPropertyBlock _mpb;
 
     public RoadTileLayout Layout => layout;
     public IReadOnlyList<PavedTile> Tiles => _data.tiles;
@@ -102,7 +211,7 @@ public class RoadPavingStore : MonoBehaviour
 
     // ─── Tiles ─────────────────────────────────────────────────────────────────
 
-    public PavedTile Add(int type, Vector3 position, float yaw)
+    public PavedTile Add(int type, Vector3 position, float yaw, int colorIndex = 0)
     {
         var tile = new PavedTile
         {
@@ -111,11 +220,29 @@ public class RoadPavingStore : MonoBehaviour
             y = position.y,
             z = position.z,
             yaw = yaw,
+            colorIndex = colorIndex,
         };
         _data.tiles.Add(tile);
         Index(_data.tiles.Count - 1, tile);
         MarkDirty();
         return tile;
+    }
+
+    /// <summary>
+    /// Computes a tile's world rotation so it sits flush with the terrain slope at <paramref name="centre"/>
+    /// while preserving its horizontal <paramref name="yaw"/>.
+    /// </summary>
+    public static Quaternion AlignToTerrain(Terrain terrain, Vector2 centre, float yaw)
+    {
+        Quaternion yawRot = Quaternion.Euler(0f, yaw, 0f);
+        if (terrain == null || terrain.terrainData == null) return yawRot;
+
+        TerrainData td = terrain.terrainData;
+        Vector3 tp = terrain.transform.position;
+        float u = Mathf.Clamp01((centre.x - tp.x) / td.size.x);
+        float v = Mathf.Clamp01((centre.y - tp.z) / td.size.z);
+        Vector3 normal = td.GetInterpolatedNormal(u, v).normalized;
+        return Quaternion.FromToRotation(Vector3.up, normal) * yawRot;
     }
 
     public bool Remove(PavedTile tile)
@@ -234,16 +361,21 @@ public class RoadPavingStore : MonoBehaviour
         _chunks.Clear();
         if (layout == null || _data.tiles.Count == 0) return;
 
-        // Bucket by (tile type, coarse ground chunk) so each draw is one mesh over a tight bounds.
-        var buckets = new Dictionary<Vector3Int, List<Matrix4x4>>();
+        if (_terrain == null) _terrain = Terrain.activeTerrain;
+
+        // Bucket by (tile type, color swatch, coarse ground chunk) so each draw is one mesh + color over tight bounds.
+        var buckets = new Dictionary<ChunkKey, List<Matrix4x4>>();
         foreach (PavedTile t in _data.tiles)
         {
-            var key = new Vector3Int(t.type, Mathf.FloorToInt(t.x / ChunkSize), Mathf.FloorToInt(t.z / ChunkSize));
+            var key = new ChunkKey(t.type, t.colorIndex,
+                                   Mathf.FloorToInt(t.x / ChunkSize),
+                                   Mathf.FloorToInt(t.z / ChunkSize));
             if (!buckets.TryGetValue(key, out List<Matrix4x4> list)) buckets[key] = list = new List<Matrix4x4>();
-            list.Add(Matrix4x4.TRS(t.Position, Quaternion.Euler(0f, t.yaw, 0f), Vector3.one));
+            Quaternion rot = AlignToTerrain(_terrain, new Vector2(t.x, t.z), t.yaw);
+            list.Add(Matrix4x4.TRS(t.Position, rot, Vector3.one));
         }
 
-        foreach (KeyValuePair<Vector3Int, List<Matrix4x4>> kv in buckets)
+        foreach (KeyValuePair<ChunkKey, List<Matrix4x4>> kv in buckets)
         {
             List<Matrix4x4> list = kv.Value;
             for (int start = 0; start < list.Count; start += MaxPerDraw)
@@ -256,7 +388,13 @@ public class RoadPavingStore : MonoBehaviour
                 for (int i = 1; i < n; i++) b.Encapsulate(new Vector3(m[i].m03, m[i].m13, m[i].m23));
                 b.Expand(1.2f); // the tiles own footprint, plus a margin so culling never clips an edge
 
-                _chunks.Add(new RoadTileChunk { tileType = kv.Key.x, bounds = b, matrices = m });
+                _chunks.Add(new PavedChunk
+                {
+                    tileType = kv.Key.tileType,
+                    colorIndex = kv.Key.colorIndex,
+                    bounds = b,
+                    matrices = m,
+                });
             }
         }
     }
@@ -269,6 +407,7 @@ public class RoadPavingStore : MonoBehaviour
 
         if (_cam == null || !_cam.isActiveAndEnabled) _cam = Camera.main;
         if (_cam == null) return;
+        if (_mpb == null) _mpb = new MaterialPropertyBlock();
 
         GeometryUtility.CalculateFrustumPlanes(_cam, _planes);
         Vector3 eye = _cam.transform.position;
@@ -281,9 +420,10 @@ public class RoadPavingStore : MonoBehaviour
             shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off,
             receiveShadows = true,
             layer = gameObject.layer,
+            matProps = _mpb,
         };
 
-        foreach (RoadTileChunk chunk in _chunks)
+        foreach (PavedChunk chunk in _chunks)
         {
             float d = chunk.bounds.SqrDistance(eye);
             if (d > cullSqr) continue;
@@ -294,6 +434,10 @@ public class RoadPavingStore : MonoBehaviour
             if (set == null || chunk.tileType >= set.Length) continue;
             Mesh mesh = set[chunk.tileType];
             if (mesh == null) continue;
+
+            Color tint = RoadTilePalette.ColorOf(chunk.colorIndex);
+            _mpb.SetColor("_BaseColor", tint);
+            _mpb.SetColor("_Color", tint);
 
             Graphics.RenderMeshInstanced(rp, mesh, 0, chunk.matrices);
         }

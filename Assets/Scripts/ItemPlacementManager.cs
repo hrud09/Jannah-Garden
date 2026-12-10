@@ -189,6 +189,9 @@ public class ItemPlacementManager : MonoBehaviour
     // replacing it, because several models are authored pre-rotated.
     private Quaternion _ghostBaseRotation = Quaternion.identity;
 
+    // When true, the preview tilts to match the terrain normal beneath it (e.g. path tiles).
+    private bool _pendingAlignToTerrain;
+
     // Last grid cell the ghost snapped to, so the step tick fires on a crossing rather than every
     // frame the player holds the camera still.
     private Vector2Int _lastGhostCell;
@@ -584,6 +587,7 @@ public class ItemPlacementManager : MonoBehaviour
         _ghostBaseRotation = currentPlacedObject.transform.rotation;
         _pendingFootprintOverride = ResolveFootprintOverride(_pendingSourceKind, _pendingSourceItemId);
         _pendingFootprintScale = ResolveFootprintScale(_pendingSourceKind, _pendingSourceItemId);
+        _pendingAlignToTerrain = ResolveAlignToTerrain(_pendingSourceKind, _pendingSourceItemId);
 
         // A relocated item keeps the facing it already had; a fresh one starts unrotated.
         _pendingRotationDegrees = _isRelocating
@@ -717,11 +721,11 @@ public class ItemPlacementManager : MonoBehaviour
         // Raycast specifically against the TerrainCollider
         if (!terrainCollider.Raycast(ray, out hit, 1000f)) return;
 
-        currentPlacedObject.transform.rotation = YawFor(_pendingRotationDegrees) * _ghostBaseRotation;
-
         if (!UseGrid)
         {
-            currentPlacedObject.transform.position = ClampToPlacementRadius(hit.point, placementRadius);
+            Vector3 clamped = ClampToPlacementRadius(hit.point, placementRadius);
+            currentPlacedObject.transform.position = clamped;
+            currentPlacedObject.transform.rotation = ComputePlacementRotation(hit.normal);
             return;
         }
 
@@ -738,6 +742,8 @@ public class ItemPlacementManager : MonoBehaviour
         // by up to a cell diagonally, and on any slope that is the difference between an item standing
         // on the ground and one hovering above or buried in it.
         snapped.y = grid.SampleHeight(snapped);
+
+        currentPlacedObject.transform.rotation = ComputePlacementRotation(grid.SampleNormal(snapped));
 
         if (_hasGhostCell && _lastGhostCell != _snapAnchor) GameSfx.Play(SoundEffect.ItemGhostStep);
         _lastGhostCell = _snapAnchor;
@@ -880,6 +886,28 @@ public class ItemPlacementManager : MonoBehaviour
 
         ShopItemData shopData = FindShopItemData(itemId);
         return shopData != null ? shopData.footprintScale : 1f;
+    }
+
+    /// <summary>Whether the item should tilt to match the terrain surface normal while placing.</summary>
+    private bool ResolveAlignToTerrain(PlacedItemSource kind, string itemId)
+    {
+        if (kind == PlacedItemSource.InventoryItem) return false;
+
+        ShopItemData shopData = FindShopItemData(itemId);
+        return shopData != null && shopData.alignToTerrain;
+    }
+
+    /// <summary>
+    /// Computes the preview rotation from the pending yaw and authored base rotation, tilting to
+    /// match <paramref name="surfaceNormal"/> when <see cref="_pendingAlignToTerrain"/> is enabled.
+    /// </summary>
+    private Quaternion ComputePlacementRotation(Vector3 surfaceNormal)
+    {
+        Quaternion baseYaw = YawFor(_pendingRotationDegrees) * _ghostBaseRotation;
+        if (!_pendingAlignToTerrain) return baseYaw;
+
+        Vector3 normal = surfaceNormal.sqrMagnitude > 0.0001f ? surfaceNormal.normalized : Vector3.up;
+        return Quaternion.FromToRotation(Vector3.up, normal) * baseYaw;
     }
 
     /// <summary>Explains the first real reason the current spot was refused.</summary>
@@ -1269,6 +1297,7 @@ public class ItemPlacementManager : MonoBehaviour
         _pendingFootprint = Vector2Int.one;
         _pendingFootprintOverride = Vector2Int.zero;
         _pendingFootprintScale = 1f;
+        _pendingAlignToTerrain = false;
         _pendingValidity = PlacementValidity.Valid;
         _hasSnapAnchor = false;
         _ghostBaseRotation = Quaternion.identity;

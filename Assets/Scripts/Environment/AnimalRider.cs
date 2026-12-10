@@ -150,6 +150,12 @@ public class AnimalRider : MonoBehaviour
     /// <summary>Raised when <see cref="Driver"/> lets go of the mount, however that happened.</summary>
     public event Action DriverReleased;
 
+    /// <summary>When true, flying ignores the garden's boundary walls and ceiling (used for Cloud Islands).</summary>
+    public bool IgnoreFlightBounds { get; set; }
+
+    /// <summary>When true, normal dismount requests are blocked (used while visiting Cloud Islands).</summary>
+    public bool DismountLocked { get; set; }
+
     private enum Phase { None, Mounting, Riding, Dismounting }
 
     private PlayerMovement _movement;
@@ -314,6 +320,7 @@ public class AnimalRider : MonoBehaviour
     public void Dismount(bool instant = false)
     {
         if (!IsRiding || _phase == Phase.Dismounting) return;
+        if (DismountLocked && !instant) return;
 
         ReleaseDriver();
 
@@ -540,7 +547,7 @@ public class AnimalRider : MonoBehaviour
         float target;
         if (input.y > 0.05f)
         {
-            bool run = runHeld || (fromJoystick && input.magnitude > 0.95f);
+            bool run = !animal.canFly && (runHeld || (fromJoystick && input.magnitude > 0.95f));
             target = run ? animal.rideRunSpeed : animal.rideWalkSpeed * Mathf.Clamp01(input.y / 0.9f);
         }
         else if (input.y < -0.3f)
@@ -747,7 +754,7 @@ public class AnimalRider : MonoBehaviour
         Transform t = Mount.transform;
         _flying = false;
         _landingRequested = false;
-        _speed = Mathf.Min(_airSpeed, Mount.rideRunSpeed);
+        _speed = Mathf.Min(_airSpeed, Mount.canFly ? Mount.rideWalkSpeed : Mount.rideRunSpeed);
         _airSpeed = 0f;
         _climbRate = 0f;
         _pitch = 0f;
@@ -832,12 +839,24 @@ public class AnimalRider : MonoBehaviour
 
         Vector3 next = from + horizontal + Vector3.up * (_climbRate * dt);
         if (_climbRate > 0f && IsBlockedInFlight(Vector3.up, _climbRate * dt)) next.y = from.y;
-        next = ClampToFlightArea(next);
+        if (!IgnoreFlightBounds)
+        {
+            next = ClampToFlightArea(next);
+        }
 
         float floor = RideHeight(next);
-        float ceiling = Mathf.Min(GroundHeight(next) + animal.maxFlightAltitude, FlightCeiling);
-        next.y = Mathf.Min(next.y, Mathf.Max(ceiling, floor));
-        if (next.y >= ceiling - 0.05f && _climbRate > 0f) _climbRate = 0f;
+        if (!IgnoreFlightBounds)
+        {
+            float ceiling = Mathf.Min(GroundHeight(next) + animal.maxFlightAltitude, FlightCeiling);
+            next.y = Mathf.Min(next.y, Mathf.Max(ceiling, floor));
+            if (next.y >= ceiling - 0.05f && _climbRate > 0f) _climbRate = 0f;
+        }
+        else
+        {
+            const float cloudCeiling = 160f;
+            next.y = Mathf.Min(next.y, Mathf.Max(cloudCeiling, floor));
+            if (next.y >= cloudCeiling - 0.05f && _climbRate > 0f) _climbRate = 0f;
+        }
 
         if (next.y <= floor + 0.02f && _climbRate <= 0.01f)
         {
@@ -882,10 +901,18 @@ public class AnimalRider : MonoBehaviour
             Collider c = ProbeHits[i].collider;
             if (c == null || c is TerrainCollider) continue; // The ground is handled by the height floor.
             if (c.transform.IsChildOf(transform) || c.transform.IsChildOf(t)) continue;
+            if (IgnoreFlightBounds && IsBoundaryCollider(c)) continue;
             if (ProbeHits[i].distance <= 0f) continue;
             return true;
         }
         return false;
+    }
+
+    private static bool IsBoundaryCollider(Collider c)
+    {
+        if (c.CompareTag("Boundary")) return true;
+        Transform p = c.transform.parent;
+        return p != null && p.name == "Boundary Colliders";
     }
 
     /// <summary>Keeps a flying position inside the boundary walls, <see cref="boundaryMargin"/> in from them.</summary>
@@ -992,6 +1019,7 @@ public class AnimalRider : MonoBehaviour
 
             // Triggers are zones, not walls — except the play-area boundary, which the player can't
             // walk through either.
+            if (IgnoreFlightBounds && IsBoundaryCollider(c)) continue;
             if (c.isTrigger && !c.CompareTag("Boundary")) continue;
 
             // Something the body is already standing in (a low branch, a bush) reports distance 0.
@@ -1006,6 +1034,11 @@ public class AnimalRider : MonoBehaviour
 
     private bool IsWalkable(Vector3 p, bool ignoreSlope)
     {
+        if (IgnoreFlightBounds && TrySampleCloudGround(p, out float cloudY) && p.y >= cloudY - 3f)
+        {
+            return true;
+        }
+
         if (_terrain == null) _terrain = Terrain.activeTerrain;
         if (_terrain == null) return true;
 
@@ -1082,9 +1115,58 @@ public class AnimalRider : MonoBehaviour
 
     private float GroundHeight(Vector3 p)
     {
+        float groundY = p.y;
         if (_terrain == null) _terrain = Terrain.activeTerrain;
-        if (_terrain == null) return p.y;
-        return _terrain.SampleHeight(p) + _terrain.transform.position.y;
+        if (_terrain != null)
+        {
+            groundY = _terrain.SampleHeight(p) + _terrain.transform.position.y;
+        }
+
+        if (IgnoreFlightBounds && TrySampleCloudGround(p, out float cloudY))
+        {
+            groundY = Mathf.Max(groundY, cloudY);
+        }
+
+        return groundY;
+    }
+
+    private readonly RaycastHit[] _cloudGroundHits = new RaycastHit[16];
+
+    private bool TrySampleCloudGround(Vector3 p, out float cloudY)
+    {
+        cloudY = float.NegativeInfinity;
+        Vector3 origin = new Vector3(p.x, p.y + 3f, p.z);
+        int count = Physics.RaycastNonAlloc(origin, Vector3.down, _cloudGroundHits, 35f, ~0, QueryTriggerInteraction.Ignore);
+        bool found = false;
+        for (int i = 0; i < count; i++)
+        {
+            Collider col = _cloudGroundHits[i].collider;
+            if (col == null) continue;
+            if (col.transform.IsChildOf(transform)) continue;
+            if (Mount != null && col.transform.IsChildOf(Mount.transform)) continue;
+            if (!IsCloudIslandCollider(col.transform)) continue;
+
+            if (_cloudGroundHits[i].point.y > cloudY)
+            {
+                cloudY = _cloudGroundHits[i].point.y;
+                found = true;
+            }
+        }
+        return found;
+    }
+
+    private static bool IsCloudIslandCollider(Transform t)
+    {
+        while (t != null)
+        {
+            if (t.name.StartsWith("Cloud_", System.StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(t.name, "Cloud Islands", System.StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+            t = t.parent;
+        }
+        return false;
     }
 
     // ═══════════════════════════════════════════════════════════════════════════

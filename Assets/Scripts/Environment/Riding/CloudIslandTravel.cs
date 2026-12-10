@@ -1,0 +1,581 @@
+using UnityEngine;
+
+/// <summary>
+/// Flies a mounted Pegasus between the Jannah Garden and the floating Cloud Blossom Island
+/// (<c>Cloud Islands/Blossom Isle</c>).
+///
+/// While flying to, exploring, or returning from the Cloud Islands, dismounting is locked so the
+/// player stays mounted on the Pegasus, and normal garden flight bounds are lifted so the Pegasus
+/// can reach and explore the floating islands freely.
+/// </summary>
+[DisallowMultipleComponent]
+public class CloudIslandTravel : MonoBehaviour, IRideDriver
+{
+    public enum TravelState
+    {
+        InGarden,
+        FlyingToCloud,
+        OnCloud,
+        FlyingToGarden
+    }
+
+    [Tooltip("Optional explicit arrival point on Blossom Isle. Auto-resolved from 'Cloud Islands/Blossom Isle' if empty.")]
+    public Transform cloudTargetOverride;
+
+    [Tooltip("Optional editable flight path in the scene. Auto-resolved if left empty.")]
+    public CloudFlightPath customFlightPath;
+
+    [Tooltip("Height above Blossom Isle's surface to glide over before descending to land (metres).")]
+    public float cloudArrivalHeight = 5f;
+
+    [Tooltip("Extra height above Blossom Isle's surface for the side-climb waypoint so the Pegasus clears the cloud completely.")]
+    public float sideApproachHeight = 14f;
+
+    [Tooltip("Horizontal clearance outside the cloud's outer edge for the side-climb waypoint (metres).")]
+    public float sideApproachClearance = 18f;
+
+    [Tooltip("Height above the Jannah Garden return spot to arrive at (metres).")]
+    public float gardenArrivalHeight = 3f;
+
+    [Tooltip("Forward stick input while flying between the garden and the cloud island.")]
+    [Range(0.3f, 1f)]
+    public float flightPace = 0.85f;
+
+    [Tooltip("Use flight boost while covering long distances between the garden and cloud island.")]
+    public bool boostOnLongFlight = true;
+
+    [Tooltip("Horizontal distance (metres) within which the Pegasus is considered to have arrived.")]
+    public float arrivalRadius = 5f;
+
+    [Tooltip("Vertical tolerance (metres) for arrival.")]
+    public float arrivalHeightTolerance = 3.5f;
+
+    [Tooltip("How far ahead along the curved flight path the Pegasus aims while cruising (metres).")]
+    public float cruiseLookAhead = 15f;
+
+    [Tooltip("Subtle organic lateral/vertical sway amplitude while cruising (metres). 0 disables sway.")]
+    public float organicSwayAmount = 1.4f;
+
+    public TravelState State { get; private set; } = TravelState.InGarden;
+
+    /// <summary>True while in transit to or from the Cloud Islands.</summary>
+    public bool IsInTransit => State == TravelState.FlyingToCloud || State == TravelState.FlyingToGarden;
+
+    /// <summary>True while on the Cloud Islands (free to explore on Pegasus).</summary>
+    public bool IsOnCloud => State == TravelState.OnCloud;
+
+    /// <summary>True whenever dismounting should be disabled (in transit or on the Cloud Islands).</summary>
+    public bool IsDismountLocked => State != TravelState.InGarden;
+
+    private const int PathSampleCount = 48;
+
+    private AnimalRider _rider;
+    private Vector3 _returnPosition;
+    private Vector3 _targetPosition;
+    private Vector3[] _pathPoints;
+    private int _pathIndex;
+    private float _flightTime;
+    private bool _hasLiftedOff;
+
+    // Smoothed control outputs so turns, climbs, and speed changes feel organic instead of robotic.
+    private float _smoothTurn;
+    private float _smoothForward;
+    private float _smoothVertical;
+
+    public static CloudIslandTravel GetOrCreate(AnimalRider rider)
+    {
+        if (rider == null) return null;
+        var travel = rider.GetComponent<CloudIslandTravel>();
+        return travel != null ? travel : rider.gameObject.AddComponent<CloudIslandTravel>();
+    }
+
+    private void OnDisable()
+    {
+        ResetState();
+    }
+
+    /// <summary>
+    /// Takes control of the mounted Pegasus and flies it to Cloud Blossom Island.
+    /// Returns false if the player is not riding a flying mount or Blossom Isle cannot be found.
+    /// </summary>
+    public bool FlyToCloud(AnimalRider rider)
+    {
+        if (rider == null || !rider.IsRiding || rider.IsTransitioning) return false;
+        if (rider.Mount == null || !rider.Mount.canFly) return false;
+        if (State != TravelState.InGarden) return false;
+
+        if (!TryResolveCloudTarget(out Vector3 cloudPos, out float cloudRadius)) return false;
+
+        // Stop any active Auto Travel tour first.
+        RideAutoTravel autoTravel = rider.GetComponent<RideAutoTravel>();
+        if (autoTravel != null && autoTravel.IsTravelling) autoTravel.Stop();
+
+        AttachRider(rider);
+        Vector3 startPos = rider.Mount.transform.position;
+        _returnPosition = startPos;
+        _returnPosition.y = Mathf.Max(_returnPosition.y, RideRoutes.GroundHeight(_returnPosition) + gardenArrivalHeight);
+
+        CloudFlightPath flightPath = ResolveFlightPath();
+        if (flightPath != null && flightPath.HasValidPath)
+        {
+            _targetPosition = flightPath.GetWorldWaypoint(flightPath.waypoints.Count - 1);
+            _pathPoints = flightPath.BuildToCloudSamples(startPos);
+        }
+        else
+        {
+            _targetPosition = cloudPos;
+            _pathPoints = BuildCloudApproachPath(startPos, rider.Mount.transform.forward, cloudPos, cloudRadius);
+        }
+        BeginFlightState(rider.IsFlying);
+        State = TravelState.FlyingToCloud;
+
+        rider.IgnoreFlightBounds = true;
+        rider.DismountLocked = true;
+        rider.Driver = this;
+        return true;
+    }
+
+    /// <summary>
+    /// Takes control of the mounted Pegasus and flies it back to where it took off from in Jannah Garden.
+    /// </summary>
+    public bool FlyToGarden(AnimalRider rider)
+    {
+        if (rider == null || !rider.IsRiding || rider.IsTransitioning) return false;
+        if (rider.Mount == null || !rider.Mount.canFly) return false;
+        if (State != TravelState.OnCloud) return false;
+
+        AttachRider(rider);
+        Vector3 startPos = rider.Mount.transform.position;
+        _targetPosition = _returnPosition;
+        CloudFlightPath flightPath = ResolveFlightPath();
+        if (flightPath != null && flightPath.HasValidPath && flightPath.useForReturnTrip)
+        {
+            _pathPoints = flightPath.BuildToGardenSamples(startPos, _returnPosition);
+        }
+        else
+        {
+            _pathPoints = BuildGardenReturnPath(startPos, rider.Mount.transform.forward, _returnPosition);
+        }
+        BeginFlightState(rider.IsFlying);
+        State = TravelState.FlyingToGarden;
+
+        rider.IgnoreFlightBounds = true;
+        rider.DismountLocked = true;
+        rider.Driver = this;
+        return true;
+    }
+
+    private CloudFlightPath ResolveFlightPath()
+    {
+        if (customFlightPath != null) return customFlightPath;
+        customFlightPath = FindFirstObjectByType<CloudFlightPath>();
+        return customFlightPath;
+    }
+
+    private void BeginFlightState(bool alreadyFlying)
+    {
+        _pathIndex = 0;
+        _flightTime = 0f;
+        _hasLiftedOff = alreadyFlying;
+        _smoothTurn = 0f;
+        _smoothForward = 0f;
+        _smoothVertical = 0f;
+    }
+
+    public bool Drive(AnimalRider rider, out Vector2 move, out bool run, out float vertical)
+    {
+        move = Vector2.zero;
+        run = false;
+        vertical = 0f;
+
+        if (rider != _rider || rider.Mount == null || !IsInTransit || _pathPoints == null || _pathPoints.Length == 0)
+            return false;
+
+        float dt = Mathf.Max(Time.deltaTime, 0.0001f);
+        _flightTime += dt;
+
+        Transform t = rider.Mount.transform;
+        Vector3 pos = t.position;
+
+        // Track progress along the smooth spline.
+        AdvancePathIndex(pos);
+        float progress = _pathPoints.Length > 1 ? (float)_pathIndex / (_pathPoints.Length - 1) : 1f;
+
+        // Handle ground takeoff and touchdown cleanly.
+        if (!rider.IsFlying)
+        {
+            // If we already lifted off and are near the end of the path, we have touched down!
+            if (_hasLiftedOff && progress > 0.7f)
+            {
+                CompleteLeg();
+                return false;
+            }
+
+            // Natural forward-sweeping takeoff along the initial path direction.
+            Vector3 takeoffAim = SampleLookAhead(pos, 10f);
+            Vector3 flatTakeoff = new Vector3(takeoffAim.x - pos.x, 0f, takeoffAim.z - pos.z);
+            float rawTurn = 0f;
+            if (flatTakeoff.sqrMagnitude > 0.25f)
+            {
+                float yawDelta = Mathf.DeltaAngle(t.eulerAngles.y, Quaternion.LookRotation(flatTakeoff).eulerAngles.y);
+                rawTurn = Mathf.Clamp(yawDelta / 45f, -0.7f, 0.7f);
+            }
+
+            float blend = 1f - Mathf.Exp(-4f * dt);
+            _smoothTurn = Mathf.Lerp(_smoothTurn, rawTurn, blend);
+            _smoothForward = Mathf.Lerp(_smoothForward, 0.55f, blend);
+            _smoothVertical = Mathf.Lerp(_smoothVertical, 1f, blend);
+
+            move = new Vector2(_smoothTurn, _smoothForward);
+            vertical = _smoothVertical;
+            return true;
+        }
+
+        _hasLiftedOff = true;
+
+        // Check arrival at the destination.
+        Vector3 toFinal = _targetPosition - pos;
+        Vector3 flatToFinal = new Vector3(toFinal.x, 0f, toFinal.z);
+        float flatDistToFinal = flatToFinal.magnitude;
+        float heightDiffToFinal = _targetPosition.y - pos.y;
+
+        if (State == TravelState.FlyingToCloud)
+        {
+            // On the cloud, complete once we're over the landing spot and settled close to its surface.
+            if (progress > 0.85f && flatDistToFinal <= arrivalRadius * 1.15f && Mathf.Abs(heightDiffToFinal) <= 0.75f)
+            {
+                CompleteLeg();
+                return false;
+            }
+        }
+        else if (State == TravelState.FlyingToGarden)
+        {
+            if (progress > 0.85f && flatDistToFinal <= arrivalRadius && Mathf.Abs(heightDiffToFinal) <= arrivalHeightTolerance)
+            {
+                CompleteLeg();
+                return false;
+            }
+        }
+
+        // Pure-pursuit look-ahead along the smooth 3D curve, tightening near the landing spot.
+        float approachFactor = Mathf.InverseLerp(0.75f, 1f, progress);
+        float lookAhead = Mathf.Lerp(cruiseLookAhead, 4.5f, approachFactor);
+        Vector3 aimPoint = SampleLookAhead(pos, lookAhead);
+
+        // Add subtle organic wingbeat/thermal sway in the middle of the flight, fading out at takeoff & landing.
+        if (organicSwayAmount > 0.01f)
+        {
+            float swayEnvelope = Mathf.Sin(Mathf.Clamp01(progress) * Mathf.PI);
+            swayEnvelope *= swayEnvelope; // Smoothly 0 at ends, gentle peak in mid-flight.
+            Vector3 right = Vector3.Cross(Vector3.up, (aimPoint - pos).normalized);
+            if (right.sqrMagnitude > 0.001f)
+            {
+                right.Normalize();
+                aimPoint += right * (Mathf.Sin(_flightTime * 0.75f) * organicSwayAmount * swayEnvelope);
+            }
+            aimPoint.y += Mathf.Sin(_flightTime * 1.1f) * (organicSwayAmount * 0.45f) * swayEnvelope;
+        }
+
+        // For garden return, keep a safe height above the terrain along the way.
+        if (State == TravelState.FlyingToGarden)
+        {
+            float groundHere = RideRoutes.GroundHeight(pos);
+            float safeMinY = groundHere + Mathf.Lerp(10f, gardenArrivalHeight, approachFactor);
+            aimPoint.y = Mathf.Max(aimPoint.y, safeMinY);
+        }
+
+        // Compute desired steering toward the smooth look-ahead point.
+        Vector3 toAim = aimPoint - pos;
+        Vector3 flatToAim = new Vector3(toAim.x, 0f, toAim.z);
+        float flatDistToAim = flatToAim.magnitude;
+
+        float desiredTurn = 0f;
+        float desiredForward = 0f;
+        float absYaw = 0f;
+
+        if (flatDistToAim > 0.6f)
+        {
+            float targetYaw = Quaternion.LookRotation(flatToAim).eulerAngles.y;
+            float yawDelta = Mathf.DeltaAngle(t.eulerAngles.y, targetYaw);
+            absYaw = Mathf.Abs(yawDelta);
+
+            // Wider denominator (48 deg) gives gentle, natural banked arcs instead of snappy turns.
+            desiredTurn = Mathf.Clamp(yawDelta / 48f, -1f, 1f);
+
+            // Smoothly ease speed on tight turns and during the final landing flare.
+            float turnEase = Mathf.Lerp(1f, 0.35f, Mathf.InverseLerp(30f, 95f, absYaw));
+            float landingEase = Mathf.Lerp(1f, 0.25f, Mathf.InverseLerp(arrivalRadius * 4.5f, arrivalRadius * 0.6f, flatDistToFinal));
+            desiredForward = flightPace * turnEase * landingEase;
+        }
+        else if (State == TravelState.FlyingToCloud && progress > 0.85f)
+        {
+            // Gently flare into the touchdown.
+            desiredForward = 0.12f;
+        }
+
+        // Smooth vertical glide toward the aim point's altitude.
+        float desiredVertical = Mathf.Clamp((aimPoint.y - pos.y) / 6.5f, -0.75f, 1f);
+        if (State == TravelState.FlyingToCloud && progress > 0.9f && flatDistToFinal <= arrivalRadius * 1.25f)
+        {
+            // Gentle touchdown flare onto the cloud surface.
+            desiredVertical = Mathf.Clamp((_targetPosition.y - pos.y) / 4.5f, -0.65f, 0.2f);
+        }
+
+        // Exponential damping on all three axes so attitude (pitch/bank/yaw) flows fluidly.
+        float turnSmooth = 1f - Mathf.Exp(-3.5f * dt);
+        float speedSmooth = 1f - Mathf.Exp(-2.8f * dt);
+        float vertSmooth = 1f - Mathf.Exp(-3.2f * dt);
+
+        _smoothTurn = Mathf.Lerp(_smoothTurn, desiredTurn, turnSmooth);
+        _smoothForward = Mathf.Lerp(_smoothForward, desiredForward, speedSmooth);
+        _smoothVertical = Mathf.Lerp(_smoothVertical, desiredVertical, vertSmooth);
+
+        move = new Vector2(_smoothTurn, _smoothForward);
+        vertical = _smoothVertical;
+
+        // Boost smoothly during the middle cruise leg when aligned with the curve.
+        run = boostOnLongFlight && progress > 0.12f && progress < 0.72f && flatDistToFinal > 28f && absYaw < 28f;
+        return true;
+    }
+
+    /// <summary>
+    /// Builds a single continuous cubic Bezier arc from the garden takeoff point, sweeping gracefully
+    /// around and above the cloud island's side, then gliding smoothly down onto the cloud surface.
+    /// </summary>
+    private Vector3[] BuildCloudApproachPath(Vector3 startPos, Vector3 startForward, Vector3 cloudPos, float cloudRadius)
+    {
+        Vector3 fromCloud = new Vector3(startPos.x - cloudPos.x, 0f, startPos.z - cloudPos.z);
+        Vector3 dirFromCloud = fromCloud.sqrMagnitude > 0.01f ? fromCloud.normalized : Vector3.back;
+
+        // Pick whichever side (left or right) aligns more naturally with how the Pegasus is already facing.
+        Vector3 flatFwd = new Vector3(startForward.x, 0f, startForward.z);
+        float sideSign = 1f;
+        if (flatFwd.sqrMagnitude > 0.01f)
+        {
+            Vector3 toCloud = -dirFromCloud;
+            float crossY = Vector3.Cross(toCloud, flatFwd.normalized).y;
+            sideSign = crossY >= 0f ? 1f : -1f;
+        }
+
+        Vector3 sideDir = Quaternion.Euler(0f, 38f * sideSign, 0f) * dirFromCloud;
+        float clearance = cloudRadius + sideApproachClearance;
+
+        Vector3 p0 = startPos + Vector3.up * 2.5f;
+        Vector3 p3 = cloudPos;
+
+        // Control point 1: climbs out smoothly from the garden, curving toward the chosen side.
+        Vector3 sidePoint = new Vector3(
+            cloudPos.x + sideDir.x * clearance,
+            cloudPos.y + sideApproachHeight,
+            cloudPos.z + sideDir.z * clearance);
+
+        Vector3 p1 = Vector3.Lerp(p0, sidePoint, 0.48f);
+        p1.y = Mathf.Max(p1.y, Mathf.Lerp(p0.y, cloudPos.y, 0.45f) + 6f);
+
+        // Control point 2: crests above and outside the cloud rim so the final glide arcs smoothly
+        // over the edge and down onto the cloud without ever approaching from underneath.
+        Vector3 p2 = new Vector3(
+            cloudPos.x + sideDir.x * (cloudRadius + sideApproachClearance * 0.55f),
+            cloudPos.y + Mathf.Max(sideApproachHeight, cloudArrivalHeight + 7f),
+            cloudPos.z + sideDir.z * (cloudRadius + sideApproachClearance * 0.55f));
+
+        return SampleCubicBezier(p0, p1, p2, p3, PathSampleCount);
+    }
+
+    /// <summary>
+    /// Builds a smooth, sweeping descending arc from the cloud island back to Jannah Garden.
+    /// </summary>
+    private Vector3[] BuildGardenReturnPath(Vector3 startPos, Vector3 startForward, Vector3 gardenPos)
+    {
+        Vector3 flatToGarden = new Vector3(gardenPos.x - startPos.x, 0f, gardenPos.z - startPos.z);
+        float flatDist = flatToGarden.magnitude;
+        Vector3 dir = flatDist > 0.01f ? flatToGarden / flatDist : Vector3.forward;
+        Vector3 perp = new Vector3(-dir.z, 0f, dir.x);
+
+        Vector3 p0 = startPos + Vector3.up * 2.5f;
+        Vector3 p3 = gardenPos;
+
+        float arcOffset = Mathf.Clamp(flatDist * 0.18f, 8f, 22f);
+        Vector3 p1 = startPos + dir * (flatDist * 0.3f) + perp * arcOffset + Vector3.up * 5f;
+        Vector3 p2 = startPos + dir * (flatDist * 0.72f) + perp * (arcOffset * 0.4f);
+        p2.y = Mathf.Max(Mathf.Lerp(startPos.y, gardenPos.y, 0.65f), RideRoutes.GroundHeight(p2) + 12f);
+
+        return SampleCubicBezier(p0, p1, p2, p3, PathSampleCount);
+    }
+
+    private static Vector3[] SampleCubicBezier(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, int count)
+    {
+        var pts = new Vector3[count];
+        for (int i = 0; i < count; i++)
+        {
+            float t = count > 1 ? (float)i / (count - 1) : 1f;
+            float u = 1f - t;
+            pts[i] = (u * u * u) * p0
+                   + (3f * u * u * t) * p1
+                   + (3f * u * t * t) * p2
+                   + (t * t * t) * p3;
+        }
+        return pts;
+    }
+
+    private void AdvancePathIndex(Vector3 pos)
+    {
+        if (_pathPoints == null || _pathPoints.Length == 0) return;
+
+        // Advance while the next point is closer than the current one, or within reach.
+        int maxLook = Mathf.Min(_pathIndex + 6, _pathPoints.Length - 1);
+        float bestDistSqr = (pos - _pathPoints[_pathIndex]).sqrMagnitude;
+        int bestIdx = _pathIndex;
+
+        for (int i = _pathIndex + 1; i <= maxLook; i++)
+        {
+            float dSqr = (pos - _pathPoints[i]).sqrMagnitude;
+            if (dSqr < bestDistSqr)
+            {
+                bestDistSqr = dSqr;
+                bestIdx = i;
+            }
+        }
+
+        _pathIndex = bestIdx;
+        while (_pathIndex < _pathPoints.Length - 1 &&
+               Vector3.Distance(pos, _pathPoints[_pathIndex]) < 6f)
+        {
+            _pathIndex++;
+        }
+    }
+
+    private Vector3 SampleLookAhead(Vector3 pos, float distance)
+    {
+        if (_pathPoints == null || _pathPoints.Length == 0) return _targetPosition;
+
+        float accumulated = 0f;
+        Vector3 prev = _pathPoints[_pathIndex];
+        for (int i = _pathIndex + 1; i < _pathPoints.Length; i++)
+        {
+            Vector3 curr = _pathPoints[i];
+            float seg = Vector3.Distance(prev, curr);
+            if (accumulated + seg >= distance && seg > 0.001f)
+            {
+                float frac = (distance - accumulated) / seg;
+                return Vector3.Lerp(prev, curr, frac);
+            }
+            accumulated += seg;
+            prev = curr;
+        }
+        return _pathPoints[_pathPoints.Length - 1];
+    }
+
+    private void CompleteLeg()
+    {
+        if (_rider != null && _rider.Driver == (IRideDriver)this)
+        {
+            _rider.Driver = null;
+        }
+
+        if (State == TravelState.FlyingToCloud)
+        {
+            State = TravelState.OnCloud;
+            // Stay in cloud-zone mode with dismount locked so the player can explore freely on Pegasus.
+            if (_rider != null)
+            {
+                _rider.IgnoreFlightBounds = true;
+                _rider.DismountLocked = true;
+            }
+            RideFeatures.Toast("Arrived at Cloud Blossom Island!", ToastTone.Success);
+        }
+        else if (State == TravelState.FlyingToGarden)
+        {
+            State = TravelState.InGarden;
+            if (_rider != null)
+            {
+                _rider.IgnoreFlightBounds = false;
+                _rider.DismountLocked = false;
+            }
+            RideFeatures.Toast("Returned to Jannah Garden!", ToastTone.Success);
+        }
+    }
+
+    private bool TryResolveCloudTarget(out Vector3 position, out float cloudRadius)
+    {
+        cloudRadius = 22f;
+
+        if (cloudTargetOverride != null)
+        {
+            position = cloudTargetOverride.position;
+            return true;
+        }
+
+        GameObject blossomIsle = GameObject.Find("Cloud Islands/Blossom Isle");
+        if (blossomIsle == null) blossomIsle = GameObject.Find("Blossom Isle");
+
+        if (blossomIsle == null)
+        {
+            position = Vector3.zero;
+            return false;
+        }
+
+        // Target the actual cloudy ground mesh (e.g. Cloud_Blossom Isle) rather than the parent pivot,
+        // which can be offset beside the cloud.
+        Transform cloudTransform = blossomIsle.transform.Find("Cloud_Blossom Isle");
+        Collider cloudCollider = cloudTransform != null
+            ? cloudTransform.GetComponent<Collider>()
+            : blossomIsle.GetComponentInChildren<Collider>();
+
+        if (cloudCollider != null)
+        {
+            Bounds b = cloudCollider.bounds;
+            cloudRadius = Mathf.Max(b.extents.x, b.extents.z);
+            Vector3 rayOrigin = new Vector3(b.center.x, b.max.y + 5f, b.center.z);
+            if (cloudCollider.Raycast(new Ray(rayOrigin, Vector3.down), out RaycastHit hit, b.size.y + 10f))
+            {
+                position = hit.point;
+                return true;
+            }
+
+            position = new Vector3(b.center.x, b.max.y, b.center.z);
+            return true;
+        }
+
+        Renderer cloudRenderer = cloudTransform != null
+            ? cloudTransform.GetComponent<Renderer>()
+            : blossomIsle.GetComponentInChildren<Renderer>();
+
+        if (cloudRenderer != null)
+        {
+            Bounds b = cloudRenderer.bounds;
+            cloudRadius = Mathf.Max(b.extents.x, b.extents.z);
+            position = new Vector3(b.center.x, b.max.y, b.center.z);
+            return true;
+        }
+
+        position = blossomIsle.transform.position;
+        return true;
+    }
+
+    private void AttachRider(AnimalRider rider)
+    {
+        if (_rider == rider) return;
+        if (_rider != null) _rider.RideStateChanged -= HandleRideStateChanged;
+        _rider = rider;
+        if (_rider != null) _rider.RideStateChanged += HandleRideStateChanged;
+    }
+
+    private void HandleRideStateChanged(bool riding)
+    {
+        if (!riding) ResetState();
+    }
+
+    private void ResetState()
+    {
+        if (_rider != null)
+        {
+            _rider.RideStateChanged -= HandleRideStateChanged;
+            if (_rider.Driver == (IRideDriver)this) _rider.Driver = null;
+            _rider.IgnoreFlightBounds = false;
+            _rider.DismountLocked = false;
+        }
+        _rider = null;
+        State = TravelState.InGarden;
+    }
+}

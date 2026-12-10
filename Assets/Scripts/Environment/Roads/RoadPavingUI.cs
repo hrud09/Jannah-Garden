@@ -30,8 +30,9 @@ public class RoadPavingUI : MonoBehaviour
 
     [Header("Step 2 — lay")]
     [SerializeField] private GameObject layGroup;
+    [SerializeField] private RectTransform colorTray;
+    [SerializeField] private Button colorButtonTemplate;
     [SerializeField] private Button layButton;
-    [SerializeField] private Button liftButton;
     [SerializeField] private Button undoButton;
     [SerializeField] private Button rotateLeftButton;
     [SerializeField] private Button rotateRightButton;
@@ -43,18 +44,20 @@ public class RoadPavingUI : MonoBehaviour
     [SerializeField] private float rotateStep = 15f;
 
     private readonly List<Button> _tileButtons = new List<Button>();
+    private readonly List<(int colorIndex, Button button)> _colorButtons = new List<(int, Button)>();
     private bool _built;
+    private bool _colorsBuilt;
 
     private void Awake()
     {
         if (controller == null) controller = RoadPavingController.Instance;
         if (panelRoot != null) panelRoot.SetActive(false);
         if (tileButtonTemplate != null) tileButtonTemplate.gameObject.SetActive(false);
+        if (colorButtonTemplate != null) colorButtonTemplate.gameObject.SetActive(false);
 
         Bind(openButton, Open);
         Bind(closeButton, Close);
         Bind(layButton, () => controller.LayTile());
-        Bind(liftButton, () => controller.LiftTileUnderCrosshair());
         Bind(undoButton, () => controller.UndoLastTile());
         Bind(changeTileButton, () => controller.BackToChoosing());
         Bind(rotateLeftButton, () => controller.NudgeYaw(-rotateStep));
@@ -86,6 +89,7 @@ public class RoadPavingUI : MonoBehaviour
         if (controller == null) controller = RoadPavingController.Instance;
         if (controller == null) return;
         BuildTileTray();
+        BuildColorTray();
         if (panelRoot != null) panelRoot.SetActive(true);
         GameSfx.Play(SoundEffect.PanelOpen);
         controller.Open();
@@ -130,6 +134,37 @@ public class RoadPavingUI : MonoBehaviour
         _built = true;
     }
 
+    private void BuildColorTray()
+    {
+        if (_colorsBuilt || colorTray == null || colorButtonTemplate == null) return;
+
+        // First swatch: Random Mix mode
+        AddColorButton(RoadTilePalette.RandomMixIndex, "Mix", new Color32(0xF0, 0xC4, 0x52, 0xFF));
+
+        for (int i = 0; i < RoadTilePalette.Count; i++)
+        {
+            AddColorButton(i, string.Empty, RoadTilePalette.ColorOf(i));
+        }
+
+        _colorsBuilt = true;
+    }
+
+    private void AddColorButton(int colorIndex, string label, Color swatchColor)
+    {
+        Button b = Instantiate(colorButtonTemplate, colorTray);
+        b.gameObject.SetActive(true);
+        b.gameObject.name = "Color " + RoadTilePalette.NameOf(colorIndex);
+
+        Image img = b.targetGraphic as Image ?? b.GetComponent<Image>();
+        if (img != null) img.color = swatchColor;
+
+        TMP_Text txt = b.GetComponentInChildren<TMP_Text>(true);
+        if (txt != null) txt.text = label;
+
+        b.onClick.AddListener(() => controller.ChooseColor(colorIndex));
+        _colorButtons.Add((colorIndex, b));
+    }
+
     // ─── Readouts ──────────────────────────────────────────────────────────────
 
     private void Refresh()
@@ -162,8 +197,17 @@ public class RoadPavingUI : MonoBehaviour
         RoadTileLayout layout = RoadPavingStore.Instance != null ? RoadPavingStore.Instance.Layout : null;
         if (layout == null) return;
 
-        Set(tileReadout, layout.NameOf(controller.TileType));
+        string colorName = RoadTilePalette.NameOf(controller.SelectedColorIndex);
+        Set(tileReadout, $"{layout.NameOf(controller.TileType)} · {colorName}");
         Set(costReadout, controller.TileCost.ToString());
+
+        int selectedColor = controller.SelectedColorIndex;
+        foreach (var entry in _colorButtons)
+        {
+            if (entry.button == null) continue;
+            bool isSelected = entry.colorIndex == selectedColor;
+            entry.button.transform.localScale = isSelected ? Vector3.one * 1.22f : Vector3.one * 0.92f;
+        }
 
         if (layButton != null) layButton.interactable = controller.CanLay;
         if (undoButton != null) undoButton.interactable = controller.CanUndo;

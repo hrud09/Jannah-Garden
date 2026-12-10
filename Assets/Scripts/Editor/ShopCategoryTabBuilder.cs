@@ -59,6 +59,27 @@ public static class ShopCategoryTabBuilder
             }
 
             var added = new List<ShopItemCategory>();
+            var removed = new List<ShopItemCategory>();
+
+            // Prune any tab whose category is no longer a valid shop or inventory category.
+            for (int i = manager.categoryTabs.Count - 1; i >= 0; i--)
+            {
+                CategoryTab t = manager.categoryTabs[i];
+                if (t == null)
+                {
+                    manager.categoryTabs.RemoveAt(i);
+                    continue;
+                }
+
+                bool valid = ShopTaxonomy.IsShopCategory(t.category)
+                    || System.Array.IndexOf(ShopTaxonomy.InventoryCategories, t.category) >= 0;
+                if (valid) continue;
+
+                if (t.tabButton != null) Object.DestroyImmediate(t.tabButton.gameObject);
+                if (t.categoryPanel != null) Object.DestroyImmediate(t.categoryPanel);
+                manager.categoryTabs.RemoveAt(i);
+                removed.Add(t.category);
+            }
 
             foreach (ShopItemCategory category in ShopTaxonomy.ShopCategories)
             {
@@ -79,7 +100,7 @@ public static class ShopCategoryTabBuilder
 
             RelabelTabs(manager);
 
-            if (added.Count > 0)
+            if (added.Count > 0 || removed.Count > 0)
             {
                 PrefabUtility.SaveAsPrefabAsset(root, ShopPrefabPath);
                 AssetDatabase.SaveAssets();
