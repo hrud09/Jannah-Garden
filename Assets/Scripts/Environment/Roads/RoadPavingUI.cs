@@ -90,10 +90,21 @@ public class RoadPavingUI : MonoBehaviour
     /// <summary>The tile type whose colour the popover is open for, or -1 when it is closed.</summary>
     private int _popoverTile = -1;
 
+    /// <summary>
+    /// Shows or hides everything this feature draws, and tells <see cref="BottomScreenUI"/> about it:
+    /// the tray and the laying bar both sit along the bottom edge, so while they are up a toast has to
+    /// come down from the top instead of rising into them.
+    /// </summary>
+    private void SetPavingRootActive(bool active)
+    {
+        if (pavingRoot != null) pavingRoot.SetActive(active);
+        BottomScreenUI.Set(this, active);
+    }
+
     private void Awake()
     {
         if (controller == null) controller = RoadPavingController.Instance;
-        if (pavingRoot != null) pavingRoot.SetActive(false);
+        if (pavingRoot != null) SetPavingRootActive(false);
         ParkOffScreen();
         if (tileCardTemplate != null) tileCardTemplate.gameObject.SetActive(false);
         if (swatchTemplate != null) swatchTemplate.gameObject.SetActive(false);
@@ -120,6 +131,7 @@ public class RoadPavingUI : MonoBehaviour
 
     private void OnDisable()
     {
+        BottomScreenUI.Release(this);
         if (controller == null) return;
         controller.ModeChanged -= OnModeChanged;
         controller.Readout -= Refresh;
@@ -137,7 +149,7 @@ public class RoadPavingUI : MonoBehaviour
         if (controller == null) return;
         BuildTileTray();
         BuildSwatches();
-        if (pavingRoot != null) pavingRoot.SetActive(true);
+        if (pavingRoot != null) SetPavingRootActive(true);
         ParkOffScreen();
         GameSfx.Play(SoundEffect.PanelOpen);
         controller.Open();
@@ -175,7 +187,7 @@ public class RoadPavingUI : MonoBehaviour
         {
             if (_hideRoot != null) StopCoroutine(_hideRoot);
             if (animate && isActiveAndEnabled) _hideRoot = StartCoroutine(HideRootAfterSlide());
-            else pavingRoot.SetActive(false);
+            else SetPavingRootActive(false);
         }
     }
 
@@ -183,7 +195,7 @@ public class RoadPavingUI : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(Mathf.Max(0.01f, slideSeconds));
         if (controller == null || controller.CurrentMode == RoadPavingController.Mode.Off)
-            if (pavingRoot != null) pavingRoot.SetActive(false);
+            if (pavingRoot != null) SetPavingRootActive(false);
         _hideRoot = null;
     }
 

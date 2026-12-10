@@ -1238,7 +1238,71 @@
         },
         {
             "key": "roads.paving.step_choose.hint",
-            "value": "Each stone costs Noor coins to lay."
+            "value": "Tap a stone to take it, or its colour dot to change how it looks."
+        },
+        {
+            "key": "roads.paving.change_hint",
+            "value": "Tap to change stone"
+        },
+        {
+            "key": "roads.paving.color.title",
+            "value": "{0} colour"
+        },
+        {
+            "key": "roads.paving.color.mix",
+            "value": "Mix"
+        },
+        {
+            "key": "roads.paving.color.natural",
+            "value": "Natural"
+        },
+        {
+            "key": "roads.paving.color.turquoise",
+            "value": "Turquoise"
+        },
+        {
+            "key": "roads.paving.color.terracotta",
+            "value": "Terracotta"
+        },
+        {
+            "key": "roads.paving.color.amber",
+            "value": "Amber"
+        },
+        {
+            "key": "roads.paving.color.emerald",
+            "value": "Emerald"
+        },
+        {
+            "key": "roads.paving.color.rose",
+            "value": "Rose"
+        },
+        {
+            "key": "roads.paving.color.sapphire",
+            "value": "Sapphire"
+        },
+        {
+            "key": "roads.paving.color.amethyst",
+            "value": "Amethyst"
+        },
+        {
+            "key": "roads.paving.color.coral",
+            "value": "Coral"
+        },
+        {
+            "key": "roads.paving.color.jade",
+            "value": "Jade"
+        },
+        {
+            "key": "roads.paving.color.azure",
+            "value": "Azure"
+        },
+        {
+            "key": "roads.paving.color.marigold",
+            "value": "Marigold"
+        },
+        {
+            "key": "roads.paving.color.crimson",
+            "value": "Crimson"
         },
         {
             "key": "roads.paving.step_lay.title",

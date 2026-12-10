@@ -612,6 +612,12 @@ MonoBehaviour:
   - Round
   - Hexagon
   - Flagstone
+  tileIcons:
+  - {fileID: 21300000, guid: c1cda1f7af9dc2449a0e30973c9365bd, type: 3}
+  - {fileID: 21300000, guid: f7093bae30840974c91b925426c70009, type: 3}
+  - {fileID: 21300000, guid: dc50a566cfe720c47aeb8d11465e761d, type: 3}
+  - {fileID: 21300000, guid: f13bd8cf33d83264aa13b01d306aa736, type: 3}
+  - {fileID: 21300000, guid: b26bd7e3b59c8a244bc4795309664c85, type: 3}
   tileCosts: 080000000a000000090000000e0000000b000000
   defaultTileCost: 12
   handTileLimit: 6000

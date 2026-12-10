@@ -1292,6 +1292,9 @@ public class GameOnboardingManager : MonoBehaviour
     private void SetInstructionPanelVisible(bool show)
     {
         IsInstructionPanelVisible = show;
+        // The panel sits across the bottom of the screen: while it is up, toasts arrive from the
+        // top instead of landing behind it.
+        BottomScreenUI.Set(this, show);
         if (instructionPanel == null) return;
 
         CaptureInstructionPanelShownPosIfNeeded();
