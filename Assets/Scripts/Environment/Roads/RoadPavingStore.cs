@@ -85,6 +85,16 @@ public class PavedTile
 public class RoadPavingSaveData
 {
     public List<PavedTile> tiles = new List<PavedTile>();
+
+    /// <summary>
+    /// The colour the player last chose for each tile type, indexed by tile type. A stone keeps the
+    /// colour they picked for it, so the flagstones stay terracotta and the hexagons stay turquoise
+    /// without them setting it again every time they open the tray.
+    ///
+    /// <para>Empty or short for a save written before per-tile colour; missing entries read as
+    /// <see cref="RoadTilePalette.RandomMixIndex"/>, which is where the panel started anyway.</para>
+    /// </summary>
+    public List<int> tileColors = new List<int>();
 }
 
 /// <summary>
@@ -293,6 +303,36 @@ public class RoadPavingStore : MonoBehaviour
         return found;
     }
 
+    // ─── Per-tile colour ───────────────────────────────────────────────────────
+
+    /// <summary>The colour chosen for this tile type, or Mix if they have not chosen one.</summary>
+    public int GetTileColor(int tileType)
+    {
+        if (tileType < 0 || _data.tileColors == null || tileType >= _data.tileColors.Count)
+            return RoadTilePalette.RandomMixIndex;
+        int c = _data.tileColors[tileType];
+        if (c == RoadTilePalette.RandomMixIndex) return c;
+        return c >= 0 && c < RoadTilePalette.Count ? c : RoadTilePalette.RandomMixIndex;
+    }
+
+    /// <summary>Remembers the colour for this tile type and queues it for the save file.</summary>
+    public void SetTileColor(int tileType, int colorIndex)
+    {
+        if (tileType < 0) return;
+        if (colorIndex != RoadTilePalette.RandomMixIndex &&
+            (colorIndex < 0 || colorIndex >= RoadTilePalette.Count))
+            return;
+
+        if (_data.tileColors == null) _data.tileColors = new List<int>();
+        while (_data.tileColors.Count <= tileType) _data.tileColors.Add(RoadTilePalette.RandomMixIndex);
+        if (_data.tileColors[tileType] == colorIndex) return;
+
+        _data.tileColors[tileType] = colorIndex;
+        // Only the choice changed, not a tile on the ground: no chunk rebuild, just a delayed write.
+        _savePending = true;
+        _nextSave = Time.unscaledTime + 2f;
+    }
+
     public PavedTile TileAt(int index) => index >= 0 && index < _data.tiles.Count ? _data.tiles[index] : null;
 
     private static Vector2Int Cell(Vector2 p) =>
@@ -348,6 +388,8 @@ public class RoadPavingStore : MonoBehaviour
     {
         _data.tiles.Clear();
         if (saved.tiles != null) _data.tiles.AddRange(saved.tiles);
+        _data.tileColors.Clear();
+        if (saved.tileColors != null) _data.tileColors.AddRange(saved.tileColors);
         Reindex();
         _chunksDirty = true;
         Changed?.Invoke();

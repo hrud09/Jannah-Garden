@@ -39,6 +39,30 @@ public class RoadPavingController : MonoBehaviour
     [SerializeField] private Color ghostSnappedTint = new Color(1f, 0.86f, 0.45f, 0.75f);
     [SerializeField] private Color ghostBlockedTint = new Color(0.95f, 0.42f, 0.38f, 0.55f);
 
+    [Header("Aim")]
+    [Tooltip("Where the stone is aimed, relative to the crosshair, in canvas pixels (1920x1080). " +
+             "Raised above the crosshair so the ghost sits clear of the laying bar along the bottom " +
+             "of the screen, where the ground nearest the player is drawn.")]
+    [SerializeField] private Vector2 aimScreenOffset = new Vector2(0f, 90f);
+
+    [Header("Camera")]
+    [Tooltip("Tip the camera down by this many degrees while laying. The camera is parented level " +
+             "with the player and never pitches on its own, so without this the ground the player is " +
+             "paving is only ever at the very bottom of the screen.")]
+    [Range(0f, 45f)]
+    [SerializeField] private float layingCameraPitch = 20f;
+
+    [Tooltip("Metres the camera rises while laying, so the tilt looks over the player rather than into " +
+             "the ground at their feet.")]
+    [SerializeField] private float layingCameraLift = 0.35f;
+
+    [Tooltip("Metres the camera draws back while laying. Zero on a first-person rig; raise it if the " +
+             "player's own model comes into shot.")]
+    [SerializeField] private float layingCameraPullBack = 0f;
+
+    [Tooltip("Seconds the camera takes to tip down and back up again.")]
+    [SerializeField] private float cameraEaseSeconds = 0.3f;
+
     [Header("Rules")]
     [Tooltip("How far from the player a stone may be laid, metres.")]
     [SerializeField] private float reach = 14f;
@@ -60,6 +84,14 @@ public class RoadPavingController : MonoBehaviour
     private MeshFilter _ghostFilter;
     private MeshRenderer _ghostRenderer;
     private MaterialPropertyBlock _block;
+    private Canvas _canvas;
+
+    /// <summary>The camera's resting place, captured the first time it is tipped down for laying.</summary>
+    private Transform _camRig;
+    private Vector3 _camRestPosition;
+    private Quaternion _camRestRotation;
+    private bool _camCaptured;
+    private Coroutine _camMove;
 
     private int _tileType;
     private int _selectedColorIndex = RoadTilePalette.RandomMixIndex;
@@ -72,10 +104,17 @@ public class RoadPavingController : MonoBehaviour
     /// <summary>The last stone laid, so it can be lifted again for nothing.</summary>
     private PavedTile _lastLaid;
 
+    /// <summary>Raised when a tile type's colour changes, so the tray can re-tint that card.</summary>
+    public event Action<int> TileColorChanged;
+
     public Mode CurrentMode => _mode;
     public Block BlockReason => _why;
     public int TileType => _tileType;
     public int SelectedColorIndex => _selectedColorIndex;
+
+    /// <summary>The colour remembered for a tile type — what its tray card is tinted with.</summary>
+    public int ColorOfTile(int tileType) =>
+        Store != null ? Store.GetTileColor(tileType) : RoadTilePalette.RandomMixIndex;
     public int ActiveColorIndex =>
         _selectedColorIndex == RoadTilePalette.RandomMixIndex ? _nextRandomColorIndex : _selectedColorIndex;
     public bool CanUndo => _lastLaid != null;
@@ -111,8 +150,17 @@ public class RoadPavingController : MonoBehaviour
         _nextRandomColorIndex = RoadTilePalette.PickRandomColorful();
     }
 
+    private void Start()
+    {
+        // The store loads its save in Awake; read the stone's remembered colour once that has landed.
+        _selectedColorIndex = ColorOfTile(_tileType);
+    }
+
     private void OnDestroy()
     {
+        // Never leave the camera tipped: this object can go away mid-session on a scene change.
+        if (_camCaptured && _camRig != null)
+            _camRig.SetLocalPositionAndRotation(_camRestPosition, _camRestRotation);
         if (Instance == this) Instance = null;
     }
 
@@ -142,22 +190,41 @@ public class RoadPavingController : MonoBehaviour
     {
         if (Layout == null || tileType < 0 || tileType >= Layout.TileTypeCount) return;
         _tileType = tileType;
+        // The stone carries its own colour: whatever they last chose for this one is what they get,
+        // so picking a stone twice never quietly lays a different road than the first time.
+        _selectedColorIndex = ColorOfTile(tileType);
+        if (_selectedColorIndex == RoadTilePalette.RandomMixIndex)
+            _nextRandomColorIndex = RoadTilePalette.PickRandomColorful(_nextRandomColorIndex);
         GameSfx.Play(SoundEffect.ItemSelect);
         BuildGhost();
         SetMode(Mode.Laying);
         Readout?.Invoke();
     }
 
-    /// <summary>Chooses the tile color swatch, or <see cref="RoadTilePalette.RandomMixIndex"/> for random mix.</summary>
-    public void ChooseColor(int colorIndex)
+    /// <summary>Chooses the colour of the stone in hand, or <see cref="RoadTilePalette.RandomMixIndex"/>
+    /// for a random mix. Shorthand for <see cref="ChooseColorFor"/> on the current tile.</summary>
+    public void ChooseColor(int colorIndex) => ChooseColorFor(_tileType, colorIndex);
+
+    /// <summary>
+    /// Chooses the colour of one tile type and remembers it. Called from the tray, where a card may be
+    /// recoloured without being the stone in hand, and from the laying step for the stone in hand.
+    /// </summary>
+    public void ChooseColorFor(int tileType, int colorIndex)
     {
         if (colorIndex != RoadTilePalette.RandomMixIndex &&
             (colorIndex < 0 || colorIndex >= RoadTilePalette.Count))
             return;
-        _selectedColorIndex = colorIndex;
-        if (_selectedColorIndex == RoadTilePalette.RandomMixIndex)
-            _nextRandomColorIndex = RoadTilePalette.PickRandomColorful(_nextRandomColorIndex);
+        if (Store == null || tileType < 0) return;
+
+        Store.SetTileColor(tileType, colorIndex);
+        if (tileType == _tileType)
+        {
+            _selectedColorIndex = colorIndex;
+            if (_selectedColorIndex == RoadTilePalette.RandomMixIndex)
+                _nextRandomColorIndex = RoadTilePalette.PickRandomColorful(_nextRandomColorIndex);
+        }
         GameSfx.Play(SoundEffect.ItemSelect);
+        TileColorChanged?.Invoke(tileType);
         Readout?.Invoke();
     }
 
@@ -173,8 +240,81 @@ public class RoadPavingController : MonoBehaviour
     {
         if (_mode == mode) return;
         _mode = mode;
+        TipCamera(mode == Mode.Laying);
         ModeChanged?.Invoke(mode);
         Readout?.Invoke();
+    }
+
+    // ─── Camera ────────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Tips the camera down to look at the ground while the player is laying, and puts it back when
+    /// they stop.
+    ///
+    /// <para>The camera is a plain child of the player with no pitch of its own, so straight ahead is
+    /// level with the player's eyes and the ground they are paving is squeezed into the bottom of the
+    /// frame — behind the laying bar. Tipping it down is what makes the stone they are placing
+    /// something they can actually look at.</para>
+    ///
+    /// <para>It only ever writes the camera's local transform, and it restores the exact values it
+    /// captured, so a rig that is moved by something else — photo mode, a ride — is handed back
+    /// unchanged rather than snapped to a remembered pose.</para>
+    /// </summary>
+    private void TipCamera(bool down)
+    {
+        if (layingCameraPitch <= 0f && layingCameraLift <= 0f && layingCameraPullBack <= 0f) return;
+
+        if (_camRig == null)
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            _camRig = cam.transform;
+        }
+
+        if (!_camCaptured)
+        {
+            if (!down) return;
+            _camRestPosition = _camRig.localPosition;
+            _camRestRotation = _camRig.localRotation;
+            _camCaptured = true;
+        }
+
+        Vector3 targetPos = _camRestPosition
+                            + Vector3.up * (down ? layingCameraLift : 0f)
+                            + Vector3.back * (down ? layingCameraPullBack : 0f);
+        Quaternion targetRot = down
+            ? _camRestRotation * Quaternion.Euler(layingCameraPitch, 0f, 0f)
+            : _camRestRotation;
+
+        if (_camMove != null) StopCoroutine(_camMove);
+        if (!isActiveAndEnabled)
+        {
+            _camRig.SetLocalPositionAndRotation(targetPos, targetRot);
+            if (!down) _camCaptured = false;
+            return;
+        }
+        _camMove = StartCoroutine(EaseCamera(targetPos, targetRot, !down));
+    }
+
+    private System.Collections.IEnumerator EaseCamera(Vector3 toPos, Quaternion toRot, bool releaseAfter)
+    {
+        Vector3 fromPos = _camRig.localPosition;
+        Quaternion fromRot = _camRig.localRotation;
+        float seconds = Mathf.Max(0.01f, cameraEaseSeconds);
+
+        for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+        {
+            float k = Mathf.Clamp01(t / seconds);
+            k = 1f - Mathf.Pow(1f - k, 3f); // ease out: quick to tip, gentle to settle
+            _camRig.SetLocalPositionAndRotation(Vector3.Lerp(fromPos, toPos, k),
+                                                Quaternion.Slerp(fromRot, toRot, k));
+            yield return null;
+        }
+
+        _camRig.SetLocalPositionAndRotation(toPos, toRot);
+        _camMove = null;
+        // Back at rest: forget the pose, so the next tip captures wherever the camera then lives.
+        if (releaseAfter) _camCaptured = false;
     }
 
     // ─── Laying ────────────────────────────────────────────────────────────────
@@ -192,7 +332,7 @@ public class RoadPavingController : MonoBehaviour
         _fitValid = false;
         _why = Block.None;
 
-        if (!RaycastGround(crosshairRect.position, out Vector3 hit))
+        if (!RaycastGround(AimScreenPoint(), out Vector3 hit))
         {
             _ghost.SetActive(false);
             _why = Block.OffTerrain;
@@ -232,6 +372,23 @@ public class RoadPavingController : MonoBehaviour
         }
 
         Readout?.Invoke();
+    }
+
+    /// <summary>
+    /// The screen point the stone is aimed at: the crosshair, lifted by <see cref="aimScreenOffset"/>.
+    ///
+    /// <para>The offset is authored in canvas pixels so it means the same thing on every screen, and is
+    /// scaled here by the canvas's own scale factor rather than by the screen height, which is what
+    /// keeps the ghost the same distance above the laying bar on a tall phone and a tablet alike.</para>
+    /// </summary>
+    private Vector2 AimScreenPoint()
+    {
+        Vector2 point = crosshairRect.position;
+        if (aimScreenOffset == Vector2.zero) return point;
+
+        if (_canvas == null) _canvas = crosshairRect.GetComponentInParent<Canvas>();
+        float scale = _canvas != null ? _canvas.scaleFactor : 1f;
+        return point + aimScreenOffset * scale;
     }
 
     /// <summary>Where a stone centred here sits: on the terrain, raised by the layout's lift.</summary>

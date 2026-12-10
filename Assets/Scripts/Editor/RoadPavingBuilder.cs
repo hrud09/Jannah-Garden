@@ -1,4 +1,4 @@
-﻿using TMPro;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -25,9 +25,18 @@ public static class RoadPavingBuilder
     private const string FontPath = "Assets/Packs and Plugins/GUI-CasualFantasy/ResourcesData/Fonts/TMP_LINESeedSans.asset";
 
     /// <summary>Panel size, and where its rows start below the title, hint and status line.</summary>
-    private const float PanelWidth = 780f;
-    private const float PanelHeight = 435f;
+    private const float PanelWidth = 840f;
+    private const float PanelHeight = 452f;
     private const float ContentTop = 164f;
+
+    /// <summary>
+    /// The laying bar: full width, pinned to the bottom. Tall enough for a thumb-sized Lay button and
+    /// no taller — every pixel of it is ground the player cannot see while they pave.
+    /// </summary>
+    private const float BarHeight = 150f;
+
+    /// <summary>One stone's card in the tray. Tall enough for a picture, a name, a colour and a price.</summary>
+    private static readonly Vector2 CardSize = new Vector2(168f, 236f);
 
     /// <summary>
     /// Where the button that opens paving goes: beside the shop button, on its left. It is parented
@@ -42,6 +51,7 @@ public static class RoadPavingBuilder
     private static readonly Color Cream = new Color32(0xFA, 0xF6, 0xEE, 0xFF);
     private static readonly Color Gold = new Color32(0xD4, 0xA5, 0x50, 0xFF);
     private static readonly Color Muted = new Color32(0xC9, 0xC2, 0xB2, 0xFF);
+    private static readonly Color Ink = new Color32(0x2B, 0x3A, 0x33, 0xFF);
 
     private static TMP_FontAsset _font;
 
@@ -74,6 +84,11 @@ public static class RoadPavingBuilder
             EditorUtility.SetDirty(layout);
         }
 
+        // The cards are pictures of the stones, so a layout with no icons has nothing to show. Bake
+        // them here rather than leaving the first run looking broken until someone finds the menu item.
+        if (layout.tileIcons == null || layout.tileIcons.Length < layout.TileTypeCount)
+            RoadTileIconBaker.Bake(layout);
+
         _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
 
         Material ghostMat = EnsureMaterial(GhostMaterialPath);
@@ -89,10 +104,10 @@ public static class RoadPavingBuilder
         RoadPavingStore store = EnsureStore(roads, layout);
         RoadPavingController controller = EnsureController(roads.gameObject, ghostMat);
 
-        GameObject panel = BuildPanel(popUp, out RoadPavingUI ui);
+        GameObject paving = BuildPanel(popUp, out RoadPavingUI ui);
         Button open = BuildOpenButton(buttons);
 
-        WireUI(ui, controller, panel, open);
+        WireUI(ui, controller, paving, open);
 
         EditorUtility.SetDirty(store);
         EditorUtility.SetDirty(controller);
@@ -151,10 +166,17 @@ public static class RoadPavingBuilder
         hostRt.SetParent(popUp, false);
         Stretch(hostRt);
 
+        // Panel and bar hang off a container of their own, which is what gets switched off when the
+        // feature closes. The host above it stays on so its coroutines — the slides — can still run.
+        var paving = new GameObject("Paving", typeof(RectTransform));
+        var pavingRt = (RectTransform)paving.transform;
+        pavingRt.SetParent(hostRt, false);
+        Stretch(pavingRt);
+
         var root = new GameObject("Road Paving Panel", typeof(RectTransform), typeof(CanvasRenderer),
                                   typeof(Image));
         var rt = (RectTransform)root.transform;
-        rt.SetParent(hostRt, false);
+        rt.SetParent(pavingRt, false);
         rt.anchorMin = new Vector2(0.5f, 0f);
         rt.anchorMax = new Vector2(0.5f, 0f);
         rt.pivot = new Vector2(0.5f, 0f);
@@ -175,68 +197,81 @@ public static class RoadPavingBuilder
         // Narrower than the rows below it so its top corner stays clear of the close button.
         TMP_Text hint = Text(rt, "Hint", 20f, 0f, 70f, new Vector2(600f, 52f), Cream);
         hint.textWrappingMode = TextWrappingModes.Normal;
-        TMP_Text status = Text(rt, "Status", 19f, 0f, 126f, new Vector2(660f, 28f), Muted);
+
 
         // Tucked into the top-right corner, clear of the title (280 either side of centre) and of the
         // hint below it (300 either side).
         Button close = CircleButton(rt, "Close", "jg_btn_circle_clay", 345f, 18f, 50f, "X");
 
-        // Step 1 — choose a stone
-        var choose = Group(rt, "Choose Step");
-        // Sat in the middle of the space below the hint, rather than against the top of it: this step
-        // has one row where the laying step has three, and hugging the top left the panel bottom-heavy.
-        var tray = Row(choose, "Tile Tray", ContentTop + 26f, new Vector2(720f, 130f));
-        Button tileTemplate = TileCard(tray);
+        // Step 1 — the tray. One scrolling row of cards: a picture of the stone, its name, the colour
+        // it will be laid in, and its price. The tray scrolls because five stones at a size worth
+        // tapping are wider than the panel, and a row that shrinks to fit is a row of thumbnails.
+        RectTransform tray = CardTray(rt, ContentTop - 4f, new Vector2(772f, CardSize.y + 18f));
+        RoadTileCard cardTemplate = TileCard(tray);
 
-        // Step 2 — lay it. Four rows: stone/cost, color swatches, Lay/Undo, and Change stone.
-        var lay = Group(rt, "Lay Step");
-        Button rotL = CircleButton(lay, "Rotate Left", "jg_btn_circle_sage", -300f, ContentTop, 54f, "<");
-        TMP_Text tileName = Text(lay, "Tile Name", 24f, -60f, ContentTop + 8f, new Vector2(340f, 36f), Cream);
-        TMP_Text cost = CostRow(lay, "Cost", 26f, 28f, 175f, ContentTop + 8f, new Vector2(140f, 36f));
-        Button rotR = CircleButton(lay, "Rotate Right", "jg_btn_circle_sage", 300f, ContentTop, 54f, ">");
+        // The colour picker. Built after the tray so it draws over it, and parented to the panel rather
+        // than to a card: one picker moved to the card that asked for it, instead of five that have to
+        // be kept in step with each other.
+        Button scrim = PopoverScrim(rt);
+        RectTransform popover = ColorPopover(rt, out TMP_Text popoverTitle, out RectTransform grid);
+        Button swatchTemplate = ColorSwatchTemplate(grid);
 
-        var colorTray = Row(lay, "Color Tray", ContentTop + 60f, new Vector2(720f, 44f));
-        colorTray.GetComponent<HorizontalLayoutGroup>().spacing = 8f;
-        Button colorTemplate = ColorSwatchTemplate(colorTray);
+        // Step 2 — the laying bar. The panel above slides away the moment a stone is chosen and this
+        // takes its place: everything the player needs while laying, in 150 pixels along the bottom,
+        // leaving the rest of the screen for the thing they are actually doing.
+        RectTransform bar = LayBar(pavingRt, out TMP_Text status);
 
-        Button layBtn = WideButton(lay, "Lay", "jg_btn_green", -107f, ContentTop + 114f, new Vector2(224f, 68f), "Lay");
-        Button undo = WideButton(lay, "Undo", "jg_btn_sage", 124f, ContentTop + 118f, new Vector2(190f, 60f), "Undo");
-
-        Button change = WideButton(lay, "Change Tile", "jg_btn_sage", 0f, ContentTop + 196f,
-                                   new Vector2(300f, 50f), "Change stone");
+        Button change = TileChip(bar, -560f, 20f, out Image chipIcon, out TMP_Text tileName,
+                                 out TMP_Text changeHint);
+        Button rotL = CircleButton(bar, "Rotate Left", "jg_btn_circle_sage", -250f, 37f, 76f, "<");
+        Button layBtn = WideButton(bar, "Lay", "jg_btn_green", 0f, 32f, new Vector2(300f, 86f), "Lay");
+        Button rotR = CircleButton(bar, "Rotate Right", "jg_btn_circle_sage", 250f, 37f, 76f, ">");
+        Button undo = WideButton(bar, "Undo", "jg_btn_sage", 470f, 42f, new Vector2(190f, 66f), "Undo");
+        TMP_Text cost = CostRow(bar, "Cost", 26f, 28f, 700f, 56f, new Vector2(170f, 36f));
 
         var so = new SerializedObject(ui);
-        Set(so, "panelRoot", root);
+        Set(so, "pavingRoot", paving);
+        Set(so, "panelRect", rt);
+        Set(so, "layBar", bar);
         Set(so, "closeButton", close);
         Set(so, "stepTitle", title);
         Set(so, "stepHint", hint);
         Set(so, "statusText", status);
 
-        Set(so, "chooseGroup", choose.gameObject);
         Set(so, "tileTray", tray);
-        Set(so, "tileButtonTemplate", tileTemplate);
+        Set(so, "tileCardTemplate", cardTemplate);
 
-        Set(so, "layGroup", lay.gameObject);
-        Set(so, "colorTray", colorTray);
-        Set(so, "colorButtonTemplate", colorTemplate);
+        Set(so, "colorPopover", popover);
+        Set(so, "popoverScrim", scrim);
+        Set(so, "popoverTitle", popoverTitle);
+        Set(so, "swatchGrid", grid);
+        Set(so, "swatchTemplate", swatchTemplate);
+
         Set(so, "layButton", layBtn);
         Set(so, "undoButton", undo);
         Set(so, "rotateLeftButton", rotL);
         Set(so, "rotateRightButton", rotR);
         Set(so, "changeTileButton", change);
+        Set(so, "chipIcon", chipIcon);
+        Set(so, "changeHint", changeHint);
         Set(so, "tileReadout", tileName);
         Set(so, "costReadout", cost);
         so.ApplyModifiedProperties();
 
-        // The panel opens on the stone tray, so that is the step left switched on. Without this both
-        // steps sit active in the saved scene and anything that shows the panel without running the
-        // UI's refresh first — a design capture, say — draws them on top of each other.
-        choose.gameObject.SetActive(true);
-        lay.gameObject.SetActive(false);
+        // Saved where they are designed to sit, not parked off the bottom edge: the UI drops both below
+        // the screen in Awake before anything can see them, so the saved pose costs nothing at runtime
+        // and is what a design capture needs in order to show the layout at all.
+        rt.anchoredPosition = new Vector2(0f, 24f);
+        bar.anchoredPosition = Vector2.zero;
 
-        root.SetActive(false);
+        // Left switched on and in place in the saved scene. The UI switches it off and drops both
+        // pieces below the screen in Awake, before the first frame is drawn, so this costs the player
+        // nothing — and it is the difference between a design capture that shows the panel and one
+        // that shows an empty HUD.
+        paving.SetActive(true);
+
         Undo.RegisterCreatedObjectUndo(host, "Add Road Paving");
-        return root;
+        return paving;
     }
 
     private static Button BuildOpenButton(Transform buttons)
@@ -296,11 +331,11 @@ public static class RoadPavingBuilder
         return null;
     }
 
-    private static void WireUI(RoadPavingUI ui, RoadPavingController controller, GameObject panel, Button open)
+    private static void WireUI(RoadPavingUI ui, RoadPavingController controller, GameObject paving, Button open)
     {
         var so = new SerializedObject(ui);
         Set(so, "controller", controller);
-        Set(so, "panelRoot", panel);
+        Set(so, "pavingRoot", paving);
         Set(so, "openButton", open);
         so.ApplyModifiedProperties();
     }
@@ -321,31 +356,71 @@ public static class RoadPavingBuilder
         return rt;
     }
 
-    private static RectTransform Row(RectTransform parent, string name, float fromTop, Vector2 size)
+    /// <summary>
+    /// The scrolling row the stone cards sit in. Scrolls sideways only: a tray that could also drift
+    /// up and down would fight the panel it lives in every time a thumb slipped.
+    /// </summary>
+    private static RectTransform CardTray(RectTransform parent, float fromTop, Vector2 size)
     {
-        var go = new GameObject(name, typeof(RectTransform), typeof(HorizontalLayoutGroup));
-        var rt = (RectTransform)go.transform;
-        rt.SetParent(parent, false);
-        PlaceFromTop(rt, 0f, fromTop, size);
+        var viewGo = new GameObject("Tile Tray Viewport", typeof(RectTransform), typeof(CanvasRenderer),
+                                    typeof(Image), typeof(RectMask2D), typeof(ScrollRect));
+        var viewRt = (RectTransform)viewGo.transform;
+        viewRt.SetParent(parent, false);
+        PlaceFromTop(viewRt, 0f, fromTop, size);
 
-        var layout = go.GetComponent<HorizontalLayoutGroup>();
-        layout.spacing = 12f;
-        layout.childAlignment = TextAnchor.MiddleCenter;
-        layout.childForceExpandWidth = false;
-        layout.childForceExpandHeight = false;
-        layout.childControlWidth = false;
-        layout.childControlHeight = false;
-        return rt;
+        // Invisible, but a raycast target: without one the drag never reaches the scroll rect in the
+        // gaps between cards, and the tray only scrolls when the thumb starts on a card.
+        var backing = viewGo.GetComponent<Image>();
+        backing.color = new Color(1f, 1f, 1f, 0f);
+
+        var contentGo = new GameObject("Tile Tray", typeof(RectTransform), typeof(HorizontalLayoutGroup),
+                                       typeof(ContentSizeFitter));
+        var contentRt = (RectTransform)contentGo.transform;
+        contentRt.SetParent(viewRt, false);
+        contentRt.anchorMin = new Vector2(0f, 0.5f);
+        contentRt.anchorMax = new Vector2(0f, 0.5f);
+        contentRt.pivot = new Vector2(0f, 0.5f);
+        contentRt.anchoredPosition = Vector2.zero;
+        contentRt.sizeDelta = new Vector2(0f, size.y);
+
+        var hlg = contentGo.GetComponent<HorizontalLayoutGroup>();
+        hlg.spacing = 16f;
+        hlg.padding = new RectOffset(14, 14, 0, 0);
+        hlg.childAlignment = TextAnchor.MiddleLeft;
+        hlg.childForceExpandWidth = false;
+        hlg.childForceExpandHeight = false;
+        hlg.childControlWidth = false;
+        hlg.childControlHeight = false;
+
+        var fitter = contentGo.GetComponent<ContentSizeFitter>();
+        fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        fitter.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
+
+        var scroll = viewGo.GetComponent<ScrollRect>();
+        scroll.content = contentRt;
+        scroll.viewport = viewRt;
+        scroll.horizontal = true;
+        scroll.vertical = false;
+        scroll.movementType = ScrollRect.MovementType.Elastic;
+        scroll.elasticity = 0.1f;
+        scroll.inertia = true;
+        scroll.decelerationRate = 0.12f;
+        scroll.scrollSensitivity = 24f;
+
+        return contentRt;
     }
 
-    /// <summary>The template one tile card is cloned from. Left inactive; the UI clones it per tile.</summary>
-    private static Button TileCard(RectTransform tray)
+    /// <summary>
+    /// The template one tile card is cloned from: a picture of the stone, its name, the colour it is
+    /// laid in, and its price. Left inactive; the UI clones it per tile.
+    /// </summary>
+    private static RoadTileCard TileCard(RectTransform tray)
     {
         var go = new GameObject("Tile Card Template", typeof(RectTransform), typeof(CanvasRenderer),
-                                typeof(Image), typeof(Button));
+                                typeof(Image), typeof(Button), typeof(RoadTileCard));
         var rt = (RectTransform)go.transform;
         rt.SetParent(tray, false);
-        rt.sizeDelta = new Vector2(132f, 118f);
+        rt.sizeDelta = CardSize;
 
         var img = go.GetComponent<Image>();
         img.sprite = Kit("jg_card_sage");
@@ -354,38 +429,269 @@ public static class RoadPavingBuilder
         var button = go.GetComponent<Button>();
         button.targetGraphic = img;
 
-        // The UI fills these in order: the first label is the stone's name, the second its price.
-        TMP_Text name = Text(rt, "Name", 19f, 0f, 10f, new Vector2(124f, 48f), Cream);
+        // A sunken well for the picture, so the stone reads as something sitting in the card rather
+        // than printed on it — the same trick the shop's item cards use.
+        var well = Panel(rt, "Icon Well", "jg_inset", 0f, 12f, new Vector2(140f, 104f));
+        var icon = new GameObject("Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var iconRt = (RectTransform)icon.transform;
+        iconRt.SetParent(well, false);
+        iconRt.anchorMin = iconRt.anchorMax = iconRt.pivot = new Vector2(0.5f, 0.5f);
+        iconRt.anchoredPosition = Vector2.zero;
+        iconRt.sizeDelta = new Vector2(92f, 92f);
+        var iconImg = icon.GetComponent<Image>();
+        iconImg.preserveAspect = true;
+        iconImg.raycastTarget = false;
+
+        TMP_Text name = Text(rt, "Name", 20f, 0f, 124f, new Vector2(156f, 32f), Cream);
         name.textWrappingMode = TextWrappingModes.Normal;
-        // Grows downward into the gap above the price rather than spilling over the card's top edge,
-        // which is what a centred two-line name did to the longest of them.
         name.alignment = TextAlignmentOptions.Top;
-        CostRow(rt, "Cost", 22f, 24f, 0f, 74f, new Vector2(124f, 30f));
+
+        // The colour control: a chip the size of a thumb, not a dot the size of a full stop. It opens
+        // the picker rather than cycling, so a colour is never changed by a tap meant for the card.
+        var chipGo = new GameObject("Color Chip", typeof(RectTransform), typeof(CanvasRenderer),
+                                    typeof(Image), typeof(Button));
+        var chipRt = (RectTransform)chipGo.transform;
+        chipRt.SetParent(rt, false);
+        PlaceFromTop(chipRt, 0f, 158f, new Vector2(144f, 44f));
+        var chipImg = chipGo.GetComponent<Image>();
+        chipImg.sprite = Kit("jg_btn_cream");
+        chipImg.type = Image.Type.Sliced;
+        var chipButton = chipGo.GetComponent<Button>();
+        chipButton.targetGraphic = chipImg;
+
+        Image dot = Dot(chipRt, "Dot", -48f, 26f);
+        TMP_Text colorName = Text(chipRt, "Color Name", 16f, 14f, 11f, new Vector2(94f, 24f), Ink);
+
+        TMP_Text cost = CostRow(rt, "Cost", 22f, 24f, 0f, 200f, new Vector2(144f, 30f));
+
+        // Selected state: a gold rim and a check, both at once. Either alone fails somebody — the rim
+        // on a dim phone outdoors, the colour on a colourblind player.
+        var frame = Panel(rt, "Selected Frame", "jg_frame_window_thick", 0f, -6f, CardSize + new Vector2(12f, 12f));
+        frame.GetComponent<Image>().color = Gold;
+        frame.GetComponent<Image>().raycastTarget = false;
+        var check = new GameObject("Selected Check", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var checkRt = (RectTransform)check.transform;
+        checkRt.SetParent(rt, false);
+        PlaceFromTop(checkRt, 58f, 6f, new Vector2(38f, 38f));
+        var checkImg = check.GetComponent<Image>();
+        checkImg.sprite = Kit("jg_toggle_check");
+        checkImg.color = Gold;
+        checkImg.raycastTarget = false;
+        checkImg.preserveAspect = true;
+
+        frame.gameObject.SetActive(false);
+        check.SetActive(false);
+
+        var card = go.GetComponent<RoadTileCard>();
+        card.icon = iconImg;
+        card.nameLabel = name;
+        card.costLabel = cost;
+        card.selectedFrame = frame.gameObject;
+        card.selectedCheck = check;
+        card.colorChip = chipButton;
+        card.colorDot = dot;
+        card.colorLabel = colorName;
 
         go.SetActive(false);
-        return button;
+        return card;
     }
 
-    /// <summary>Template for one color swatch button in the lay step. Left inactive; cloned per swatch.</summary>
-    private static Button ColorSwatchTemplate(RectTransform tray)
+    /// <summary>
+    /// The full-panel catcher behind the colour picker. A tap anywhere off the picker closes it, which
+    /// is what every player already expects of a popover and saves a close button in the corner.
+    /// </summary>
+    private static Button PopoverScrim(RectTransform parent)
+    {
+        var go = new GameObject("Color Scrim", typeof(RectTransform), typeof(CanvasRenderer),
+                                typeof(Image), typeof(Button));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        Stretch(rt);
+
+        var img = go.GetComponent<Image>();
+        img.sprite = Kit("jg_scrim");
+        img.type = Image.Type.Sliced;
+        img.color = new Color(0f, 0f, 0f, 0.42f);
+
+        var b = go.GetComponent<Button>();
+        b.targetGraphic = img;
+        b.transition = Selectable.Transition.None;
+
+        go.SetActive(false);
+        return b;
+    }
+
+    /// <summary>The colour picker itself: a title naming the stone, and the swatches under it.</summary>
+    private static RectTransform ColorPopover(RectTransform parent, out TMP_Text title, out RectTransform grid)
+    {
+        var go = new GameObject("Color Popover", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        PlaceFromTop(rt, 0f, ContentTop + 2f, new Vector2(468f, 212f));
+
+        var img = go.GetComponent<Image>();
+        img.sprite = Kit("jg_panel_cream");
+        img.type = Image.Type.Sliced;
+
+        title = Text(rt, "Title", 20f, 0f, 14f, new Vector2(420f, 28f), Ink);
+
+        var gridGo = new GameObject("Swatch Grid", typeof(RectTransform), typeof(GridLayoutGroup));
+        var gridRt = (RectTransform)gridGo.transform;
+        gridRt.SetParent(rt, false);
+        PlaceFromTop(gridRt, 0f, 50f, new Vector2(424f, 146f));
+
+        var glg = gridGo.GetComponent<GridLayoutGroup>();
+        // 56px cells: comfortably over the 44px a thumb needs, in two rows of seven for fourteen
+        // choices — Mix plus the thirteen stones.
+        glg.cellSize = new Vector2(52f, 52f);
+        glg.spacing = new Vector2(8f, 8f);
+        glg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        glg.constraintCount = 7;
+        glg.childAlignment = TextAnchor.UpperCenter;
+
+        grid = gridRt;
+        go.SetActive(false);
+        return rt;
+    }
+
+    /// <summary>Template for one colour swatch. Left inactive; cloned per swatch by the UI.</summary>
+    private static Button ColorSwatchTemplate(RectTransform grid)
     {
         var go = new GameObject("Color Swatch Template", typeof(RectTransform), typeof(CanvasRenderer),
                                 typeof(Image), typeof(Button));
         var rt = (RectTransform)go.transform;
-        rt.SetParent(tray, false);
-        rt.sizeDelta = new Vector2(38f, 38f);
+        rt.SetParent(grid, false);
+        rt.sizeDelta = new Vector2(52f, 52f);
 
-        var img = go.GetComponent<Image>();
-        img.sprite = Kit("jg_btn_circle_sage");
+        // Rim, fill, check — three layers so the chosen swatch can wear a mark without the mark taking
+        // on the colour underneath it and disappearing into a pale one.
+        var rim = go.GetComponent<Image>();
+        rim.sprite = Kit("jg_btn_circle_deep");
 
-        var button = go.GetComponent<Button>();
-        button.targetGraphic = img;
+        var b = go.GetComponent<Button>();
+        b.targetGraphic = rim;
 
-        TMP_Text label = Centred(rt, "Label", 12f, new Vector2(38f, 38f), Cream);
+        Image fill = Dot(rt, "Fill", 0f, 40f);
+
+        var ringGo = new GameObject("Ring", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var ringRt = (RectTransform)ringGo.transform;
+        ringRt.SetParent(rt, false);
+        ringRt.anchorMin = ringRt.anchorMax = ringRt.pivot = new Vector2(0.5f, 0.5f);
+        ringRt.anchoredPosition = Vector2.zero;
+        ringRt.sizeDelta = new Vector2(30f, 30f);
+        var ringImg = ringGo.GetComponent<Image>();
+        ringImg.sprite = Kit("jg_toggle_check");
+        ringImg.color = Cream;
+        ringImg.raycastTarget = false;
+        ringImg.preserveAspect = true;
+        ringGo.SetActive(false);
+
+        TMP_Text label = Centred(rt, "Label", 15f, new Vector2(52f, 52f), Ink);
         label.text = string.Empty;
 
         go.SetActive(false);
-        return button;
+        return b;
+    }
+
+    /// <summary>
+    /// The laying bar: a full-width strip along the bottom edge, with the status line floating just
+    /// above it over the world rather than inside a box of its own.
+    /// </summary>
+    private static RectTransform LayBar(RectTransform parent, out TMP_Text status)
+    {
+        var go = new GameObject("Lay Bar", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        rt.anchorMin = new Vector2(0f, 0f);
+        rt.anchorMax = new Vector2(1f, 0f);
+        rt.pivot = new Vector2(0.5f, 0f);
+        rt.sizeDelta = new Vector2(0f, BarHeight);
+        rt.anchoredPosition = Vector2.zero;
+
+        var bg = go.GetComponent<Image>();
+        bg.sprite = Kit("jg_panel");
+        bg.type = Image.Type.Sliced;
+
+        // Above the bar's own top edge, so a refusal reads next to the stone it refused rather than
+        // down among the buttons.
+        status = Text(rt, "Status", 21f, 0f, -44f, new Vector2(900f, 32f), Cream);
+        status.alignment = TextAlignmentOptions.Center;
+        return rt;
+    }
+
+    /// <summary>
+    /// The stone in hand, on the bar: its picture in its colour, its name, and the way back to the
+    /// tray. The chip is the only route back, so it says so underneath rather than relying on the
+    /// player trying it.
+    /// </summary>
+    private static Button TileChip(RectTransform parent, float x, float fromTop, out Image icon,
+                                   out TMP_Text name, out TMP_Text changeHint)
+    {
+        var go = new GameObject("Change Tile", typeof(RectTransform), typeof(CanvasRenderer),
+                                typeof(Image), typeof(Button));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        PlaceFromTop(rt, x, fromTop, new Vector2(330f, 110f));
+
+        var img = go.GetComponent<Image>();
+        img.sprite = Kit("jg_card_cream");
+        img.type = Image.Type.Sliced;
+
+        var b = go.GetComponent<Button>();
+        b.targetGraphic = img;
+
+        var well = Panel(rt, "Icon Well", "jg_inset", -112f, 12f, new Vector2(86f, 86f));
+        var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var iconRt = (RectTransform)iconGo.transform;
+        iconRt.SetParent(well, false);
+        iconRt.anchorMin = iconRt.anchorMax = iconRt.pivot = new Vector2(0.5f, 0.5f);
+        iconRt.anchoredPosition = Vector2.zero;
+        iconRt.sizeDelta = new Vector2(72f, 72f);
+        icon = iconGo.GetComponent<Image>();
+        icon.preserveAspect = true;
+        icon.raycastTarget = false;
+
+        name = Text(rt, "Tile Name", 21f, 50f, 24f, new Vector2(192f, 30f), Ink);
+        name.alignment = TextAlignmentOptions.Left;
+        name.textWrappingMode = TextWrappingModes.Normal;
+
+        changeHint = Text(rt, "Change Hint", 15f, 50f, 58f, new Vector2(192f, 40f), Ink);
+        changeHint.alignment = TextAlignmentOptions.TopLeft;
+        changeHint.textWrappingMode = TextWrappingModes.Normal;
+        changeHint.color = new Color(Ink.r, Ink.g, Ink.b, 0.62f);
+        changeHint.text = "Tap to change stone";
+        return b;
+    }
+
+    /// <summary>A plain sliced box, placed from its parent's top edge.</summary>
+    private static RectTransform Panel(RectTransform parent, string name, string sprite, float x,
+                                       float fromTop, Vector2 size)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        PlaceFromTop(rt, x, fromTop, size);
+        var img = go.GetComponent<Image>();
+        img.sprite = Kit(sprite);
+        img.type = Image.Type.Sliced;
+        img.raycastTarget = false;
+        return rt;
+    }
+
+    /// <summary>A filled circle, centred vertically on its parent — a colour, shown as a colour.</summary>
+    private static Image Dot(RectTransform parent, string name, float x, float size)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = new Vector2(x, 0f);
+        rt.sizeDelta = new Vector2(size, size);
+        var img = go.GetComponent<Image>();
+        img.sprite = Kit("jg_btn_circle_cream");
+        img.raycastTarget = false;
+        img.preserveAspect = true;
+        return img;
     }
 
     private static TMP_Text CostRow(RectTransform parent, string name, float fontSize, float iconSize,

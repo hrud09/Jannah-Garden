@@ -36,6 +36,11 @@ public class RoadTileLayout : ScriptableObject
     [Tooltip("Display names of each tile, same indexing as nearMeshes.")]
     public string[] tileNames;
 
+    [Tooltip("Tray icons for each tile, same indexing as nearMeshes. Baked from the meshes themselves " +
+             "by Jannah/Roads/Bake Tile Icons, at neutral white so the UI can tint one sprite to any " +
+             "swatch and show the player exactly the stone they are about to lay.")]
+    public Sprite[] tileIcons;
+
     [Tooltip("What one tile of each type costs in Noor coins when the player lays it by hand, same " +
              "indexing as nearMeshes. A type priced 0 or missing falls back to defaultTileCost.")]
     public int[] tileCosts;
@@ -59,6 +64,13 @@ public class RoadTileLayout : ScriptableObject
         if (footprints == null || tileType < 0 || tileType >= footprints.Length) return null;
         RoadTileFootprint f = footprints[tileType];
         return f != null && f.IsValid ? f : null;
+    }
+
+    /// <summary>This tile's tray icon, or null if none is baked — the UI falls back to a text card.</summary>
+    public Sprite IconOf(int tileType)
+    {
+        if (tileIcons == null || tileType < 0 || tileType >= tileIcons.Length) return null;
+        return tileIcons[tileType];
     }
 
     public string NameOf(int tileType)
