@@ -119382,10 +119382,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 457621430}
     - target: {fileID: 269081357664727164, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: animalSpawnVfx
-      value: 
-      objectReference: {fileID: 2773676384388607713, guid: cd8fbe443228a024e98662006cc64dca, type: 3}
-    - target: {fileID: 269081357664727164, guid: a3af83311772f6f42825f33d87641a66, type: 3}
       propertyPath: rotationSlider
       value: 
       objectReference: {fileID: 1876258371}
@@ -119393,53 +119389,9 @@ PrefabInstance:
       propertyPath: terrainCollider
       value: 
       objectReference: {fileID: 320240520}
-    - target: {fileID: 269081357664727164, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: fenceBarrierPrefab
-      value: 
-      objectReference: {fileID: 2501732324264042323, guid: c9f9f27c9d620c04289616ca8d8266d7, type: 3}
-    - target: {fileID: 1501129940733030358, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: m_Layer
-      value: 18
-      objectReference: {fileID: 0}
-    - target: {fileID: 2099604237686921689, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2531667858752797858, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: far clip plane
-      value: 400
-      objectReference: {fileID: 0}
-    - target: {fileID: 2531667858752797858, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: m_OcclusionCulling
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2531667858752797858, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: m_CullingMask.m_Bits
-      value: 3476535
-      objectReference: {fileID: 0}
-    - target: {fileID: 2531667858752797860, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: m_RenderPostProcessing
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2531667858752797861, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: _mouseSensity
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2531667858752797861, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: _touchDragSensitivity
-      value: 0.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 2531667858752797861, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: _sensitivityMultiplier
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 2531667859275332615, guid: a3af83311772f6f42825f33d87641a66, type: 3}
       propertyPath: m_Name
       value: Controller
-      objectReference: {fileID: 0}
-    - target: {fileID: 2531667859275332615, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: m_IsActive
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2531667859275332616, guid: a3af83311772f6f42825f33d87641a66, type: 3}
       propertyPath: m_Material
@@ -119489,14 +119441,6 @@ PrefabInstance:
       propertyPath: _joystick
       value: 
       objectReference: {fileID: 411495268}
-    - target: {fileID: 2531667859275332622, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: _movementSpeed
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 4990371204157392209, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: m_StaticEditorFlags
-      value: 2147483647
-      objectReference: {fileID: 0}
     - target: {fileID: 5509489776399048857, guid: a3af83311772f6f42825f33d87641a66, type: 3}
       propertyPath: crosshairRect
       value: 
@@ -119513,40 +119457,18 @@ PrefabInstance:
       propertyPath: treasureBoxInteractButton
       value: 
       objectReference: {fileID: 1063948188}
-    - target: {fileID: 5838885171091738056, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: m_TargetTexture
-      value: 
-      objectReference: {fileID: 8400000, guid: d4ff9517ae19ad649b10fcb2166072ab, type: 2}
-    - target: {fileID: 5838885171091738056, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: m_CullingMask.m_Bits
-      value: 3247159
-      objectReference: {fileID: 0}
     - target: {fileID: 6771643225067843929, guid: a3af83311772f6f42825f33d87641a66, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 637187331}
-    - target: {fileID: 6926501688692459287, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: m_StaticEditorFlags
-      value: 2147483647
-      objectReference: {fileID: 0}
     - target: {fileID: 7050522446715206237, guid: a3af83311772f6f42825f33d87641a66, type: 3}
       propertyPath: pathLineRenderer
       value: 
       objectReference: {fileID: 1147426022}
-    - target: {fileID: 7278762767850294025, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      propertyPath: m_RendererIndex
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 2531667859275332615, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1926477757}
-    - targetCorrespondingSourceObject: {fileID: 2531667859275332615, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1926477758}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a3af83311772f6f42825f33d87641a66, type: 3}
 --- !u!82 &520649524 stripped
 AudioSource:
@@ -438553,7 +438475,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 269081357664727164, guid: a3af83311772f6f42825f33d87641a66, type: 3}
   m_PrefabInstance: {fileID: 520649522}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1926477751}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a4b1fe26c44f4e4cba97fc053e56221, type: 3}
@@ -444453,47 +444375,6 @@ LODGroup:
     renderers:
     - renderer: {fileID: 1924890327}
   m_Enabled: 1
---- !u!1 &1926477751 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2531667859275332615, guid: a3af83311772f6f42825f33d87641a66, type: 3}
-  m_PrefabInstance: {fileID: 520649522}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1926477757
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1926477751}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1cd71e29b484caf41925416dfd46427c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GardenAreaManager
-  map: {fileID: 11400000, guid: 7f889858c4d89914bb5df26d2af9e16e, type: 2}
-  unlockLowestNumberedIfNoneFlagged: 1
-  enforceLocks: 1
-  allowPlacementOutsideAreas: 0
-  enforcePlacementLimits: 1
-  showLockedAreaVisualsAlways: 1
-  ignoreSavedLockedAreaVisuals: 0
---- !u!114 &1926477758
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1926477751}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8f8b29176e85fdf46a6a3ab309717a4e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GardenZoneProgress
-  varietyTarget: 5
-  spreadTileMetres: 6
-  coverageWeight: 0.5
-  varietyWeight: 0.25
-  spreadWeight: 0.25
 --- !u!1001 &1926518195
 PrefabInstance:
   m_ObjectHideFlags: 0

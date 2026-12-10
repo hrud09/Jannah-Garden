@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8091756486679338850}
   - component: {fileID: 2970300643397475484}
-  m_Layer: 0
+  m_Layer: 18
   m_Name: Grid View
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -54,6 +54,14 @@ MonoBehaviour:
   invalidFill: {r: 1, g: 0.32, b: 0.3, a: 0.26}
   invalidBorder: {r: 1, g: 0.45, b: 0.42, a: 0.9}
   occupiedAreaMargin: 1.5
+  idleLockedRadius: 22
+  lockedGroundMargin: 2
+  idleLockedAlpha: 0.85
+  lockedGroundMaxRun: 16
+  lockedGroundRebuildSlack: 6
+  lockedGroundStyle: {fileID: 0}
+  unlockedGroundStyle: {fileID: 0}
+  showUnlockedGround: 1
   fadeDuration: 0.18
 --- !u!1 &1922786256643900074
 GameObject:
@@ -158,9 +166,9 @@ Camera:
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 101431
+    m_Bits: 32768
   m_RenderingPath: -1
-  m_TargetTexture: {fileID: 8400000, guid: 4aa1b2601fbf3424d9f113ab98f9097b, type: 2}
+  m_TargetTexture: {fileID: 8400000, guid: d4ff9517ae19ad649b10fcb2166072ab, type: 2}
   m_TargetDisplay: 0
   m_TargetEye: 3
   m_HDR: 1
@@ -187,7 +195,7 @@ MonoBehaviour:
   m_RequiresOpaqueTextureOption: 2
   m_CameraType: 0
   m_Cameras: []
-  m_RendererIndex: -1
+  m_RendererIndex: 0
   m_VolumeLayerMask:
     serializedVersion: 2
     m_Bits: 1
@@ -282,14 +290,14 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.1
-  far clip plane: 1000
+  far clip plane: 400
   field of view: 60
   orthographic: 0
   orthographic size: 5
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 265271
+    m_Bits: 3476535
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0
@@ -298,7 +306,7 @@ Camera:
   m_AllowMSAA: 1
   m_AllowDynamicResolution: 0
   m_ForceIntoRT: 0
-  m_OcclusionCulling: 0
+  m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
 --- !u!81 &2531667858752797857
@@ -483,6 +491,8 @@ GameObject:
   - component: {fileID: 5509489776399048857}
   - component: {fileID: 7050522446715206237}
   - component: {fileID: 1547239970454173273}
+  - component: {fileID: 9017175819898273130}
+  - component: {fileID: 5472187572839113224}
   m_Layer: 0
   m_Name: Controller
   m_TagString: Player
@@ -550,7 +560,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _joystick: {fileID: 0}
-  _movementSpeed: 8
+  _movementSpeed: 4
   _runMultiplier: 2
   _gravity: -9.81
   autoClimbEnabled: 1
@@ -638,8 +648,11 @@ MonoBehaviour:
   inspectorModeSpeed: 25
   inspectorModeVerticalSpeed: 10
   inspectorModeSmoothTime: 0.15
+  joystickRunStart: 0.75
   inspectorModeTransitionSpeed: 3
   inspectorModeBoostMultiplier: 2.5
+  inspectorModeOnlyScenes:
+  - Outer Garden
 --- !u!114 &1895128501
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -676,10 +689,11 @@ MonoBehaviour:
   blockInvalidPlacements: 1
   cancelPlacementButton: {fileID: 0}
   shopManager: {fileID: 0}
+  animalSpawnVfx: {fileID: 2773676384388607713, guid: cd8fbe443228a024e98662006cc64dca, type: 3}
+  animalSpawnVfxLifetime: 3
   maxCachedUnusedItemPrefabs: 6
   storeRefundRate: 1
-  syncToCloud: 1
-  cloudPushDelay: 3
+  fenceBarrierPrefab: {fileID: 2501732324264042323, guid: c9f9f27c9d620c04289616ca8d8266d7, type: 3}
 --- !u!114 &5509489776399048857
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -705,9 +719,16 @@ MonoBehaviour:
   orbInteractButton: {fileID: 0}
   placedItemInteractButton: {fileID: 0}
   itemInteractButton: {fileID: 0}
+  allowRiding: 1
+  rideInteractButton: {fileID: 0}
+  dismountButton: {fileID: 0}
+  autoTravelButton: {fileID: 0}
+  cloudTravelButton: {fileID: 0}
+  rideButtonSpacing: 24
   currentTargetBox: {fileID: 0}
   currentTargetOrb: {fileID: 0}
   currentTargetPlaceable: {fileID: 0}
+  currentTargetAnimal: {fileID: 0}
 --- !u!114 &7050522446715206237
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -821,6 +842,42 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &9017175819898273130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2531667859275332615}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cd71e29b484caf41925416dfd46427c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GardenAreaManager
+  map: {fileID: 11400000, guid: 7f889858c4d89914bb5df26d2af9e16e, type: 2}
+  unlockLowestNumberedIfNoneFlagged: 1
+  enforceLocks: 1
+  allowPlacementOutsideAreas: 0
+  enforcePlacementLimits: 1
+  showLockedAreaVisualsAlways: 1
+  ignoreSavedLockedAreaVisuals: 0
+--- !u!114 &5472187572839113224
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2531667859275332615}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f8b29176e85fdf46a6a3ab309717a4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GardenZoneProgress
+  varietyTarget: 5
+  spreadTileMetres: 6
+  coverageWeight: 0.5
+  varietyWeight: 0.25
+  spreadWeight: 0.25
 --- !u!1 &3648522346091085340
 GameObject:
   m_ObjectHideFlags: 0
@@ -868,7 +925,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 1
 --- !u!4 &2535443596364410626
 Transform:
@@ -994,6 +1051,10 @@ PrefabInstance:
     - target: {fileID: 2214001552163986596, guid: 233accb2d1a745a4f99ec39c92edd77b, type: 3}
       propertyPath: m_Name
       value: Minimap Sprite
+      objectReference: {fileID: 0}
+    - target: {fileID: 2214001552163986596, guid: 233accb2d1a745a4f99ec39c92edd77b, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     - target: {fileID: 4438034550300739642, guid: 233accb2d1a745a4f99ec39c92edd77b, type: 3}
       propertyPath: m_LocalScale.x

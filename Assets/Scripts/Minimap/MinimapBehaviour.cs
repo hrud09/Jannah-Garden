@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -55,10 +56,22 @@ public class MinimapBehaviour : MonoBehaviour, IBeginDragHandler, IDragHandler, 
     [Tooltip("Extra UI areas that should NOT count as 'outside' the minimap (e.g. buttons sitting beside the panel).")]
     [SerializeField] private RectTransform[] additionalInsideRects;
 
+    [Header("Performance")]
+    [Tooltip("Renders the minimap camera on a throttled FPS interval instead of every frame.")]
+    [SerializeField] private bool throttleCameraRendering = true;
+    [Tooltip("Minimap render rate (FPS) while collapsed.")]
+    [SerializeField, Range(1f, 60f)] private float collapsedRenderFps = 15f;
+    [Tooltip("Minimap render rate (FPS) while expanded or animating.")]
+    [SerializeField, Range(1f, 60f)] private float expandedRenderFps = 30f;
+    [Tooltip("Forces the minimap camera to render ONLY the 'Minimap' layer and disables shadows, HDR, MSAA, and post-processing.")]
+    [SerializeField] private bool enforceMinimapLayerOnly = true;
+
     private bool isExpanded = false;
     private Coroutine transitionCoroutine;
     private Canvas rootCanvas;
     private int lastStateChangeFrame = -1;
+    private float nextRenderTime;
+    private bool forceRenderNextFrame;
 
     // Drag-to-pan (only active while expanded; collapsing resets it)
     private Transform cameraFollowTarget;
@@ -136,28 +149,89 @@ public class MinimapBehaviour : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         {
             cameraFollowTarget = minimapCamera.transform.parent;
             cameraBaseLocalOffset = minimapCamera.transform.localPosition;
+            ConfigureMinimapCameraOptimization();
         }
 
         // Apply initial state without animation
         UpdateMinimapState(false);
+
+        if (minimapCamera != null && throttleCameraRendering)
+        {
+            minimapCamera.Render();
+            nextRenderTime = Time.unscaledTime + (1f / Mathf.Max(1f, collapsedRenderFps));
+        }
+    }
+
+    private void ConfigureMinimapCameraOptimization()
+    {
+        if (minimapCamera == null) return;
+
+        if (enforceMinimapLayerOnly)
+        {
+            int minimapLayer = LayerMask.NameToLayer("Minimap");
+            if (minimapLayer >= 0)
+            {
+                minimapCamera.cullingMask = 1 << minimapLayer;
+            }
+
+            minimapCamera.allowHDR = false;
+            minimapCamera.allowMSAA = false;
+            minimapCamera.useOcclusionCulling = false;
+
+            var urpData = minimapCamera.GetComponent<UniversalAdditionalCameraData>();
+            if (urpData != null)
+            {
+                urpData.renderShadows = false;
+                urpData.renderPostProcessing = false;
+                urpData.requiresColorOption = CameraOverrideOption.Off;
+                urpData.requiresDepthOption = CameraOverrideOption.Off;
+            }
+        }
+
+        if (throttleCameraRendering)
+        {
+            // Disable automatic per-frame rendering; LateUpdate drives Render() at the throttled FPS.
+            minimapCamera.enabled = false;
+        }
     }
 
     private void LateUpdate()
     {
+        if (minimapCamera == null) return;
+
         // Re-centers the minimap camera on its follow target every frame (as parenting normally
         // would) while adding the world-space pan offset from dragging on top.
-        if (minimapCamera == null || cameraFollowTarget == null) return;
+        if (cameraFollowTarget != null)
+        {
+            Vector3 restPosition = cameraFollowTarget.position + cameraBaseLocalOffset;
+            Vector3 position = restPosition + panOffset;
+            position.x = Mathf.Clamp(position.x, panMin.x, panMax.x);
+            position.z = Mathf.Clamp(position.z, panMin.y, panMax.y);
 
-        Vector3 restPosition = cameraFollowTarget.position + cameraBaseLocalOffset;
-        Vector3 position = restPosition + panOffset;
-        position.x = Mathf.Clamp(position.x, panMin.x, panMax.x);
-        position.z = Mathf.Clamp(position.z, panMin.y, panMax.y);
+            // Re-derive panOffset from the clamped position so it never overshoots the limits — this
+            // keeps dragging back off an edge immediately responsive instead of lagging behind.
+            panOffset = position - restPosition;
 
-        // Re-derive panOffset from the clamped position so it never overshoots the limits — this
-        // keeps dragging back off an edge immediately responsive instead of lagging behind.
-        panOffset = position - restPosition;
+            minimapCamera.transform.position = position;
+        }
 
-        minimapCamera.transform.position = position;
+        if (throttleCameraRendering)
+        {
+            if (minimapCamera.enabled)
+            {
+                // Guard against external scripts (e.g. MobileEnvironmentOptimizer) re-enabling it.
+                minimapCamera.enabled = false;
+            }
+
+            float now = Time.unscaledTime;
+            if (forceRenderNextFrame || now >= nextRenderTime)
+            {
+                forceRenderNextFrame = false;
+                minimapCamera.Render();
+                float targetFps = (isExpanded || transitionCoroutine != null) ? expandedRenderFps : collapsedRenderFps;
+                nextRenderTime = now + (1f / Mathf.Max(1f, targetFps));
+            }
+        }
     }
 
     /// <summary>
@@ -193,6 +267,7 @@ public class MinimapBehaviour : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         Transform camTransform = minimapCamera.transform;
         Vector3 worldDelta = (camTransform.right * localDelta.x + camTransform.up * localDelta.y) * worldUnitsPerLocalUnit;
         panOffset -= worldDelta;
+        forceRenderNextFrame = true;
     }
 
     public void OnEndDrag(PointerEventData eventData)
@@ -299,6 +374,7 @@ public class MinimapBehaviour : MonoBehaviour, IBeginDragHandler, IDragHandler, 
     public void RecenterMinimap()
     {
         panOffset = Vector3.zero;
+        forceRenderNextFrame = true;
     }
 
     /// <summary>
