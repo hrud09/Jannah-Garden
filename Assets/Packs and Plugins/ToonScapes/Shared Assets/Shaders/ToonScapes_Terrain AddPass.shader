@@ -1,4 +1,4 @@
-// Made with Amplify Shader Editor v1.9.9.8
+// Made with Amplify Shader Editor v1.9.9.5
 // Available at the Unity Asset Store - http://u3d.as/y3X 
 Shader "ToonScapes/URP/Terrain AddPass"
 {
@@ -29,6 +29,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 		_SpecularOcclusion( "Specular Occlusion", Range( 0, 12 ) ) = 1
 		_IndirectSpecularContribution1( "Indirect Specular Contribution", Range( 0, 1 ) ) = 1
 		[Header(Surface Options)][Space (8)] _Occlusion1( "Occlusion", Range( 0, 1 ) ) = 1
+		[HideInInspector] _texcoord( "", 2D ) = "white" {}
 
 
 		//_TransmissionShadow( "Transmission Shadow", Range( 0, 1 ) ) = 0.5
@@ -50,7 +51,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 
 		//[ToggleOff(_SPECULARHIGHLIGHTS_OFF)] _SpecularHighlights("Specular Highlights", Float) = 1.0
 		//[ToggleOff] _EnvironmentReflections("Environment Reflections", Float) = 1.0
-		[HideInInspector][ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
+		[ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
 
 		[HideInInspector] _QueueOffset("_QueueOffset", Float) = 0
         [HideInInspector] _QueueControl("_QueueControl", Float) = -1
@@ -60,10 +61,6 @@ Shader "ToonScapes/URP/Terrain AddPass"
         [HideInInspector][NoScaleOffset] unity_ShadowMasks("unity_ShadowMasks", 2DArray) = "" {}
 
 		//[HideInInspector][ToggleUI] _AddPrecomputedVelocity("Add Precomputed Velocity", Float) = 1
-
-		//[HideInInspector] _XRMotionVectorsPass("_XRMotionVectorsPass", Float) = 1
-
-		//[HideInInspector] _AlphaClip("__clip", Float) = 0.0
 	}
 
 	SubShader
@@ -85,7 +82,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 		
 
 		HLSLINCLUDE
-		#pragma target 3.5
+		#pragma target 4.5
 		#pragma prefer_hlslcc gles
 		// ensure rendering platforms toggle list is visible
 
@@ -221,14 +218,15 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#pragma shader_feature_local_fragment _RECEIVE_SHADOWS_OFF
 			#pragma shader_feature_local_fragment _ENVIRONMENTREFLECTIONS_OFF
 			#pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+			#pragma multi_compile_fog
 			#define ASE_FOG 1
 			#pragma multi_compile_fragment _ DEBUG_DISPLAY
 			#define ASE_LIGHTING_SIMPLE
 			#define _SPECULARHIGHLIGHTS_OFF
 			#define ASE_TERRAIN
 			#pragma shader_feature _INSTANCEDTERRAINNORMALS_PIXEL
-			#define ASE_VERSION 19908
-			#define ASE_SRP_VERSION 170100
+			#define ASE_VERSION 19905
+			#define ASE_SRP_VERSION 170003
 
 
 			#pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
@@ -237,18 +235,16 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
-			#pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
 			#pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
 			#pragma multi_compile_fragment _ _DBUFFER_MRT1 _DBUFFER_MRT2 _DBUFFER_MRT3
 			#pragma multi_compile _ _LIGHT_LAYERS
 			#pragma multi_compile_fragment _ _LIGHT_COOKIES
-			#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+			#pragma multi_compile _ _FORWARD_PLUS
 
 			#pragma multi_compile _ LIGHTMAP_SHADOW_MIXING
 			#pragma multi_compile _ SHADOWS_SHADOWMASK
 			#pragma multi_compile _ DIRLIGHTMAP_COMBINED
 			#pragma multi_compile _ LIGHTMAP_ON
-			#pragma multi_compile _ LIGHTMAP_BICUBIC_SAMPLING
 			#pragma multi_compile _ DYNAMICLIGHTMAP_ON
 			#pragma multi_compile _ USE_LEGACY_LIGHTMAPS
 
@@ -267,7 +263,6 @@ Shader "ToonScapes/URP/Terrain AddPass"
 
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
-			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
 			#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 			#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Texture.hlsl"
@@ -381,8 +376,6 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			float _SpecularSmoothness1;
 			float _RampScale;
 			float _Occlusion1;
-			float _AlphaClip;
-			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
 				float _TransmissionShadow;
 			#endif
@@ -452,7 +445,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				return shadowMask;
 			}
 			
-			float3 AdditionalLightsLambertMask171x( float3 WorldPosition, float2 ScreenUV, float3 WorldNormal, float4 ShadowMask )
+			float3 AdditionalLightsLambertMask170x( float3 WorldPosition, float2 ScreenUV, float3 WorldNormal, float4 ShadowMask )
 			{
 				float3 Color = 0;
 				#if defined(_ADDITIONAL_LIGHTS)
@@ -464,10 +457,10 @@ Shader "ToonScapes/URP/Terrain AddPass"
 					inputData.positionWS = WorldPosition;
 					uint meshRenderingLayers = GetMeshRenderingLayer();
 					uint pixelLightCount = GetAdditionalLightsCount();	
-					#if USE_CLUSTER_LIGHT_LOOP
+					#if USE_FORWARD_PLUS
 					[loop] for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
 					{
-						CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK
+						FORWARD_PLUS_SUBTRACTIVE_LIGHT_CHECK
 						Light light = GetAdditionalLight(lightIndex, WorldPosition, ShadowMask);
 						#ifdef _LIGHT_LAYERS
 						if (IsMatchingLightLayer(light.layerMask, meshRenderingLayers))
@@ -770,7 +763,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float temp_output_829_0_g61172 = ( clampResult933_g61172 * clampResult830_g61172 );
 				float3 break635_g61172 = tex2DNode2_g61172.rgb;
 				float2 appendResult655_g61172 = (float2(( ( break635_g61172.x * 2.0 ) - 1.0 ) , ( ( break635_g61172.y * 2.0 ) - 1.0 )));
-				float3 appendResult656_g61172 = (float3(appendResult655_g61172 , sqrt( max( 0.0, ( 1.0 - ( ( break635_g61172.x * break635_g61172.x ) + ( break635_g61172.y * break635_g61172.y ) ) ) ) )));
+				float3 appendResult656_g61172 = (float3(appendResult655_g61172 , sqrt( max( 0.0 , ( 1.0 - ( ( break635_g61172.x * break635_g61172.x ) + ( break635_g61172.y * break635_g61172.y ) ) ) ) )));
 				float3 _UnpackedNormalA720_g61172 = appendResult656_g61172;
 				float2 uv_Splat1 = input.ase_texcoord7.xy * _Splat1_ST.xy + _Splat1_ST.zw;
 				float4 tex2DNode1_g61172 = tex2D( _Normal1, uv_Splat1 );
@@ -782,7 +775,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float temp_output_826_0_g61172 = ( clampResult934_g61172 * clampResult832_g61172 );
 				float3 break657_g61172 = tex2DNode1_g61172.rgb;
 				float2 appendResult664_g61172 = (float2(( ( break657_g61172.x * 2.0 ) - 1.0 ) , ( ( break657_g61172.y * 2.0 ) - 1.0 )));
-				float3 appendResult673_g61172 = (float3(appendResult664_g61172 , sqrt( max( 0.0, ( 1.0 - ( ( break657_g61172.x * break657_g61172.x ) + ( break657_g61172.y * break657_g61172.y ) ) ) ) )));
+				float3 appendResult673_g61172 = (float3(appendResult664_g61172 , sqrt( max( 0.0 , ( 1.0 - ( ( break657_g61172.x * break657_g61172.x ) + ( break657_g61172.y * break657_g61172.y ) ) ) ) )));
 				float3 _UnpackedNormalB721_g61172 = appendResult673_g61172;
 				float2 uv_Splat2 = input.ase_texcoord7.xy * _Splat2_ST.xy + _Splat2_ST.zw;
 				float4 tex2DNode10_g61172 = tex2D( _Normal2, uv_Splat2 );
@@ -794,7 +787,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float temp_output_827_0_g61172 = ( clampResult935_g61172 * clampResult831_g61172 );
 				float3 break676_g61172 = tex2DNode10_g61172.rgb;
 				float2 appendResult683_g61172 = (float2(( ( break676_g61172.x * 2.0 ) - 1.0 ) , ( ( break676_g61172.y * 2.0 ) - 1.0 )));
-				float3 appendResult692_g61172 = (float3(appendResult683_g61172 , sqrt( max( 0.0, ( 1.0 - ( ( break676_g61172.x * break676_g61172.x ) + ( break676_g61172.y * break676_g61172.y ) ) ) ) )));
+				float3 appendResult692_g61172 = (float3(appendResult683_g61172 , sqrt( max( 0.0 , ( 1.0 - ( ( break676_g61172.x * break676_g61172.x ) + ( break676_g61172.y * break676_g61172.y ) ) ) ) )));
 				float3 _UnpackedNormalC722_g61172 = appendResult692_g61172;
 				float2 uv_Splat3 = input.ase_texcoord7.xy * _Splat3_ST.xy + _Splat3_ST.zw;
 				float4 tex2DNode11_g61172 = tex2D( _Normal3, uv_Splat3 );
@@ -806,13 +799,13 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float temp_output_828_0_g61172 = ( clampResult936_g61172 * clampResult833_g61172 );
 				float3 break695_g61172 = tex2DNode11_g61172.rgb;
 				float2 appendResult702_g61172 = (float2(( ( break695_g61172.x * 2.0 ) - 1.0 ) , ( ( break695_g61172.y * 2.0 ) - 1.0 )));
-				float3 appendResult711_g61172 = (float3(appendResult702_g61172 , sqrt( max( 0.0, ( 1.0 - ( ( break695_g61172.x * break695_g61172.x ) + ( break695_g61172.y * break695_g61172.y ) ) ) ) )));
+				float3 appendResult711_g61172 = (float3(appendResult702_g61172 , sqrt( max( 0.0 , ( 1.0 - ( ( break695_g61172.x * break695_g61172.x ) + ( break695_g61172.y * break695_g61172.y ) ) ) ) )));
 				float3 _UnpackedNormalD723_g61172 = appendResult711_g61172;
 				float4 weightedBlendVar840_g61172 = ControlFinal724_g61172;
 				float3 weightedBlend840_g61172 = ( weightedBlendVar840_g61172.x*( temp_output_829_0_g61172 * _UnpackedNormalA720_g61172 ) + weightedBlendVar840_g61172.y*( temp_output_826_0_g61172 * _UnpackedNormalB721_g61172 ) + weightedBlendVar840_g61172.z*( temp_output_827_0_g61172 * _UnpackedNormalC722_g61172 ) + weightedBlendVar840_g61172.w*( temp_output_828_0_g61172 * _UnpackedNormalD723_g61172 ) );
 				float4 weightedBlendVar841_g61172 = ControlFinal724_g61172;
 				float weightedBlend841_g61172 = ( weightedBlendVar841_g61172.x*temp_output_829_0_g61172 + weightedBlendVar841_g61172.y*temp_output_826_0_g61172 + weightedBlendVar841_g61172.z*temp_output_827_0_g61172 + weightedBlendVar841_g61172.w*temp_output_828_0_g61172 );
-				float3 FinalNormal765_g61172 = ( weightedBlend840_g61172 / max( weightedBlend841_g61172, 0.001 ) );
+				float3 FinalNormal765_g61172 = ( weightedBlend840_g61172 / max( weightedBlend841_g61172 , 0.001 ) );
 				float3 temp_output_61_0_g61172 = FinalNormal765_g61172;
 				float3 Normal554 = temp_output_61_0_g61172;
 				float3 tanToWorld0 = float3( TangentWS.x, BitangentWS.x, NormalWS.x );
@@ -850,7 +843,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float weightedBlend887_g61172 = ( weightedBlendVar887_g61172.x*( temp_output_878_0_g61172 * _LayerAlphaA778_g61172 ) + weightedBlendVar887_g61172.y*( temp_output_875_0_g61172 * _LayerAlphaB779_g61172 ) + weightedBlendVar887_g61172.z*( temp_output_876_0_g61172 * _LayerAlphaC780_g61172 ) + weightedBlendVar887_g61172.w*( temp_output_877_0_g61172 * _LayerAlphaD781_g61172 ) );
 				float4 weightedBlendVar888_g61172 = ControlFinal724_g61172;
 				float weightedBlend888_g61172 = ( weightedBlendVar888_g61172.x*temp_output_878_0_g61172 + weightedBlendVar888_g61172.y*temp_output_875_0_g61172 + weightedBlendVar888_g61172.z*temp_output_876_0_g61172 + weightedBlendVar888_g61172.w*temp_output_877_0_g61172 );
-				float FinalSmoothness897_g61172 = ( weightedBlend887_g61172 / max( weightedBlend888_g61172, 0.001 ) );
+				float FinalSmoothness897_g61172 = ( weightedBlend887_g61172 / max( weightedBlend888_g61172 , 0.001 ) );
 				float Smoothness533 = FinalSmoothness897_g61172;
 				half3 reflectVector654 = reflect( -ViewDirWS, Normals667 );
 				float3 indirectSpecular654 = GlossyEnvironmentReflection( reflectVector654, PositionWS, 1.0 - Smoothness533, _SpecularOcclusion, ScreenPosNorm.xy );
@@ -860,16 +853,16 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float3 normalizeResult4_g61169 = normalize( ( ViewDirWS + _MainLightPosition.xyz ) );
 				float dotResult636 = dot( normalizeResult4_g61169 , Normals667 );
 				float3 WorldPosition288_g61170 = PositionWS;
-				float3 WorldPosition337_g61170 = WorldPosition288_g61170;
+				float3 WorldPosition305_g61170 = WorldPosition288_g61170;
 				float2 ScreenUV286_g61170 = (ScreenPosNorm).xy;
-				float2 ScreenUV337_g61170 = ScreenUV286_g61170;
+				float2 ScreenUV305_g61170 = ScreenUV286_g61170;
 				float3 WorldNormal281_g61170 = Normals667;
-				float3 WorldNormal337_g61170 = WorldNormal281_g61170;
+				float3 WorldNormal305_g61170 = WorldNormal281_g61170;
 				half4 localCalculateShadowMask343_g61170 = CalculateShadowMask343_g61170();
 				float4 ShadowMask360_g61170 = localCalculateShadowMask343_g61170;
-				float4 ShadowMask337_g61170 = ShadowMask360_g61170;
-				float3 localAdditionalLightsLambertMask171x337_g61170 = AdditionalLightsLambertMask171x( WorldPosition337_g61170 , ScreenUV337_g61170 , WorldNormal337_g61170 , ShadowMask337_g61170 );
-				float4 DirectSpecHighlights650 = ( float4( (temp_output_638_0).rgb , 0.0 ) * saturate( ( float4( (  (-1.0 + ( _SpecularSize1 - 0.0 ) * ( -0.5 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( dotResult636 + saturate( localAdditionalLightsLambertMask171x337_g61170 ) ) ) , 0.0 ) / ( ( 1.0 - temp_output_638_0 ) * _SpecularSmoothness1 ) ) ) );
+				float4 ShadowMask305_g61170 = ShadowMask360_g61170;
+				float3 localAdditionalLightsLambertMask170x305_g61170 = AdditionalLightsLambertMask170x( WorldPosition305_g61170 , ScreenUV305_g61170 , WorldNormal305_g61170 , ShadowMask305_g61170 );
+				float4 DirectSpecHighlights650 = ( float4( (temp_output_638_0).rgb , 0.0 ) * saturate( ( float4( (  (-1.0 + ( _SpecularSize1 - 0.0 ) * ( -0.5 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( dotResult636 + saturate( localAdditionalLightsLambertMask170x305_g61170 ) ) ) , 0.0 ) / ( ( 1.0 - temp_output_638_0 ) * _SpecularSmoothness1 ) ) ) );
 				float ase_lightIntensity = max( max( _MainLightColor.r, _MainLightColor.g ), _MainLightColor.b ) + 1e-7;
 				float4 ase_lightColor = float4( _MainLightColor.rgb / ase_lightIntensity, ase_lightIntensity );
 				float ase_lightAtten = 0;
@@ -914,7 +907,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float4 weightedBlend619_g61172 = ( weightedBlendVar619_g61172.x*( temp_output_597_0_g61172 * _LayerA287_g61172 ) + weightedBlendVar619_g61172.y*( temp_output_598_0_g61172 * _LayerB300_g61172 ) + weightedBlendVar619_g61172.z*( temp_output_599_0_g61172 * _LayerC301_g61172 ) + weightedBlendVar619_g61172.w*( temp_output_600_0_g61172 * _LayerD302_g61172 ) );
 				float4 weightedBlendVar620_g61172 = ControlFinal724_g61172;
 				float weightedBlend620_g61172 = ( weightedBlendVar620_g61172.x*temp_output_597_0_g61172 + weightedBlendVar620_g61172.y*temp_output_598_0_g61172 + weightedBlendVar620_g61172.z*temp_output_599_0_g61172 + weightedBlendVar620_g61172.w*temp_output_600_0_g61172 );
-				float4 FinalAlbedo479_g61172 = ( weightedBlend619_g61172 / max( weightedBlend620_g61172, 0.001 ) );
+				float4 FinalAlbedo479_g61172 = ( weightedBlend619_g61172 / max( weightedBlend620_g61172 , 0.001 ) );
 				float4 temp_output_60_0_g61172 = FinalAlbedo479_g61172;
 				float4 localClipHoles100_g61172 = ( temp_output_60_0_g61172 );
 				float2 uv_TerrainHolesTexture = input.ase_texcoord7.xy * _TerrainHolesTexture_ST.xy + _TerrainHolesTexture_ST.zw;
@@ -927,20 +920,20 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				}
 				float4 Albedo536 = localClipHoles100_g61172;
 				float3 WorldPosition288_g61167 = PositionWS;
-				float3 WorldPosition337_g61167 = WorldPosition288_g61167;
+				float3 WorldPosition305_g61167 = WorldPosition288_g61167;
 				float2 ScreenUV286_g61167 = (ScreenPosNorm).xy;
-				float2 ScreenUV337_g61167 = ScreenUV286_g61167;
+				float2 ScreenUV305_g61167 = ScreenUV286_g61167;
 				float3 WorldNormal281_g61167 = Normals667;
-				float3 WorldNormal337_g61167 = WorldNormal281_g61167;
+				float3 WorldNormal305_g61167 = WorldNormal281_g61167;
 				half4 localCalculateShadowMask343_g61167 = CalculateShadowMask343_g61167();
 				float4 ShadowMask360_g61167 = localCalculateShadowMask343_g61167;
-				float4 ShadowMask337_g61167 = ShadowMask360_g61167;
-				float3 localAdditionalLightsLambertMask171x337_g61167 = AdditionalLightsLambertMask171x( WorldPosition337_g61167 , ScreenUV337_g61167 , WorldNormal337_g61167 , ShadowMask337_g61167 );
+				float4 ShadowMask305_g61167 = ShadowMask360_g61167;
+				float3 localAdditionalLightsLambertMask170x305_g61167 = AdditionalLightsLambertMask170x( WorldPosition305_g61167 , ScreenUV305_g61167 , WorldNormal305_g61167 , ShadowMask305_g61167 );
 				float RampScale630 = _RampScale;
 				float RampOffset629 = _RampOffset;
 				
 
-				float3 BaseColor = ( staticSwitch649 + ( staticSwitch656 * ( ( ( Albedo536 * tex2D( _TextureRamp3, IndirectSpecHighlights664.xy ) ) * HalfLambert621 ) + ( Albedo536 * tex2D( _TextureRamp3, (saturate( localAdditionalLightsLambertMask171x337_g61167 )*RampScale630 + RampOffset629).xy ) ) ) ) ).rgb;
+				float3 BaseColor = ( staticSwitch649 + ( staticSwitch656 * ( ( ( Albedo536 * tex2D( _TextureRamp3, IndirectSpecHighlights664.xy ) ) * HalfLambert621 ) + ( Albedo536 * tex2D( _TextureRamp3, (saturate( localAdditionalLightsLambertMask170x305_g61167 )*RampScale630 + RampOffset629).xy ) ) ) ) ).rgb;
 				float3 Normal = float3(0, 0, 1);
 				float3 Specular = 0.5;
 				float Metallic = 0;
@@ -948,10 +941,8 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float Occlusion = _Occlusion1;
 				float3 Emission = 0;
 				float Alpha = 1;
-				#if defined( _ALPHATEST_ON )
-					float AlphaClipThreshold = _Cutoff;
-					float AlphaClipThresholdShadow = 0.5;
-				#endif
+				float AlphaClipThreshold = 0.5;
+				float AlphaClipThresholdShadow = 0.5;
 				float3 BakedGI = 0;
 				float3 RefractionColor = 1;
 				float RefractionIndex = 1;
@@ -959,7 +950,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float3 Translucency = 1;
 
 				#if defined( ASE_DEPTH_WRITE_ON )
-					input.positionCS.z = input.positionCS.z;
+					float DeviceDepth = ClipPos.z;
 				#endif
 
 				#ifdef _CLEARCOAT
@@ -977,7 +968,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 
 				InputData inputData = (InputData)0;
 				inputData.positionWS = PositionWS;
-				inputData.positionCS = input.positionCS;
+				inputData.positionCS = float4( input.positionCS.xy, ClipPos.zw / ClipPos.w );
 				inputData.normalizedScreenSpaceUV = ScreenPosNorm.xy;
 				inputData.viewDirectionWS = ViewDirWS;
 				inputData.shadowCoord = ShadowCoord;
@@ -1083,10 +1074,10 @@ Shader "ToonScapes/URP/Terrain AddPass"
 					#if defined(_ADDITIONAL_LIGHTS)
 						uint meshRenderingLayers = GetMeshRenderingLayer();
 						uint pixelLightCount = GetAdditionalLightsCount();
-						#if USE_CLUSTER_LIGHT_LOOP
+						#if USE_FORWARD_PLUS
 							[loop] for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
 							{
-								CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK
+								FORWARD_PLUS_SUBTRACTIVE_LIGHT_CHECK
 
 								Light light = GetAdditionalLight(lightIndex, inputData.positionWS, inputData.shadowMask);
 								#ifdef _LIGHT_LAYERS
@@ -1132,10 +1123,10 @@ Shader "ToonScapes/URP/Terrain AddPass"
 					#if defined(_ADDITIONAL_LIGHTS)
 						uint meshRenderingLayers = GetMeshRenderingLayer();
 						uint pixelLightCount = GetAdditionalLightsCount();
-						#if USE_CLUSTER_LIGHT_LOOP
+						#if USE_FORWARD_PLUS
 							[loop] for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
 							{
-								CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK
+								FORWARD_PLUS_SUBTRACTIVE_LIGHT_CHECK
 
 								Light light = GetAdditionalLight(lightIndex, inputData.positionWS, inputData.shadowMask);
 								#ifdef _LIGHT_LAYERS
@@ -1181,7 +1172,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				#endif
 
 				#if defined( ASE_DEPTH_WRITE_ON )
-					outputDepth = input.positionCS.z;
+					outputDepth = DeviceDepth;
 				#endif
 
 				#ifdef _WRITE_RENDERING_LAYERS
@@ -1219,8 +1210,8 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#define ASE_LIGHTING_SIMPLE
 			#define _SPECULARHIGHLIGHTS_OFF
 			#define ASE_TERRAIN
-			#define ASE_VERSION 19908
-			#define ASE_SRP_VERSION 170100
+			#define ASE_VERSION 19905
+			#define ASE_SRP_VERSION 170003
 
 
 			#pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
@@ -1311,8 +1302,6 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			float _SpecularSmoothness1;
 			float _RampScale;
 			float _Occlusion1;
-			float _AlphaClip;
-			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
 				float _TransmissionShadow;
 			#endif
@@ -1541,13 +1530,11 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				
 
 				float Alpha = 1;
-				#if defined( _ALPHATEST_ON )
-					float AlphaClipThreshold = _Cutoff;
-					float AlphaClipThresholdShadow = 0.5;
-				#endif
+				float AlphaClipThreshold = 0.5;
+				float AlphaClipThresholdShadow = 0.5;
 
 				#if defined( ASE_DEPTH_WRITE_ON )
-					input.positionCS.z = input.positionCS.z;
+					float DeviceDepth = input.positionCS.z;
 				#endif
 
 				#if defined( _ALPHATEST_ON )
@@ -1563,7 +1550,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				#endif
 
 				#if defined( ASE_DEPTH_WRITE_ON )
-					outputDepth = input.positionCS.z;
+					outputDepth = DeviceDepth;
 				#endif
 
 				return 0;
@@ -1591,8 +1578,8 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#define ASE_LIGHTING_SIMPLE
 			#define _SPECULARHIGHLIGHTS_OFF
 			#define ASE_TERRAIN
-			#define ASE_VERSION 19908
-			#define ASE_SRP_VERSION 170100
+			#define ASE_VERSION 19905
+			#define ASE_SRP_VERSION 170003
 
 
 			#pragma vertex vert
@@ -1681,8 +1668,6 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			float _SpecularSmoothness1;
 			float _RampScale;
 			float _Occlusion1;
-			float _AlphaClip;
-			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
 				float _TransmissionShadow;
 			#endif
@@ -1897,10 +1882,10 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				
 
 				float Alpha = 1;
-				float AlphaClipThreshold = _Cutoff;
+				float AlphaClipThreshold = 0.5;
 
 				#if defined( ASE_DEPTH_WRITE_ON )
-					input.positionCS.z = input.positionCS.z;
+					float DeviceDepth = input.positionCS.z;
 				#endif
 
 				#if defined( _ALPHATEST_ON )
@@ -1912,7 +1897,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				#endif
 
 				#if defined( ASE_DEPTH_WRITE_ON )
-					outputDepth = input.positionCS.z;
+					outputDepth = DeviceDepth;
 				#endif
 
 				return 0;
@@ -1937,8 +1922,8 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#define ASE_LIGHTING_SIMPLE
 			#define _SPECULARHIGHLIGHTS_OFF
 			#define ASE_TERRAIN
-			#define ASE_VERSION 19908
-			#define ASE_SRP_VERSION 170100
+			#define ASE_VERSION 19905
+			#define ASE_SRP_VERSION 170003
 
 			#pragma shader_feature EDITOR_VISUALIZATION
 
@@ -1981,12 +1966,10 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#define ASE_INSTANCED_TERRAIN
 			#define ASE_NEEDS_VERT_POSITION
 			#pragma shader_feature_local _ENABLESPECULARHIGHLIGHTS_ON
-			#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
-			#pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
+			#pragma multi_compile _ _FORWARD_PLUS
 			#pragma multi_compile _ LIGHTMAP_ON
 			#pragma multi_compile _ DIRLIGHTMAP_COMBINED
 			#pragma multi_compile _ _MIXED_LIGHTING_SUBTRACTIVE
-			#pragma multi_compile _ LIGHTMAP_BICUBIC_SAMPLING
 			#pragma multi_compile _ DYNAMICLIGHTMAP_ON
 			#pragma shader_feature_local _ENABLECOLORTINT_ON
 			#pragma multi_compile_instancing
@@ -2046,8 +2029,6 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			float _SpecularSmoothness1;
 			float _RampScale;
 			float _Occlusion1;
-			float _AlphaClip;
-			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
 				float _TransmissionShadow;
 			#endif
@@ -2117,7 +2098,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				return shadowMask;
 			}
 			
-			float3 AdditionalLightsLambertMask171x( float3 WorldPosition, float2 ScreenUV, float3 WorldNormal, float4 ShadowMask )
+			float3 AdditionalLightsLambertMask170x( float3 WorldPosition, float2 ScreenUV, float3 WorldNormal, float4 ShadowMask )
 			{
 				float3 Color = 0;
 				#if defined(_ADDITIONAL_LIGHTS)
@@ -2129,10 +2110,10 @@ Shader "ToonScapes/URP/Terrain AddPass"
 					inputData.positionWS = WorldPosition;
 					uint meshRenderingLayers = GetMeshRenderingLayer();
 					uint pixelLightCount = GetAdditionalLightsCount();	
-					#if USE_CLUSTER_LIGHT_LOOP
+					#if USE_FORWARD_PLUS
 					[loop] for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
 					{
-						CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK
+						FORWARD_PLUS_SUBTRACTIVE_LIGHT_CHECK
 						Light light = GetAdditionalLight(lightIndex, WorldPosition, ShadowMask);
 						#ifdef _LIGHT_LAYERS
 						if (IsMatchingLightLayer(light.layerMask, meshRenderingLayers))
@@ -2385,7 +2366,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float4 ShadowCoord = shadowCoord;
 
 				float3 temp_cast_0 = (1.0).xxx;
-				float3 ase_viewVectorWS = ( ( unity_OrthoParams.w == 0 ) ? _WorldSpaceCameraPos - PositionWS : UNITY_MATRIX_V[ 2 ].xyz );
+				float3 ase_viewVectorWS = ( _WorldSpaceCameraPos.xyz - PositionWS );
 				float3 ase_viewDirWS = normalize( ase_viewVectorWS );
 				float4 ControlFinal724_g61172 = float4( 1, 1, 1, 1 );
 				float2 uv_Splat0 = input.ase_texcoord3.xy * _Splat0_ST.xy + _Splat0_ST.zw;
@@ -2400,7 +2381,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float temp_output_829_0_g61172 = ( clampResult933_g61172 * clampResult830_g61172 );
 				float3 break635_g61172 = tex2DNode2_g61172.rgb;
 				float2 appendResult655_g61172 = (float2(( ( break635_g61172.x * 2.0 ) - 1.0 ) , ( ( break635_g61172.y * 2.0 ) - 1.0 )));
-				float3 appendResult656_g61172 = (float3(appendResult655_g61172 , sqrt( max( 0.0, ( 1.0 - ( ( break635_g61172.x * break635_g61172.x ) + ( break635_g61172.y * break635_g61172.y ) ) ) ) )));
+				float3 appendResult656_g61172 = (float3(appendResult655_g61172 , sqrt( max( 0.0 , ( 1.0 - ( ( break635_g61172.x * break635_g61172.x ) + ( break635_g61172.y * break635_g61172.y ) ) ) ) )));
 				float3 _UnpackedNormalA720_g61172 = appendResult656_g61172;
 				float2 uv_Splat1 = input.ase_texcoord3.xy * _Splat1_ST.xy + _Splat1_ST.zw;
 				float4 tex2DNode1_g61172 = tex2D( _Normal1, uv_Splat1 );
@@ -2412,7 +2393,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float temp_output_826_0_g61172 = ( clampResult934_g61172 * clampResult832_g61172 );
 				float3 break657_g61172 = tex2DNode1_g61172.rgb;
 				float2 appendResult664_g61172 = (float2(( ( break657_g61172.x * 2.0 ) - 1.0 ) , ( ( break657_g61172.y * 2.0 ) - 1.0 )));
-				float3 appendResult673_g61172 = (float3(appendResult664_g61172 , sqrt( max( 0.0, ( 1.0 - ( ( break657_g61172.x * break657_g61172.x ) + ( break657_g61172.y * break657_g61172.y ) ) ) ) )));
+				float3 appendResult673_g61172 = (float3(appendResult664_g61172 , sqrt( max( 0.0 , ( 1.0 - ( ( break657_g61172.x * break657_g61172.x ) + ( break657_g61172.y * break657_g61172.y ) ) ) ) )));
 				float3 _UnpackedNormalB721_g61172 = appendResult673_g61172;
 				float2 uv_Splat2 = input.ase_texcoord3.xy * _Splat2_ST.xy + _Splat2_ST.zw;
 				float4 tex2DNode10_g61172 = tex2D( _Normal2, uv_Splat2 );
@@ -2424,7 +2405,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float temp_output_827_0_g61172 = ( clampResult935_g61172 * clampResult831_g61172 );
 				float3 break676_g61172 = tex2DNode10_g61172.rgb;
 				float2 appendResult683_g61172 = (float2(( ( break676_g61172.x * 2.0 ) - 1.0 ) , ( ( break676_g61172.y * 2.0 ) - 1.0 )));
-				float3 appendResult692_g61172 = (float3(appendResult683_g61172 , sqrt( max( 0.0, ( 1.0 - ( ( break676_g61172.x * break676_g61172.x ) + ( break676_g61172.y * break676_g61172.y ) ) ) ) )));
+				float3 appendResult692_g61172 = (float3(appendResult683_g61172 , sqrt( max( 0.0 , ( 1.0 - ( ( break676_g61172.x * break676_g61172.x ) + ( break676_g61172.y * break676_g61172.y ) ) ) ) )));
 				float3 _UnpackedNormalC722_g61172 = appendResult692_g61172;
 				float2 uv_Splat3 = input.ase_texcoord3.xy * _Splat3_ST.xy + _Splat3_ST.zw;
 				float4 tex2DNode11_g61172 = tex2D( _Normal3, uv_Splat3 );
@@ -2436,13 +2417,13 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float temp_output_828_0_g61172 = ( clampResult936_g61172 * clampResult833_g61172 );
 				float3 break695_g61172 = tex2DNode11_g61172.rgb;
 				float2 appendResult702_g61172 = (float2(( ( break695_g61172.x * 2.0 ) - 1.0 ) , ( ( break695_g61172.y * 2.0 ) - 1.0 )));
-				float3 appendResult711_g61172 = (float3(appendResult702_g61172 , sqrt( max( 0.0, ( 1.0 - ( ( break695_g61172.x * break695_g61172.x ) + ( break695_g61172.y * break695_g61172.y ) ) ) ) )));
+				float3 appendResult711_g61172 = (float3(appendResult702_g61172 , sqrt( max( 0.0 , ( 1.0 - ( ( break695_g61172.x * break695_g61172.x ) + ( break695_g61172.y * break695_g61172.y ) ) ) ) )));
 				float3 _UnpackedNormalD723_g61172 = appendResult711_g61172;
 				float4 weightedBlendVar840_g61172 = ControlFinal724_g61172;
 				float3 weightedBlend840_g61172 = ( weightedBlendVar840_g61172.x*( temp_output_829_0_g61172 * _UnpackedNormalA720_g61172 ) + weightedBlendVar840_g61172.y*( temp_output_826_0_g61172 * _UnpackedNormalB721_g61172 ) + weightedBlendVar840_g61172.z*( temp_output_827_0_g61172 * _UnpackedNormalC722_g61172 ) + weightedBlendVar840_g61172.w*( temp_output_828_0_g61172 * _UnpackedNormalD723_g61172 ) );
 				float4 weightedBlendVar841_g61172 = ControlFinal724_g61172;
 				float weightedBlend841_g61172 = ( weightedBlendVar841_g61172.x*temp_output_829_0_g61172 + weightedBlendVar841_g61172.y*temp_output_826_0_g61172 + weightedBlendVar841_g61172.z*temp_output_827_0_g61172 + weightedBlendVar841_g61172.w*temp_output_828_0_g61172 );
-				float3 FinalNormal765_g61172 = ( weightedBlend840_g61172 / max( weightedBlend841_g61172, 0.001 ) );
+				float3 FinalNormal765_g61172 = ( weightedBlend840_g61172 / max( weightedBlend841_g61172 , 0.001 ) );
 				float3 temp_output_61_0_g61172 = FinalNormal765_g61172;
 				float3 Normal554 = temp_output_61_0_g61172;
 				float3 ase_tangentWS = input.ase_texcoord4.xyz;
@@ -2483,7 +2464,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float weightedBlend887_g61172 = ( weightedBlendVar887_g61172.x*( temp_output_878_0_g61172 * _LayerAlphaA778_g61172 ) + weightedBlendVar887_g61172.y*( temp_output_875_0_g61172 * _LayerAlphaB779_g61172 ) + weightedBlendVar887_g61172.z*( temp_output_876_0_g61172 * _LayerAlphaC780_g61172 ) + weightedBlendVar887_g61172.w*( temp_output_877_0_g61172 * _LayerAlphaD781_g61172 ) );
 				float4 weightedBlendVar888_g61172 = ControlFinal724_g61172;
 				float weightedBlend888_g61172 = ( weightedBlendVar888_g61172.x*temp_output_878_0_g61172 + weightedBlendVar888_g61172.y*temp_output_875_0_g61172 + weightedBlendVar888_g61172.z*temp_output_876_0_g61172 + weightedBlendVar888_g61172.w*temp_output_877_0_g61172 );
-				float FinalSmoothness897_g61172 = ( weightedBlend887_g61172 / max( weightedBlend888_g61172, 0.001 ) );
+				float FinalSmoothness897_g61172 = ( weightedBlend887_g61172 / max( weightedBlend888_g61172 , 0.001 ) );
 				float Smoothness533 = FinalSmoothness897_g61172;
 				half3 reflectVector654 = reflect( -ase_viewDirWS, Normals667 );
 				float4 screenPos = input.ase_texcoord7;
@@ -2496,16 +2477,16 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float3 normalizeResult4_g61169 = normalize( ( ase_viewDirWS + _MainLightPosition.xyz ) );
 				float dotResult636 = dot( normalizeResult4_g61169 , Normals667 );
 				float3 WorldPosition288_g61170 = PositionWS;
-				float3 WorldPosition337_g61170 = WorldPosition288_g61170;
+				float3 WorldPosition305_g61170 = WorldPosition288_g61170;
 				float2 ScreenUV286_g61170 = (ase_positionSSNorm).xy;
-				float2 ScreenUV337_g61170 = ScreenUV286_g61170;
+				float2 ScreenUV305_g61170 = ScreenUV286_g61170;
 				float3 WorldNormal281_g61170 = Normals667;
-				float3 WorldNormal337_g61170 = WorldNormal281_g61170;
+				float3 WorldNormal305_g61170 = WorldNormal281_g61170;
 				half4 localCalculateShadowMask343_g61170 = CalculateShadowMask343_g61170();
 				float4 ShadowMask360_g61170 = localCalculateShadowMask343_g61170;
-				float4 ShadowMask337_g61170 = ShadowMask360_g61170;
-				float3 localAdditionalLightsLambertMask171x337_g61170 = AdditionalLightsLambertMask171x( WorldPosition337_g61170 , ScreenUV337_g61170 , WorldNormal337_g61170 , ShadowMask337_g61170 );
-				float4 DirectSpecHighlights650 = ( float4( (temp_output_638_0).rgb , 0.0 ) * saturate( ( float4( (  (-1.0 + ( _SpecularSize1 - 0.0 ) * ( -0.5 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( dotResult636 + saturate( localAdditionalLightsLambertMask171x337_g61170 ) ) ) , 0.0 ) / ( ( 1.0 - temp_output_638_0 ) * _SpecularSmoothness1 ) ) ) );
+				float4 ShadowMask305_g61170 = ShadowMask360_g61170;
+				float3 localAdditionalLightsLambertMask170x305_g61170 = AdditionalLightsLambertMask170x( WorldPosition305_g61170 , ScreenUV305_g61170 , WorldNormal305_g61170 , ShadowMask305_g61170 );
+				float4 DirectSpecHighlights650 = ( float4( (temp_output_638_0).rgb , 0.0 ) * saturate( ( float4( (  (-1.0 + ( _SpecularSize1 - 0.0 ) * ( -0.5 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( dotResult636 + saturate( localAdditionalLightsLambertMask170x305_g61170 ) ) ) , 0.0 ) / ( ( 1.0 - temp_output_638_0 ) * _SpecularSmoothness1 ) ) ) );
 				float ase_lightIntensity = max( max( _MainLightColor.r, _MainLightColor.g ), _MainLightColor.b ) + 1e-7;
 				float4 ase_lightColor = float4( _MainLightColor.rgb / ase_lightIntensity, ase_lightIntensity );
 				float ase_lightAtten = 0;
@@ -2550,7 +2531,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float4 weightedBlend619_g61172 = ( weightedBlendVar619_g61172.x*( temp_output_597_0_g61172 * _LayerA287_g61172 ) + weightedBlendVar619_g61172.y*( temp_output_598_0_g61172 * _LayerB300_g61172 ) + weightedBlendVar619_g61172.z*( temp_output_599_0_g61172 * _LayerC301_g61172 ) + weightedBlendVar619_g61172.w*( temp_output_600_0_g61172 * _LayerD302_g61172 ) );
 				float4 weightedBlendVar620_g61172 = ControlFinal724_g61172;
 				float weightedBlend620_g61172 = ( weightedBlendVar620_g61172.x*temp_output_597_0_g61172 + weightedBlendVar620_g61172.y*temp_output_598_0_g61172 + weightedBlendVar620_g61172.z*temp_output_599_0_g61172 + weightedBlendVar620_g61172.w*temp_output_600_0_g61172 );
-				float4 FinalAlbedo479_g61172 = ( weightedBlend619_g61172 / max( weightedBlend620_g61172, 0.001 ) );
+				float4 FinalAlbedo479_g61172 = ( weightedBlend619_g61172 / max( weightedBlend620_g61172 , 0.001 ) );
 				float4 temp_output_60_0_g61172 = FinalAlbedo479_g61172;
 				float4 localClipHoles100_g61172 = ( temp_output_60_0_g61172 );
 				float2 uv_TerrainHolesTexture = input.ase_texcoord3.xy * _TerrainHolesTexture_ST.xy + _TerrainHolesTexture_ST.zw;
@@ -2563,25 +2544,23 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				}
 				float4 Albedo536 = localClipHoles100_g61172;
 				float3 WorldPosition288_g61167 = PositionWS;
-				float3 WorldPosition337_g61167 = WorldPosition288_g61167;
+				float3 WorldPosition305_g61167 = WorldPosition288_g61167;
 				float2 ScreenUV286_g61167 = (ase_positionSSNorm).xy;
-				float2 ScreenUV337_g61167 = ScreenUV286_g61167;
+				float2 ScreenUV305_g61167 = ScreenUV286_g61167;
 				float3 WorldNormal281_g61167 = Normals667;
-				float3 WorldNormal337_g61167 = WorldNormal281_g61167;
+				float3 WorldNormal305_g61167 = WorldNormal281_g61167;
 				half4 localCalculateShadowMask343_g61167 = CalculateShadowMask343_g61167();
 				float4 ShadowMask360_g61167 = localCalculateShadowMask343_g61167;
-				float4 ShadowMask337_g61167 = ShadowMask360_g61167;
-				float3 localAdditionalLightsLambertMask171x337_g61167 = AdditionalLightsLambertMask171x( WorldPosition337_g61167 , ScreenUV337_g61167 , WorldNormal337_g61167 , ShadowMask337_g61167 );
+				float4 ShadowMask305_g61167 = ShadowMask360_g61167;
+				float3 localAdditionalLightsLambertMask170x305_g61167 = AdditionalLightsLambertMask170x( WorldPosition305_g61167 , ScreenUV305_g61167 , WorldNormal305_g61167 , ShadowMask305_g61167 );
 				float RampScale630 = _RampScale;
 				float RampOffset629 = _RampOffset;
 				
 
-				float3 BaseColor = ( staticSwitch649 + ( staticSwitch656 * ( ( ( Albedo536 * tex2D( _TextureRamp3, IndirectSpecHighlights664.xy ) ) * HalfLambert621 ) + ( Albedo536 * tex2D( _TextureRamp3, (saturate( localAdditionalLightsLambertMask171x337_g61167 )*RampScale630 + RampOffset629).xy ) ) ) ) ).rgb;
+				float3 BaseColor = ( staticSwitch649 + ( staticSwitch656 * ( ( ( Albedo536 * tex2D( _TextureRamp3, IndirectSpecHighlights664.xy ) ) * HalfLambert621 ) + ( Albedo536 * tex2D( _TextureRamp3, (saturate( localAdditionalLightsLambertMask170x305_g61167 )*RampScale630 + RampOffset629).xy ) ) ) ) ).rgb;
 				float3 Emission = 0;
 				float Alpha = 1;
-				#if defined( _ALPHATEST_ON )
-					float AlphaClipThreshold = _Cutoff;
-				#endif
+				float AlphaClipThreshold = 0.5;
 
 				#if defined( _ALPHATEST_ON )
 					AlphaDiscard( Alpha, AlphaClipThreshold );
@@ -2622,8 +2601,8 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#define ASE_LIGHTING_SIMPLE
 			#define _SPECULARHIGHLIGHTS_OFF
 			#define ASE_TERRAIN
-			#define ASE_VERSION 19908
-			#define ASE_SRP_VERSION 170100
+			#define ASE_VERSION 19905
+			#define ASE_SRP_VERSION 170003
 
 
 			#pragma vertex vert
@@ -2662,12 +2641,10 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#define ASE_INSTANCED_TERRAIN
 			#define ASE_NEEDS_VERT_POSITION
 			#pragma shader_feature_local _ENABLESPECULARHIGHLIGHTS_ON
-			#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
-			#pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
+			#pragma multi_compile _ _FORWARD_PLUS
 			#pragma multi_compile _ LIGHTMAP_ON
 			#pragma multi_compile _ DIRLIGHTMAP_COMBINED
 			#pragma multi_compile _ _MIXED_LIGHTING_SUBTRACTIVE
-			#pragma multi_compile _ LIGHTMAP_BICUBIC_SAMPLING
 			#pragma multi_compile _ DYNAMICLIGHTMAP_ON
 			#pragma shader_feature_local _ENABLECOLORTINT_ON
 			#pragma multi_compile_instancing
@@ -2722,8 +2699,6 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			float _SpecularSmoothness1;
 			float _RampScale;
 			float _Occlusion1;
-			float _AlphaClip;
-			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
 				float _TransmissionShadow;
 			#endif
@@ -2793,7 +2768,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				return shadowMask;
 			}
 			
-			float3 AdditionalLightsLambertMask171x( float3 WorldPosition, float2 ScreenUV, float3 WorldNormal, float4 ShadowMask )
+			float3 AdditionalLightsLambertMask170x( float3 WorldPosition, float2 ScreenUV, float3 WorldNormal, float4 ShadowMask )
 			{
 				float3 Color = 0;
 				#if defined(_ADDITIONAL_LIGHTS)
@@ -2805,10 +2780,10 @@ Shader "ToonScapes/URP/Terrain AddPass"
 					inputData.positionWS = WorldPosition;
 					uint meshRenderingLayers = GetMeshRenderingLayer();
 					uint pixelLightCount = GetAdditionalLightsCount();	
-					#if USE_CLUSTER_LIGHT_LOOP
+					#if USE_FORWARD_PLUS
 					[loop] for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
 					{
-						CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK
+						FORWARD_PLUS_SUBTRACTIVE_LIGHT_CHECK
 						Light light = GetAdditionalLight(lightIndex, WorldPosition, ShadowMask);
 						#ifdef _LIGHT_LAYERS
 						if (IsMatchingLightLayer(light.layerMask, meshRenderingLayers))
@@ -3054,7 +3029,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float4 ShadowCoord = shadowCoord;
 
 				float3 temp_cast_0 = (1.0).xxx;
-				float3 ase_viewVectorWS = ( ( unity_OrthoParams.w == 0 ) ? _WorldSpaceCameraPos - PositionWS : UNITY_MATRIX_V[ 2 ].xyz );
+				float3 ase_viewVectorWS = ( _WorldSpaceCameraPos.xyz - PositionWS );
 				float3 ase_viewDirWS = normalize( ase_viewVectorWS );
 				float4 ControlFinal724_g61172 = float4( 1, 1, 1, 1 );
 				float2 uv_Splat0 = input.ase_texcoord1.xy * _Splat0_ST.xy + _Splat0_ST.zw;
@@ -3069,7 +3044,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float temp_output_829_0_g61172 = ( clampResult933_g61172 * clampResult830_g61172 );
 				float3 break635_g61172 = tex2DNode2_g61172.rgb;
 				float2 appendResult655_g61172 = (float2(( ( break635_g61172.x * 2.0 ) - 1.0 ) , ( ( break635_g61172.y * 2.0 ) - 1.0 )));
-				float3 appendResult656_g61172 = (float3(appendResult655_g61172 , sqrt( max( 0.0, ( 1.0 - ( ( break635_g61172.x * break635_g61172.x ) + ( break635_g61172.y * break635_g61172.y ) ) ) ) )));
+				float3 appendResult656_g61172 = (float3(appendResult655_g61172 , sqrt( max( 0.0 , ( 1.0 - ( ( break635_g61172.x * break635_g61172.x ) + ( break635_g61172.y * break635_g61172.y ) ) ) ) )));
 				float3 _UnpackedNormalA720_g61172 = appendResult656_g61172;
 				float2 uv_Splat1 = input.ase_texcoord1.xy * _Splat1_ST.xy + _Splat1_ST.zw;
 				float4 tex2DNode1_g61172 = tex2D( _Normal1, uv_Splat1 );
@@ -3081,7 +3056,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float temp_output_826_0_g61172 = ( clampResult934_g61172 * clampResult832_g61172 );
 				float3 break657_g61172 = tex2DNode1_g61172.rgb;
 				float2 appendResult664_g61172 = (float2(( ( break657_g61172.x * 2.0 ) - 1.0 ) , ( ( break657_g61172.y * 2.0 ) - 1.0 )));
-				float3 appendResult673_g61172 = (float3(appendResult664_g61172 , sqrt( max( 0.0, ( 1.0 - ( ( break657_g61172.x * break657_g61172.x ) + ( break657_g61172.y * break657_g61172.y ) ) ) ) )));
+				float3 appendResult673_g61172 = (float3(appendResult664_g61172 , sqrt( max( 0.0 , ( 1.0 - ( ( break657_g61172.x * break657_g61172.x ) + ( break657_g61172.y * break657_g61172.y ) ) ) ) )));
 				float3 _UnpackedNormalB721_g61172 = appendResult673_g61172;
 				float2 uv_Splat2 = input.ase_texcoord1.xy * _Splat2_ST.xy + _Splat2_ST.zw;
 				float4 tex2DNode10_g61172 = tex2D( _Normal2, uv_Splat2 );
@@ -3093,7 +3068,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float temp_output_827_0_g61172 = ( clampResult935_g61172 * clampResult831_g61172 );
 				float3 break676_g61172 = tex2DNode10_g61172.rgb;
 				float2 appendResult683_g61172 = (float2(( ( break676_g61172.x * 2.0 ) - 1.0 ) , ( ( break676_g61172.y * 2.0 ) - 1.0 )));
-				float3 appendResult692_g61172 = (float3(appendResult683_g61172 , sqrt( max( 0.0, ( 1.0 - ( ( break676_g61172.x * break676_g61172.x ) + ( break676_g61172.y * break676_g61172.y ) ) ) ) )));
+				float3 appendResult692_g61172 = (float3(appendResult683_g61172 , sqrt( max( 0.0 , ( 1.0 - ( ( break676_g61172.x * break676_g61172.x ) + ( break676_g61172.y * break676_g61172.y ) ) ) ) )));
 				float3 _UnpackedNormalC722_g61172 = appendResult692_g61172;
 				float2 uv_Splat3 = input.ase_texcoord1.xy * _Splat3_ST.xy + _Splat3_ST.zw;
 				float4 tex2DNode11_g61172 = tex2D( _Normal3, uv_Splat3 );
@@ -3105,13 +3080,13 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float temp_output_828_0_g61172 = ( clampResult936_g61172 * clampResult833_g61172 );
 				float3 break695_g61172 = tex2DNode11_g61172.rgb;
 				float2 appendResult702_g61172 = (float2(( ( break695_g61172.x * 2.0 ) - 1.0 ) , ( ( break695_g61172.y * 2.0 ) - 1.0 )));
-				float3 appendResult711_g61172 = (float3(appendResult702_g61172 , sqrt( max( 0.0, ( 1.0 - ( ( break695_g61172.x * break695_g61172.x ) + ( break695_g61172.y * break695_g61172.y ) ) ) ) )));
+				float3 appendResult711_g61172 = (float3(appendResult702_g61172 , sqrt( max( 0.0 , ( 1.0 - ( ( break695_g61172.x * break695_g61172.x ) + ( break695_g61172.y * break695_g61172.y ) ) ) ) )));
 				float3 _UnpackedNormalD723_g61172 = appendResult711_g61172;
 				float4 weightedBlendVar840_g61172 = ControlFinal724_g61172;
 				float3 weightedBlend840_g61172 = ( weightedBlendVar840_g61172.x*( temp_output_829_0_g61172 * _UnpackedNormalA720_g61172 ) + weightedBlendVar840_g61172.y*( temp_output_826_0_g61172 * _UnpackedNormalB721_g61172 ) + weightedBlendVar840_g61172.z*( temp_output_827_0_g61172 * _UnpackedNormalC722_g61172 ) + weightedBlendVar840_g61172.w*( temp_output_828_0_g61172 * _UnpackedNormalD723_g61172 ) );
 				float4 weightedBlendVar841_g61172 = ControlFinal724_g61172;
 				float weightedBlend841_g61172 = ( weightedBlendVar841_g61172.x*temp_output_829_0_g61172 + weightedBlendVar841_g61172.y*temp_output_826_0_g61172 + weightedBlendVar841_g61172.z*temp_output_827_0_g61172 + weightedBlendVar841_g61172.w*temp_output_828_0_g61172 );
-				float3 FinalNormal765_g61172 = ( weightedBlend840_g61172 / max( weightedBlend841_g61172, 0.001 ) );
+				float3 FinalNormal765_g61172 = ( weightedBlend840_g61172 / max( weightedBlend841_g61172 , 0.001 ) );
 				float3 temp_output_61_0_g61172 = FinalNormal765_g61172;
 				float3 Normal554 = temp_output_61_0_g61172;
 				float3 ase_tangentWS = input.ase_texcoord2.xyz;
@@ -3152,7 +3127,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float weightedBlend887_g61172 = ( weightedBlendVar887_g61172.x*( temp_output_878_0_g61172 * _LayerAlphaA778_g61172 ) + weightedBlendVar887_g61172.y*( temp_output_875_0_g61172 * _LayerAlphaB779_g61172 ) + weightedBlendVar887_g61172.z*( temp_output_876_0_g61172 * _LayerAlphaC780_g61172 ) + weightedBlendVar887_g61172.w*( temp_output_877_0_g61172 * _LayerAlphaD781_g61172 ) );
 				float4 weightedBlendVar888_g61172 = ControlFinal724_g61172;
 				float weightedBlend888_g61172 = ( weightedBlendVar888_g61172.x*temp_output_878_0_g61172 + weightedBlendVar888_g61172.y*temp_output_875_0_g61172 + weightedBlendVar888_g61172.z*temp_output_876_0_g61172 + weightedBlendVar888_g61172.w*temp_output_877_0_g61172 );
-				float FinalSmoothness897_g61172 = ( weightedBlend887_g61172 / max( weightedBlend888_g61172, 0.001 ) );
+				float FinalSmoothness897_g61172 = ( weightedBlend887_g61172 / max( weightedBlend888_g61172 , 0.001 ) );
 				float Smoothness533 = FinalSmoothness897_g61172;
 				half3 reflectVector654 = reflect( -ase_viewDirWS, Normals667 );
 				float4 screenPos = input.ase_texcoord5;
@@ -3165,16 +3140,16 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float3 normalizeResult4_g61169 = normalize( ( ase_viewDirWS + _MainLightPosition.xyz ) );
 				float dotResult636 = dot( normalizeResult4_g61169 , Normals667 );
 				float3 WorldPosition288_g61170 = PositionWS;
-				float3 WorldPosition337_g61170 = WorldPosition288_g61170;
+				float3 WorldPosition305_g61170 = WorldPosition288_g61170;
 				float2 ScreenUV286_g61170 = (ase_positionSSNorm).xy;
-				float2 ScreenUV337_g61170 = ScreenUV286_g61170;
+				float2 ScreenUV305_g61170 = ScreenUV286_g61170;
 				float3 WorldNormal281_g61170 = Normals667;
-				float3 WorldNormal337_g61170 = WorldNormal281_g61170;
+				float3 WorldNormal305_g61170 = WorldNormal281_g61170;
 				half4 localCalculateShadowMask343_g61170 = CalculateShadowMask343_g61170();
 				float4 ShadowMask360_g61170 = localCalculateShadowMask343_g61170;
-				float4 ShadowMask337_g61170 = ShadowMask360_g61170;
-				float3 localAdditionalLightsLambertMask171x337_g61170 = AdditionalLightsLambertMask171x( WorldPosition337_g61170 , ScreenUV337_g61170 , WorldNormal337_g61170 , ShadowMask337_g61170 );
-				float4 DirectSpecHighlights650 = ( float4( (temp_output_638_0).rgb , 0.0 ) * saturate( ( float4( (  (-1.0 + ( _SpecularSize1 - 0.0 ) * ( -0.5 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( dotResult636 + saturate( localAdditionalLightsLambertMask171x337_g61170 ) ) ) , 0.0 ) / ( ( 1.0 - temp_output_638_0 ) * _SpecularSmoothness1 ) ) ) );
+				float4 ShadowMask305_g61170 = ShadowMask360_g61170;
+				float3 localAdditionalLightsLambertMask170x305_g61170 = AdditionalLightsLambertMask170x( WorldPosition305_g61170 , ScreenUV305_g61170 , WorldNormal305_g61170 , ShadowMask305_g61170 );
+				float4 DirectSpecHighlights650 = ( float4( (temp_output_638_0).rgb , 0.0 ) * saturate( ( float4( (  (-1.0 + ( _SpecularSize1 - 0.0 ) * ( -0.5 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( dotResult636 + saturate( localAdditionalLightsLambertMask170x305_g61170 ) ) ) , 0.0 ) / ( ( 1.0 - temp_output_638_0 ) * _SpecularSmoothness1 ) ) ) );
 				float ase_lightIntensity = max( max( _MainLightColor.r, _MainLightColor.g ), _MainLightColor.b ) + 1e-7;
 				float4 ase_lightColor = float4( _MainLightColor.rgb / ase_lightIntensity, ase_lightIntensity );
 				float ase_lightAtten = 0;
@@ -3219,7 +3194,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float4 weightedBlend619_g61172 = ( weightedBlendVar619_g61172.x*( temp_output_597_0_g61172 * _LayerA287_g61172 ) + weightedBlendVar619_g61172.y*( temp_output_598_0_g61172 * _LayerB300_g61172 ) + weightedBlendVar619_g61172.z*( temp_output_599_0_g61172 * _LayerC301_g61172 ) + weightedBlendVar619_g61172.w*( temp_output_600_0_g61172 * _LayerD302_g61172 ) );
 				float4 weightedBlendVar620_g61172 = ControlFinal724_g61172;
 				float weightedBlend620_g61172 = ( weightedBlendVar620_g61172.x*temp_output_597_0_g61172 + weightedBlendVar620_g61172.y*temp_output_598_0_g61172 + weightedBlendVar620_g61172.z*temp_output_599_0_g61172 + weightedBlendVar620_g61172.w*temp_output_600_0_g61172 );
-				float4 FinalAlbedo479_g61172 = ( weightedBlend619_g61172 / max( weightedBlend620_g61172, 0.001 ) );
+				float4 FinalAlbedo479_g61172 = ( weightedBlend619_g61172 / max( weightedBlend620_g61172 , 0.001 ) );
 				float4 temp_output_60_0_g61172 = FinalAlbedo479_g61172;
 				float4 localClipHoles100_g61172 = ( temp_output_60_0_g61172 );
 				float2 uv_TerrainHolesTexture = input.ase_texcoord1.xy * _TerrainHolesTexture_ST.xy + _TerrainHolesTexture_ST.zw;
@@ -3232,24 +3207,22 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				}
 				float4 Albedo536 = localClipHoles100_g61172;
 				float3 WorldPosition288_g61167 = PositionWS;
-				float3 WorldPosition337_g61167 = WorldPosition288_g61167;
+				float3 WorldPosition305_g61167 = WorldPosition288_g61167;
 				float2 ScreenUV286_g61167 = (ase_positionSSNorm).xy;
-				float2 ScreenUV337_g61167 = ScreenUV286_g61167;
+				float2 ScreenUV305_g61167 = ScreenUV286_g61167;
 				float3 WorldNormal281_g61167 = Normals667;
-				float3 WorldNormal337_g61167 = WorldNormal281_g61167;
+				float3 WorldNormal305_g61167 = WorldNormal281_g61167;
 				half4 localCalculateShadowMask343_g61167 = CalculateShadowMask343_g61167();
 				float4 ShadowMask360_g61167 = localCalculateShadowMask343_g61167;
-				float4 ShadowMask337_g61167 = ShadowMask360_g61167;
-				float3 localAdditionalLightsLambertMask171x337_g61167 = AdditionalLightsLambertMask171x( WorldPosition337_g61167 , ScreenUV337_g61167 , WorldNormal337_g61167 , ShadowMask337_g61167 );
+				float4 ShadowMask305_g61167 = ShadowMask360_g61167;
+				float3 localAdditionalLightsLambertMask170x305_g61167 = AdditionalLightsLambertMask170x( WorldPosition305_g61167 , ScreenUV305_g61167 , WorldNormal305_g61167 , ShadowMask305_g61167 );
 				float RampScale630 = _RampScale;
 				float RampOffset629 = _RampOffset;
 				
 
-				float3 BaseColor = ( staticSwitch649 + ( staticSwitch656 * ( ( ( Albedo536 * tex2D( _TextureRamp3, IndirectSpecHighlights664.xy ) ) * HalfLambert621 ) + ( Albedo536 * tex2D( _TextureRamp3, (saturate( localAdditionalLightsLambertMask171x337_g61167 )*RampScale630 + RampOffset629).xy ) ) ) ) ).rgb;
+				float3 BaseColor = ( staticSwitch649 + ( staticSwitch656 * ( ( ( Albedo536 * tex2D( _TextureRamp3, IndirectSpecHighlights664.xy ) ) * HalfLambert621 ) + ( Albedo536 * tex2D( _TextureRamp3, (saturate( localAdditionalLightsLambertMask170x305_g61167 )*RampScale630 + RampOffset629).xy ) ) ) ) ).rgb;
 				float Alpha = 1;
-				#if defined( _ALPHATEST_ON )
-					float AlphaClipThreshold = _Cutoff;
-				#endif
+				float AlphaClipThreshold = 0.5;
 
 				half4 color = half4(BaseColor, Alpha );
 
@@ -3284,8 +3257,8 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#define _SPECULARHIGHLIGHTS_OFF
 			#define ASE_TERRAIN
 			#pragma shader_feature _INSTANCEDTERRAINNORMALS_PIXEL
-			#define ASE_VERSION 19908
-			#define ASE_SRP_VERSION 170100
+			#define ASE_VERSION 19905
+			#define ASE_SRP_VERSION 170003
 
 
 			#pragma vertex vert
@@ -3383,8 +3356,6 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			float _SpecularSmoothness1;
 			float _RampScale;
 			float _Occlusion1;
-			float _AlphaClip;
-			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
 				float _TransmissionShadow;
 			#endif
@@ -3625,12 +3596,10 @@ Shader "ToonScapes/URP/Terrain AddPass"
 
 				float3 Normal = float3(0, 0, 1);
 				float Alpha = 1;
-				#if defined( _ALPHATEST_ON )
-					float AlphaClipThreshold = _Cutoff;
-				#endif
+				float AlphaClipThreshold = 0.5;
 
 				#if defined( ASE_DEPTH_WRITE_ON )
-					input.positionCS.z = input.positionCS.z;
+					float DeviceDepth = input.positionCS.z;
 				#endif
 
 				#if defined( _ALPHATEST_ON )
@@ -3642,7 +3611,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				#endif
 
 				#if defined( ASE_DEPTH_WRITE_ON )
-					outputDepth = input.positionCS.z;
+					outputDepth = DeviceDepth;
 				#endif
 
 				#if defined(_GBUFFER_NORMALS_OCT)
@@ -3693,14 +3662,15 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#define _NORMAL_DROPOFF_TS 1
 			#pragma shader_feature_local_fragment _RECEIVE_SHADOWS_OFF
 			#pragma shader_feature_local_fragment _ENVIRONMENTREFLECTIONS_OFF
+			#pragma multi_compile_fog
 			#define ASE_FOG 1
 			#pragma multi_compile_fragment _ DEBUG_DISPLAY
 			#define ASE_LIGHTING_SIMPLE
 			#define _SPECULARHIGHLIGHTS_OFF
 			#define ASE_TERRAIN
 			#pragma shader_feature _INSTANCEDTERRAINNORMALS_PIXEL
-			#define ASE_VERSION 19908
-			#define ASE_SRP_VERSION 170100
+			#define ASE_VERSION 19905
+			#define ASE_SRP_VERSION 170003
 
 
 			// Deferred Rendering Path does not support the OpenGL-based graphics API:
@@ -3708,13 +3678,15 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#pragma exclude_renderers glcore gles3 
 
 			#pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+			#if ( UNITY_VERSION >= 60000058 )
+			#pragma multi_compile _ EVALUATE_SH_MIXED EVALUATE_SH_VERTEX
+			#endif
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
 			#pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
 			#pragma multi_compile_fragment _ _DBUFFER_MRT1 _DBUFFER_MRT2 _DBUFFER_MRT3
 			#pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
 			#pragma multi_compile_fragment _ _RENDER_PASS_ENABLED
-			#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 
 			#pragma multi_compile _ LIGHTMAP_SHADOW_MIXING
 			#pragma multi_compile _ _MIXED_LIGHTING_SUBTRACTIVE
@@ -3722,7 +3694,6 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#pragma multi_compile _ DIRLIGHTMAP_COMBINED
 			#pragma multi_compile _ USE_LEGACY_LIGHTMAPS
 			#pragma multi_compile _ LIGHTMAP_ON
-			#pragma multi_compile _ LIGHTMAP_BICUBIC_SAMPLING
 			#pragma multi_compile _ DYNAMICLIGHTMAP_ON
 
 			#pragma vertex vert
@@ -3739,7 +3710,6 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#define SHADERPASS SHADERPASS_GBUFFER
 
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
-			#include_with_pragmas "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl"
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
 			#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
@@ -3748,6 +3718,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Input.hlsl"
 			#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/TextureStack.hlsl"
+            #include_with_pragmas "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRendering.hlsl"
 			#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
@@ -3781,7 +3752,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#define ASE_NEEDS_VERT_POSITION
 			#define ASE_NEEDS_VERT_NORMAL
 			#pragma shader_feature_local _ENABLESPECULARHIGHLIGHTS_ON
-			#pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
+			#pragma multi_compile _ _FORWARD_PLUS
 			#pragma shader_feature_local _ENABLECOLORTINT_ON
 			#pragma multi_compile_instancing
 			#pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap
@@ -3854,8 +3825,6 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			float _SpecularSmoothness1;
 			float _RampScale;
 			float _Occlusion1;
-			float _AlphaClip;
-			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
 				float _TransmissionShadow;
 			#endif
@@ -3913,7 +3882,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			CBUFFER_END//ASE Terrain Instancing
 
 
-			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl"
+			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityGBuffer.hlsl"
 
 			half4 CalculateShadowMask343_g61170(  )
 			{
@@ -3927,7 +3896,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				return shadowMask;
 			}
 			
-			float3 AdditionalLightsLambertMask171x( float3 WorldPosition, float2 ScreenUV, float3 WorldNormal, float4 ShadowMask )
+			float3 AdditionalLightsLambertMask170x( float3 WorldPosition, float2 ScreenUV, float3 WorldNormal, float4 ShadowMask )
 			{
 				float3 Color = 0;
 				#if defined(_ADDITIONAL_LIGHTS)
@@ -3939,10 +3908,10 @@ Shader "ToonScapes/URP/Terrain AddPass"
 					inputData.positionWS = WorldPosition;
 					uint meshRenderingLayers = GetMeshRenderingLayer();
 					uint pixelLightCount = GetAdditionalLightsCount();	
-					#if USE_CLUSTER_LIGHT_LOOP
+					#if USE_FORWARD_PLUS
 					[loop] for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
 					{
-						CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK
+						FORWARD_PLUS_SUBTRACTIVE_LIGHT_CHECK
 						Light light = GetAdditionalLight(lightIndex, WorldPosition, ShadowMask);
 						#ifdef _LIGHT_LAYERS
 						if (IsMatchingLightLayer(light.layerMask, meshRenderingLayers))
@@ -4182,7 +4151,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			}
 			#endif
 
-			GBufferFragOutput frag ( PackedVaryings input
+			FragmentOutput frag ( PackedVaryings input
 								#if defined( ASE_DEPTH_WRITE_ON )
 								,out float outputDepth : ASE_SV_DEPTH
 								#endif
@@ -4236,7 +4205,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float temp_output_829_0_g61172 = ( clampResult933_g61172 * clampResult830_g61172 );
 				float3 break635_g61172 = tex2DNode2_g61172.rgb;
 				float2 appendResult655_g61172 = (float2(( ( break635_g61172.x * 2.0 ) - 1.0 ) , ( ( break635_g61172.y * 2.0 ) - 1.0 )));
-				float3 appendResult656_g61172 = (float3(appendResult655_g61172 , sqrt( max( 0.0, ( 1.0 - ( ( break635_g61172.x * break635_g61172.x ) + ( break635_g61172.y * break635_g61172.y ) ) ) ) )));
+				float3 appendResult656_g61172 = (float3(appendResult655_g61172 , sqrt( max( 0.0 , ( 1.0 - ( ( break635_g61172.x * break635_g61172.x ) + ( break635_g61172.y * break635_g61172.y ) ) ) ) )));
 				float3 _UnpackedNormalA720_g61172 = appendResult656_g61172;
 				float2 uv_Splat1 = input.ase_texcoord7.xy * _Splat1_ST.xy + _Splat1_ST.zw;
 				float4 tex2DNode1_g61172 = tex2D( _Normal1, uv_Splat1 );
@@ -4248,7 +4217,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float temp_output_826_0_g61172 = ( clampResult934_g61172 * clampResult832_g61172 );
 				float3 break657_g61172 = tex2DNode1_g61172.rgb;
 				float2 appendResult664_g61172 = (float2(( ( break657_g61172.x * 2.0 ) - 1.0 ) , ( ( break657_g61172.y * 2.0 ) - 1.0 )));
-				float3 appendResult673_g61172 = (float3(appendResult664_g61172 , sqrt( max( 0.0, ( 1.0 - ( ( break657_g61172.x * break657_g61172.x ) + ( break657_g61172.y * break657_g61172.y ) ) ) ) )));
+				float3 appendResult673_g61172 = (float3(appendResult664_g61172 , sqrt( max( 0.0 , ( 1.0 - ( ( break657_g61172.x * break657_g61172.x ) + ( break657_g61172.y * break657_g61172.y ) ) ) ) )));
 				float3 _UnpackedNormalB721_g61172 = appendResult673_g61172;
 				float2 uv_Splat2 = input.ase_texcoord7.xy * _Splat2_ST.xy + _Splat2_ST.zw;
 				float4 tex2DNode10_g61172 = tex2D( _Normal2, uv_Splat2 );
@@ -4260,7 +4229,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float temp_output_827_0_g61172 = ( clampResult935_g61172 * clampResult831_g61172 );
 				float3 break676_g61172 = tex2DNode10_g61172.rgb;
 				float2 appendResult683_g61172 = (float2(( ( break676_g61172.x * 2.0 ) - 1.0 ) , ( ( break676_g61172.y * 2.0 ) - 1.0 )));
-				float3 appendResult692_g61172 = (float3(appendResult683_g61172 , sqrt( max( 0.0, ( 1.0 - ( ( break676_g61172.x * break676_g61172.x ) + ( break676_g61172.y * break676_g61172.y ) ) ) ) )));
+				float3 appendResult692_g61172 = (float3(appendResult683_g61172 , sqrt( max( 0.0 , ( 1.0 - ( ( break676_g61172.x * break676_g61172.x ) + ( break676_g61172.y * break676_g61172.y ) ) ) ) )));
 				float3 _UnpackedNormalC722_g61172 = appendResult692_g61172;
 				float2 uv_Splat3 = input.ase_texcoord7.xy * _Splat3_ST.xy + _Splat3_ST.zw;
 				float4 tex2DNode11_g61172 = tex2D( _Normal3, uv_Splat3 );
@@ -4272,13 +4241,13 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float temp_output_828_0_g61172 = ( clampResult936_g61172 * clampResult833_g61172 );
 				float3 break695_g61172 = tex2DNode11_g61172.rgb;
 				float2 appendResult702_g61172 = (float2(( ( break695_g61172.x * 2.0 ) - 1.0 ) , ( ( break695_g61172.y * 2.0 ) - 1.0 )));
-				float3 appendResult711_g61172 = (float3(appendResult702_g61172 , sqrt( max( 0.0, ( 1.0 - ( ( break695_g61172.x * break695_g61172.x ) + ( break695_g61172.y * break695_g61172.y ) ) ) ) )));
+				float3 appendResult711_g61172 = (float3(appendResult702_g61172 , sqrt( max( 0.0 , ( 1.0 - ( ( break695_g61172.x * break695_g61172.x ) + ( break695_g61172.y * break695_g61172.y ) ) ) ) )));
 				float3 _UnpackedNormalD723_g61172 = appendResult711_g61172;
 				float4 weightedBlendVar840_g61172 = ControlFinal724_g61172;
 				float3 weightedBlend840_g61172 = ( weightedBlendVar840_g61172.x*( temp_output_829_0_g61172 * _UnpackedNormalA720_g61172 ) + weightedBlendVar840_g61172.y*( temp_output_826_0_g61172 * _UnpackedNormalB721_g61172 ) + weightedBlendVar840_g61172.z*( temp_output_827_0_g61172 * _UnpackedNormalC722_g61172 ) + weightedBlendVar840_g61172.w*( temp_output_828_0_g61172 * _UnpackedNormalD723_g61172 ) );
 				float4 weightedBlendVar841_g61172 = ControlFinal724_g61172;
 				float weightedBlend841_g61172 = ( weightedBlendVar841_g61172.x*temp_output_829_0_g61172 + weightedBlendVar841_g61172.y*temp_output_826_0_g61172 + weightedBlendVar841_g61172.z*temp_output_827_0_g61172 + weightedBlendVar841_g61172.w*temp_output_828_0_g61172 );
-				float3 FinalNormal765_g61172 = ( weightedBlend840_g61172 / max( weightedBlend841_g61172, 0.001 ) );
+				float3 FinalNormal765_g61172 = ( weightedBlend840_g61172 / max( weightedBlend841_g61172 , 0.001 ) );
 				float3 temp_output_61_0_g61172 = FinalNormal765_g61172;
 				float3 Normal554 = temp_output_61_0_g61172;
 				float3 tanToWorld0 = float3( TangentWS.x, BitangentWS.x, NormalWS.x );
@@ -4316,7 +4285,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float weightedBlend887_g61172 = ( weightedBlendVar887_g61172.x*( temp_output_878_0_g61172 * _LayerAlphaA778_g61172 ) + weightedBlendVar887_g61172.y*( temp_output_875_0_g61172 * _LayerAlphaB779_g61172 ) + weightedBlendVar887_g61172.z*( temp_output_876_0_g61172 * _LayerAlphaC780_g61172 ) + weightedBlendVar887_g61172.w*( temp_output_877_0_g61172 * _LayerAlphaD781_g61172 ) );
 				float4 weightedBlendVar888_g61172 = ControlFinal724_g61172;
 				float weightedBlend888_g61172 = ( weightedBlendVar888_g61172.x*temp_output_878_0_g61172 + weightedBlendVar888_g61172.y*temp_output_875_0_g61172 + weightedBlendVar888_g61172.z*temp_output_876_0_g61172 + weightedBlendVar888_g61172.w*temp_output_877_0_g61172 );
-				float FinalSmoothness897_g61172 = ( weightedBlend887_g61172 / max( weightedBlend888_g61172, 0.001 ) );
+				float FinalSmoothness897_g61172 = ( weightedBlend887_g61172 / max( weightedBlend888_g61172 , 0.001 ) );
 				float Smoothness533 = FinalSmoothness897_g61172;
 				half3 reflectVector654 = reflect( -ViewDirWS, Normals667 );
 				float3 indirectSpecular654 = GlossyEnvironmentReflection( reflectVector654, PositionWS, 1.0 - Smoothness533, _SpecularOcclusion, ScreenPosNorm.xy );
@@ -4326,16 +4295,16 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float3 normalizeResult4_g61169 = normalize( ( ViewDirWS + _MainLightPosition.xyz ) );
 				float dotResult636 = dot( normalizeResult4_g61169 , Normals667 );
 				float3 WorldPosition288_g61170 = PositionWS;
-				float3 WorldPosition337_g61170 = WorldPosition288_g61170;
+				float3 WorldPosition305_g61170 = WorldPosition288_g61170;
 				float2 ScreenUV286_g61170 = (ScreenPosNorm).xy;
-				float2 ScreenUV337_g61170 = ScreenUV286_g61170;
+				float2 ScreenUV305_g61170 = ScreenUV286_g61170;
 				float3 WorldNormal281_g61170 = Normals667;
-				float3 WorldNormal337_g61170 = WorldNormal281_g61170;
+				float3 WorldNormal305_g61170 = WorldNormal281_g61170;
 				half4 localCalculateShadowMask343_g61170 = CalculateShadowMask343_g61170();
 				float4 ShadowMask360_g61170 = localCalculateShadowMask343_g61170;
-				float4 ShadowMask337_g61170 = ShadowMask360_g61170;
-				float3 localAdditionalLightsLambertMask171x337_g61170 = AdditionalLightsLambertMask171x( WorldPosition337_g61170 , ScreenUV337_g61170 , WorldNormal337_g61170 , ShadowMask337_g61170 );
-				float4 DirectSpecHighlights650 = ( float4( (temp_output_638_0).rgb , 0.0 ) * saturate( ( float4( (  (-1.0 + ( _SpecularSize1 - 0.0 ) * ( -0.5 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( dotResult636 + saturate( localAdditionalLightsLambertMask171x337_g61170 ) ) ) , 0.0 ) / ( ( 1.0 - temp_output_638_0 ) * _SpecularSmoothness1 ) ) ) );
+				float4 ShadowMask305_g61170 = ShadowMask360_g61170;
+				float3 localAdditionalLightsLambertMask170x305_g61170 = AdditionalLightsLambertMask170x( WorldPosition305_g61170 , ScreenUV305_g61170 , WorldNormal305_g61170 , ShadowMask305_g61170 );
+				float4 DirectSpecHighlights650 = ( float4( (temp_output_638_0).rgb , 0.0 ) * saturate( ( float4( (  (-1.0 + ( _SpecularSize1 - 0.0 ) * ( -0.5 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( dotResult636 + saturate( localAdditionalLightsLambertMask170x305_g61170 ) ) ) , 0.0 ) / ( ( 1.0 - temp_output_638_0 ) * _SpecularSmoothness1 ) ) ) );
 				float ase_lightIntensity = max( max( _MainLightColor.r, _MainLightColor.g ), _MainLightColor.b ) + 1e-7;
 				float4 ase_lightColor = float4( _MainLightColor.rgb / ase_lightIntensity, ase_lightIntensity );
 				float ase_lightAtten = 0;
@@ -4380,7 +4349,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float4 weightedBlend619_g61172 = ( weightedBlendVar619_g61172.x*( temp_output_597_0_g61172 * _LayerA287_g61172 ) + weightedBlendVar619_g61172.y*( temp_output_598_0_g61172 * _LayerB300_g61172 ) + weightedBlendVar619_g61172.z*( temp_output_599_0_g61172 * _LayerC301_g61172 ) + weightedBlendVar619_g61172.w*( temp_output_600_0_g61172 * _LayerD302_g61172 ) );
 				float4 weightedBlendVar620_g61172 = ControlFinal724_g61172;
 				float weightedBlend620_g61172 = ( weightedBlendVar620_g61172.x*temp_output_597_0_g61172 + weightedBlendVar620_g61172.y*temp_output_598_0_g61172 + weightedBlendVar620_g61172.z*temp_output_599_0_g61172 + weightedBlendVar620_g61172.w*temp_output_600_0_g61172 );
-				float4 FinalAlbedo479_g61172 = ( weightedBlend619_g61172 / max( weightedBlend620_g61172, 0.001 ) );
+				float4 FinalAlbedo479_g61172 = ( weightedBlend619_g61172 / max( weightedBlend620_g61172 , 0.001 ) );
 				float4 temp_output_60_0_g61172 = FinalAlbedo479_g61172;
 				float4 localClipHoles100_g61172 = ( temp_output_60_0_g61172 );
 				float2 uv_TerrainHolesTexture = input.ase_texcoord7.xy * _TerrainHolesTexture_ST.xy + _TerrainHolesTexture_ST.zw;
@@ -4393,20 +4362,20 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				}
 				float4 Albedo536 = localClipHoles100_g61172;
 				float3 WorldPosition288_g61167 = PositionWS;
-				float3 WorldPosition337_g61167 = WorldPosition288_g61167;
+				float3 WorldPosition305_g61167 = WorldPosition288_g61167;
 				float2 ScreenUV286_g61167 = (ScreenPosNorm).xy;
-				float2 ScreenUV337_g61167 = ScreenUV286_g61167;
+				float2 ScreenUV305_g61167 = ScreenUV286_g61167;
 				float3 WorldNormal281_g61167 = Normals667;
-				float3 WorldNormal337_g61167 = WorldNormal281_g61167;
+				float3 WorldNormal305_g61167 = WorldNormal281_g61167;
 				half4 localCalculateShadowMask343_g61167 = CalculateShadowMask343_g61167();
 				float4 ShadowMask360_g61167 = localCalculateShadowMask343_g61167;
-				float4 ShadowMask337_g61167 = ShadowMask360_g61167;
-				float3 localAdditionalLightsLambertMask171x337_g61167 = AdditionalLightsLambertMask171x( WorldPosition337_g61167 , ScreenUV337_g61167 , WorldNormal337_g61167 , ShadowMask337_g61167 );
+				float4 ShadowMask305_g61167 = ShadowMask360_g61167;
+				float3 localAdditionalLightsLambertMask170x305_g61167 = AdditionalLightsLambertMask170x( WorldPosition305_g61167 , ScreenUV305_g61167 , WorldNormal305_g61167 , ShadowMask305_g61167 );
 				float RampScale630 = _RampScale;
 				float RampOffset629 = _RampOffset;
 				
 
-				float3 BaseColor = ( staticSwitch649 + ( staticSwitch656 * ( ( ( Albedo536 * tex2D( _TextureRamp3, IndirectSpecHighlights664.xy ) ) * HalfLambert621 ) + ( Albedo536 * tex2D( _TextureRamp3, (saturate( localAdditionalLightsLambertMask171x337_g61167 )*RampScale630 + RampOffset629).xy ) ) ) ) ).rgb;
+				float3 BaseColor = ( staticSwitch649 + ( staticSwitch656 * ( ( ( Albedo536 * tex2D( _TextureRamp3, IndirectSpecHighlights664.xy ) ) * HalfLambert621 ) + ( Albedo536 * tex2D( _TextureRamp3, (saturate( localAdditionalLightsLambertMask170x305_g61167 )*RampScale630 + RampOffset629).xy ) ) ) ) ).rgb;
 				float3 Normal = float3(0, 0, 1);
 				float3 Specular = 0.5;
 				float Metallic = 0;
@@ -4414,10 +4383,8 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float Occlusion = _Occlusion1;
 				float3 Emission = 0;
 				float Alpha = 1;
-				#if defined( _ALPHATEST_ON )
-					float AlphaClipThreshold = _Cutoff;
-					float AlphaClipThresholdShadow = 0.5;
-				#endif
+				float AlphaClipThreshold = 0.5;
+				float AlphaClipThresholdShadow = 0.5;
 				float3 BakedGI = 0;
 				float3 RefractionColor = 1;
 				float RefractionIndex = 1;
@@ -4425,7 +4392,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				float3 Translucency = 1;
 
 				#if defined( ASE_DEPTH_WRITE_ON )
-					input.positionCS.z = input.positionCS.z;
+					float DeviceDepth = ClipPos.z;
 				#endif
 
 				#if defined( _ALPHATEST_ON )
@@ -4438,7 +4405,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 
 				InputData inputData = (InputData)0;
 				inputData.positionWS = PositionWS;
-				inputData.positionCS = input.positionCS;
+				inputData.positionCS = float4( input.positionCS.xy, ClipPos.zw / ClipPos.w );
 				inputData.normalizedScreenSpaceUV = ScreenPosNorm.xy;
 				inputData.shadowCoord = ShadowCoord;
 
@@ -4520,11 +4487,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				Light mainLight = GetMainLight(inputData.shadowCoord, inputData.positionWS, inputData.shadowMask);
 				half4 color;
 				MixRealtimeAndBakedGI(mainLight, inputData.normalWS, inputData.bakedGI, inputData.shadowMask);
-
-				color.rgb = GlobalIllumination(brdfData, (BRDFData)0, 0,
-                              inputData.bakedGI, Occlusion, inputData.positionWS,
-                              inputData.normalWS, inputData.viewDirectionWS, inputData.normalizedScreenSpaceUV);
-
+				color.rgb = GlobalIllumination(brdfData, inputData.bakedGI, Occlusion, inputData.positionWS, inputData.normalWS, inputData.viewDirectionWS);
 				color.a = Alpha;
 
 				#ifdef ASE_FINAL_COLOR_ALPHA_MULTIPLY
@@ -4532,10 +4495,10 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				#endif
 
 				#if defined( ASE_DEPTH_WRITE_ON )
-					outputDepth = input.positionCS.z;
+					outputDepth = DeviceDepth;
 				#endif
 
-				return PackGBuffersBRDFData(brdfData, inputData, Smoothness, Emission + color.rgb, Occlusion);
+				return BRDFDataToGbuffer(brdfData, inputData, Smoothness, Emission + color.rgb, Occlusion);
 			}
 
 			ENDHLSL
@@ -4560,8 +4523,8 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#define ASE_LIGHTING_SIMPLE
 			#define _SPECULARHIGHLIGHTS_OFF
 			#define ASE_TERRAIN
-			#define ASE_VERSION 19908
-			#define ASE_SRP_VERSION 170100
+			#define ASE_VERSION 19905
+			#define ASE_SRP_VERSION 170003
 
 
 			#pragma vertex vert
@@ -4650,8 +4613,6 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			float _SpecularSmoothness1;
 			float _RampScale;
 			float _Occlusion1;
-			float _AlphaClip;
-			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
 				float _TransmissionShadow;
 			#endif
@@ -4864,12 +4825,10 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				
 
 				surfaceDescription.Alpha = 1;
-				#if defined( _ALPHATEST_ON )
-					surfaceDescription.AlphaClipThreshold = _Cutoff;
-				#endif
+				surfaceDescription.AlphaClipThreshold = 0.5;
 
 				#if defined( ASE_DEPTH_WRITE_ON )
-					input.positionCS.z = input.positionCS.z;
+					float DeviceDepth = input.positionCS.z;
 				#endif
 
 				#ifdef _ALPHATEST_ON
@@ -4877,7 +4836,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				#endif
 
 				#if defined( ASE_DEPTH_WRITE_ON )
-					outputDepth = input.positionCS.z;
+					outputDepth = DeviceDepth;
 				#endif
 
 				return half4( _ObjectId, _PassValue, 1.0, 1.0 );
@@ -4904,8 +4863,8 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#define ASE_LIGHTING_SIMPLE
 			#define _SPECULARHIGHLIGHTS_OFF
 			#define ASE_TERRAIN
-			#define ASE_VERSION 19908
-			#define ASE_SRP_VERSION 170100
+			#define ASE_VERSION 19905
+			#define ASE_SRP_VERSION 170003
 
 
 			#pragma vertex vert
@@ -4994,8 +4953,6 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			float _SpecularSmoothness1;
 			float _RampScale;
 			float _Occlusion1;
-			float _AlphaClip;
-			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
 				float _TransmissionShadow;
 			#endif
@@ -5208,12 +5165,10 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				
 
 				surfaceDescription.Alpha = 1;
-				#if defined( _ALPHATEST_ON )
-					surfaceDescription.AlphaClipThreshold = _Cutoff;
-				#endif
+				surfaceDescription.AlphaClipThreshold = 0.5;
 
 				#if defined( ASE_DEPTH_WRITE_ON )
-					input.positionCS.z = input.positionCS.z;
+					float DeviceDepth = input.positionCS.z;
 				#endif
 
 				#ifdef _ALPHATEST_ON
@@ -5221,7 +5176,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				#endif
 
 				#if defined( ASE_DEPTH_WRITE_ON )
-					outputDepth = input.positionCS.z;
+					outputDepth = DeviceDepth;
 				#endif
 
 				return unity_SelectionID;
@@ -5247,8 +5202,8 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			#define ASE_LIGHTING_SIMPLE
 			#define _SPECULARHIGHLIGHTS_OFF
 			#define ASE_TERRAIN
-			#define ASE_VERSION 19908
-			#define ASE_SRP_VERSION 170100
+			#define ASE_VERSION 19905
+			#define ASE_SRP_VERSION 170003
 
 
 			#pragma vertex vert
@@ -5346,8 +5301,6 @@ Shader "ToonScapes/URP/Terrain AddPass"
 			float _SpecularSmoothness1;
 			float _RampScale;
 			float _Occlusion1;
-			float _AlphaClip;
-			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
 				float _TransmissionShadow;
 			#endif
@@ -5442,7 +5395,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 
 				VertexPositionInputs vertexInput = GetVertexPositionInputs( input.positionOS.xyz );
 
-				#if defined(APPLICATION_SPACE_WARP_MOTION)
+				#if defined(APLICATION_SPACE_WARP_MOTION)
 					output.positionCSNoJitter = mul(_NonJitteredViewProjMatrix, mul(UNITY_MATRIX_M, input.positionOS));
 					output.positionCS = output.positionCSNoJitter;
 				#else
@@ -5487,12 +5440,10 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				
 
 				float Alpha = 1;
-				#if defined( _ALPHATEST_ON )
-					float AlphaClipThreshold = _Cutoff;
-				#endif
+				float AlphaClipThreshold = 0.5;
 
 				#if defined( ASE_DEPTH_WRITE_ON )
-					input.positionCS.z = input.positionCS.z;
+					float DeviceDepth = input.positionCS.z;
 				#endif
 
 				#ifdef _ALPHATEST_ON
@@ -5511,10 +5462,10 @@ Shader "ToonScapes/URP/Terrain AddPass"
 				#endif
 
 				#if defined( ASE_DEPTH_WRITE_ON )
-					outputDepth = input.positionCS.z;
+					outputDepth = DeviceDepth;
 				#endif
 
-				#if defined(APPLICATION_SPACE_WARP_MOTION)
+				#if defined(APLICATION_SPACE_WARP_MOTION)
 					return float4( CalcAswNdcMotionVectorFromCsPositions( input.positionCSNoJitter, input.previousPositionCSNoJitter ), 1 );
 				#else
 					return float4( CalcNdcMotionVectorFromCsPositions( input.positionCSNoJitter, input.previousPositionCSNoJitter ), 0, 0 );
@@ -5533,7 +5484,7 @@ Shader "ToonScapes/URP/Terrain AddPass"
 }
 
 /*ASEBEGIN
-Version=19908
+Version=19905
 Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;583;-3008,848;Inherit;False;1166.792;305.3181;;7;670;615;614;613;612;611;610;CEL Effect;0.7960785,0.7215686,0,1;0;0
 Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;584;-4160,1248;Inherit;False;1092;325;;5;671;648;592;591;589;Normals;0.6382856,0.4745098,1,1;0;0
 Node;AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;585;-4160,2016;Inherit;False;2236.144;877.4296;Direct;21;672;663;662;661;660;659;653;647;646;645;644;643;642;641;640;639;638;637;636;635;634;;1,0,0.390008,1;0;0
@@ -5629,18 +5580,18 @@ Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.
 Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;672;-3648,2288;Inherit;False;533;Smoothness;1;0;OBJECT;;False;1;FLOAT;0
 Node;AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;673;-3216,3296;Inherit;False;533;Smoothness;1;0;OBJECT;;False;1;FLOAT;0
 Node;AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;582;832,1248;Inherit;False;ToonScapes Terrain;0;;61172;839d5e6c5202c5f46a94cfc7415bf3bf;2,102,1,85,0;4;59;FLOAT4;0,0,0,0;False;60;FLOAT4;0,0,0,0;False;61;FLOAT3;0,0,0;False;58;FLOAT;0;False;3;FLOAT4;0;FLOAT3;14;FLOAT;45
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;674;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;ExtraPrePass;0;0;ExtraPrePass;6;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;True;1;1;False;;0;False;;0;1;False;;0;False;;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;True;True;True;True;0;False;;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;0;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;675;1632,1680;Float;False;True;-1;3;UnityEditor.ShaderGraphLitGUI;0;15;ToonScapes/URP/Terrain AddPass;94348b07e5e8bab40bd6c8a1e3df54cd;True;Forward;0;1;Forward;21;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;8;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=2001;UniversalMaterialType=SimpleLit;DisableBatching=False=DisableBatching;IgnoreProjector=True;TerrainCompatible=True;AlwaysRenderMotionVectors=false;True;5;True;14;all;0;True;True;5;4;False;;1;False;;4;1;False;;1;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;True;True;True;True;0;False;;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;5;LightMode=UniversalForward;DisableBatching=False=DisableBatching;IgnoreProjector=True;TerrainCompatible=True;AlwaysRenderMotionVectors=false;False;False;3;Include;;False;;Native;False;0;0;;Define;TERRAIN_SPLAT_ADDPASS 1;False;;Custom;False;0;0;;Pragma;editor_sync_compilation;False;;Custom;False;0;0;;off;0;0;Standard;51;Category;1;639050785706682593;  Instanced Terrain Normals;2;639050785737209664;Lighting Model;1;639050747204252113;Workflow;0;0;Surface;0;0;  Keep Alpha;0;0;  Refraction Model;0;0;  Blend;0;0;Two Sided;1;0;Alpha Clipping;0;639050747246256285;  Use Shadow Threshold;0;0;Fragment Normal Space;0;0;Forward Only;0;0;Transmission;0;0;  Transmission Shadow;0.5,True,_ASETransmissionShadow;0;Translucency;0;0;  Translucency Strength;1,True,_ASETranslucencyStrength;0;  Normal Distortion;0.5,True,_ASETranslucencyNormalDistortion;0;  Scattering;2,True,_ASETranslucencyScattering;0;  Direct;0.9,True,_ASETranslucencyDirect;0;  Ambient;0.1,True,_ASETranslucencyAmbient;0;  Shadow;0.5,True,_ASETranslucencyShadow;0;Cast Shadows;1;0;Receive Shadows;2;0;Specular Highlights;0;639050747310971447;Environment Reflections;2;0;Receive SSAO;1;0;Motion Vectors;1;0;  Add Precomputed Velocity;0;0;  XR Motion Vectors;0;0;GPU Instancing;0;639050786841934252;LOD CrossFade;0;639050786866321030;Built-in Fog;1;0;_FinalColorxAlpha;0;0;Meta Pass;1;0;Override Baked GI;0;0;Extra Pre Pass;0;0;Tessellation;0;0;  Phong;0;0;  Strength;0.5,True,_TessellationPhong;0;  Type;0;0;  Tess;16,True,_TessellationStrength;0;  Min;10,True,_TessellationDistanceMin;0;  Max;25,True,_TessellationDistanceMax;0;  Edge Length;16,False,;0;  Max Displacement;25,False,;0;Write Depth;0;0;  Early Z;0;0;Vertex Position;1;0;Debug Display;1;0;Clear Coat;0;0;0;12;False;True;True;True;True;True;True;True;True;True;True;False;True;;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;676;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;ShadowCaster;0;2;ShadowCaster;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;False;False;True;False;False;False;False;0;False;;False;False;False;False;False;False;False;False;False;True;1;False;;True;3;False;;False;False;True;1;LightMode=ShadowCaster;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;677;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;DepthOnly;0;3;DepthOnly;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;False;False;True;True;False;False;False;0;False;;False;False;False;False;False;False;False;False;False;True;1;False;;False;False;False;True;1;LightMode=DepthOnly;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;678;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;Meta;0;4;Meta;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;2;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;1;LightMode=Meta;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;679;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;Universal2D;0;5;Universal2D;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;True;5;4;False;;1;False;;4;1;False;;1;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;True;True;True;True;0;False;;False;False;False;False;False;False;False;False;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;1;LightMode=Universal2D;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;680;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;DepthNormals;0;6;DepthNormals;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;True;1;1;False;;0;False;;0;1;False;;0;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;1;False;;True;3;False;;False;False;True;1;LightMode=DepthNormals;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;681;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;GBuffer;0;7;GBuffer;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;True;5;4;False;;1;False;;4;1;False;;1;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;True;True;True;True;0;False;;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;1;LightMode=UniversalGBuffer;False;True;12;d3d11;gles;metal;vulkan;xboxone;xboxseries;playstation;ps4;ps5;switch;switch2;webgpu;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;682;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;SceneSelectionPass;0;8;SceneSelectionPass;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;2;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;1;LightMode=SceneSelectionPass;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;683;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;ScenePickingPass;0;9;ScenePickingPass;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;1;LightMode=Picking;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;684;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;MotionVectors;0;10;MotionVectors;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;True;True;False;False;0;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;True;1;LightMode=MotionVectors;False;False;0;;0;0;Standard;0;False;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;685;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;XRMotionVectors;0;11;XRMotionVectors;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;False;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;True;True;True;True;0;False;;False;False;False;False;False;False;False;True;True;1;False;;255;False;;1;False;;7;False;;3;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;False;False;False;False;True;1;LightMode=XRMotionVectors;False;False;0;;0;0;Standard;0;False;0
+Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;674;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;ExtraPrePass;0;0;ExtraPrePass;6;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;True;1;1;False;;0;False;;0;1;False;;0;False;;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;True;True;True;True;0;False;;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;True;0;False;False;0;;0;0;Standard;0;False;0
+Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;675;1632,1680;Float;False;True;-1;3;UnityEditor.ShaderGraphLitGUI;0;12;ToonScapes/URP/Terrain AddPass;94348b07e5e8bab40bd6c8a1e3df54cd;True;Forward;0;1;Forward;21;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;True;8;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=2001;UniversalMaterialType=SimpleLit;DisableBatching=False=DisableBatching;IgnoreProjector=True;TerrainCompatible=True;AlwaysRenderMotionVectors=false;True;5;True;14;all;0;True;True;5;4;False;;1;False;;4;1;False;;1;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;True;True;True;True;0;False;;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;True;5;LightMode=UniversalForward;DisableBatching=False=DisableBatching;IgnoreProjector=True;TerrainCompatible=True;AlwaysRenderMotionVectors=false;False;False;3;Include;;False;;Native;False;0;0;;Define;TERRAIN_SPLAT_ADDPASS 1;False;;Custom;False;0;0;;Pragma;editor_sync_compilation;False;;Custom;False;0;0;;off;0;0;Standard;51;Category;1;639050785706682593;  Instanced Terrain Normals;2;639050785737209664;Lighting Model;1;639050747204252113;Workflow;0;0;Surface;0;0;  Keep Alpha;0;0;  Refraction Model;0;0;  Blend;0;0;Two Sided;1;0;Alpha Clipping;0;639050747246256285;  Use Shadow Threshold;0;0;Fragment Normal Space;0;0;Forward Only;0;0;Transmission;0;0;  Transmission Shadow;0.5,True,_ASETransmissionShadow;0;Translucency;0;0;  Translucency Strength;1,True,_ASETranslucencyStrength;0;  Normal Distortion;0.5,True,_ASETranslucencyNormalDistortion;0;  Scattering;2,True,_ASETranslucencyScattering;0;  Direct;0.9,True,_ASETranslucencyDirect;0;  Ambient;0.1,True,_ASETranslucencyAmbient;0;  Shadow;0.5,True,_ASETranslucencyShadow;0;Cast Shadows;1;0;Receive Shadows;2;0;Specular Highlights;0;639050747310971447;Environment Reflections;2;0;Receive SSAO;1;0;Motion Vectors;1;0;  Add Precomputed Velocity;0;0;  XR Motion Vectors;0;0;GPU Instancing;0;639050786841934252;LOD CrossFade;0;639050786866321030;Built-in Fog;1;0;_FinalColorxAlpha;0;0;Meta Pass;1;0;Override Baked GI;0;0;Extra Pre Pass;0;0;Tessellation;0;0;  Phong;0;0;  Strength;0.5,True,_TessellationPhong;0;  Type;0;0;  Tess;16,True,_TessellationStrength;0;  Min;10,True,_TessellationDistanceMin;0;  Max;25,True,_TessellationDistanceMax;0;  Edge Length;16,False,;0;  Max Displacement;25,False,;0;Write Depth;0;0;  Early Z;0;0;Vertex Position;1;0;Debug Display;1;0;Clear Coat;0;0;0;12;False;True;True;True;True;True;True;True;True;True;True;False;True;;False;0
+Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;676;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;ShadowCaster;0;2;ShadowCaster;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;False;False;True;False;False;False;False;0;False;;False;False;False;False;False;False;False;False;False;True;1;False;;True;3;False;;False;True;1;LightMode=ShadowCaster;False;False;0;;0;0;Standard;0;False;0
+Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;677;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;DepthOnly;0;3;DepthOnly;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;False;False;True;True;False;False;False;0;False;;False;False;False;False;False;False;False;False;False;True;1;False;;False;False;True;1;LightMode=DepthOnly;False;False;0;;0;0;Standard;0;False;0
+Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;678;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;Meta;0;4;Meta;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;2;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;1;LightMode=Meta;False;False;0;;0;0;Standard;0;False;0
+Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;679;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;Universal2D;0;5;Universal2D;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;True;5;4;False;;1;False;;4;1;False;;1;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;True;True;True;True;0;False;;False;False;False;False;False;False;False;False;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;True;1;LightMode=Universal2D;False;False;0;;0;0;Standard;0;False;0
+Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;680;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;DepthNormals;0;6;DepthNormals;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;True;1;1;False;;0;False;;0;1;False;;0;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;1;False;;True;3;False;;False;True;1;LightMode=DepthNormals;False;False;0;;0;0;Standard;0;False;0
+Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;681;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;GBuffer;0;7;GBuffer;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;True;5;4;False;;1;False;;4;1;False;;1;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;True;True;True;True;0;False;;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;True;1;LightMode=UniversalGBuffer;False;True;12;d3d11;gles;metal;vulkan;xboxone;xboxseries;playstation;ps4;ps5;switch;switch2;webgpu;0;;0;0;Standard;0;False;0
+Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;682;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;SceneSelectionPass;0;8;SceneSelectionPass;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;2;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;1;LightMode=SceneSelectionPass;False;False;0;;0;0;Standard;0;False;0
+Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;683;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;ScenePickingPass;0;9;ScenePickingPass;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;1;LightMode=Picking;False;False;0;;0;0;Standard;0;False;0
+Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;684;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;MotionVectors;0;10;MotionVectors;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;True;True;False;False;0;False;;False;False;False;False;False;False;False;False;False;False;False;False;True;1;LightMode=MotionVectors;False;False;0;;0;0;Standard;0;False;0
+Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;685;1632,1680;Float;False;False;-1;3;UnityEditor.ShaderGraphLitGUI;0;1;New Amplify Shader;94348b07e5e8bab40bd6c8a1e3df54cd;True;XRMotionVectors;0;11;XRMotionVectors;0;False;False;False;False;False;False;False;False;False;False;False;False;True;0;False;;False;True;0;False;;False;False;False;False;False;False;False;False;False;True;False;0;False;;255;False;;255;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;1;False;;True;3;False;;True;True;0;False;;0;False;;True;4;RenderPipeline=UniversalPipeline;RenderType=Opaque=RenderType;Queue=Geometry=Queue=0;UniversalMaterialType=Lit;True;5;True;14;all;0;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;True;True;True;True;0;False;;False;False;False;False;False;False;False;True;True;1;False;;255;False;;1;False;;7;False;;3;False;;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;False;False;False;True;1;LightMode=XRMotionVectors;False;False;0;;0;0;Standard;0;False;0
 WireConnection;554;0;582;14
 WireConnection;533;0;582;45
 WireConnection;536;0;582;0
@@ -5724,4 +5675,4 @@ WireConnection;671;1;648;0
 WireConnection;675;0;605;0
 WireConnection;675;5;657;0
 ASEEND*/
-//CHKSM=0E736BDC465D95E54EC778342945F6E1F6E79C45
+//CHKSM=2642FA230050824FD8347829EB6B2F3B05F66834
