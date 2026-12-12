@@ -7,8 +7,8 @@ TerrainLayer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Spring Sand
-  m_DiffuseTexture: {fileID: 2800000, guid: 9099ae22307ec014f97c8ffd3d6c01ae, type: 3}
-  m_NormalMapTexture: {fileID: 2800000, guid: 91df89daa58b5dc4f9f240ef4899ad81, type: 3}
+  m_DiffuseTexture: {fileID: 2800000, guid: e9fd5cb3c89b41278572824151da71bd, type: 3}
+  m_NormalMapTexture: {fileID: 2800000, guid: 80b60c80e9964333b5841882f1284f4a, type: 3}
   m_MaskMapTexture: {fileID: 0}
   m_TileSize: {x: 3, y: 3}
   m_TileOffset: {x: 0, y: 0}

@@ -7,8 +7,8 @@ TerrainLayer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Spring Grass
-  m_DiffuseTexture: {fileID: 2800000, guid: 126c76f50b9047f409b21697606f5814, type: 3}
-  m_NormalMapTexture: {fileID: 2800000, guid: 59d0cc6655cc3464cbe0eb06af296ce0, type: 3}
+  m_DiffuseTexture: {fileID: 2800000, guid: d362a17ff2554b3b857d514e284f78be, type: 3}
+  m_NormalMapTexture: {fileID: 2800000, guid: 89e2e60f2e984625b5de15c0f15631ad, type: 3}
   m_MaskMapTexture: {fileID: 0}
   m_TileSize: {x: 5, y: 5}
   m_TileOffset: {x: 0, y: 0}

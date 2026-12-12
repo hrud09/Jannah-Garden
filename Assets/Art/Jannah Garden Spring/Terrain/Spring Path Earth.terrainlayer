@@ -7,8 +7,8 @@ TerrainLayer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Spring Path Earth
-  m_DiffuseTexture: {fileID: 2800000, guid: 57f8cfada3c91a3479917828640d0bdc, type: 3}
-  m_NormalMapTexture: {fileID: 2800000, guid: ea30fb36e15b7d24ca4f7f42333ed23f, type: 3}
+  m_DiffuseTexture: {fileID: 2800000, guid: e43fad1a72dc446e92ff0283ca6aa4ec, type: 3}
+  m_NormalMapTexture: {fileID: 2800000, guid: a17dfb5bac5244bfae940f01d20ef786, type: 3}
   m_MaskMapTexture: {fileID: 0}
   m_TileSize: {x: 6, y: 6}
   m_TileOffset: {x: 0, y: 0}
