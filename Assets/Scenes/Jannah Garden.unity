@@ -275656,8 +275656,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JungleOrbRun
   orbCount: 20
-  timeLimit: 60
-  rewardCoins: 50
+  goldSeconds: 60
+  goldCoins: 500
+  silverSeconds: 90
+  silverCoins: 100
+  bronzeSeconds: 120
+  bronzeCoins: 50
+  consolationCoins: 10
   urgentSeconds: 10
   collectRadius: 2.5
   collectHeight: 3

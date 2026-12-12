@@ -770,7 +770,7 @@
         },
         {
             "key": "orb_run.body",
-            "value": "Collect all {0} orbs in the jungle within {1} seconds to earn {2} Noor Coins."
+            "value": "Collect all {0} orbs in the jungle. The faster you finish, the bigger the prize.\nUnder {1}s: {2}  ·  Under {3}s: {4}  ·  Within {5}s: {6}\nOut of time: {7}"
         },
         {
             "key": "orb_run.note",
@@ -802,7 +802,7 @@
         },
         {
             "key": "orb_run.complete_body",
-            "value": "You collected all {0} orbs and earned {1} Noor Coins."
+            "value": "You collected all {0} orbs in {1} and earned {2} Noor Coins."
         },
         {
             "key": "orb_run.double_note",
@@ -822,6 +822,10 @@
         },
         {
             "key": "orb_run.time_up",
+            "value": "Time's up! Here are {0} Noor Coins for the {1} orbs you collected."
+        },
+        {
+            "key": "orb_run.time_up_empty",
             "value": "Time's up! Try the Orb Run again."
         },
         {
@@ -834,7 +838,7 @@
         },
         {
             "key": "orb_run.field_hint",
-            "value": "Glowing orbs nearby! Collect all {0} within {1} seconds — the timer starts with the first one."
+            "value": "Glowing orbs nearby! Collect all {0} within {1} seconds — the faster you finish, the bigger the prize."
         },
         {
             "key": "placed_item.relocate_button",

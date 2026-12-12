@@ -7,13 +7,19 @@ using UnityEngine;
 ///
 /// <para>It never starts on its own. Standing or riding in the jungle puts an Orb Run button in the
 /// corner beside Pave Path (<see cref="OrbRunStartButton"/>); pressing it lays a field of
-/// <see cref="orbCount"/> glowing orbs around the player and starts the <see cref="timeLimit"/>-second
+/// <see cref="orbCount"/> glowing orbs around the player and starts the <see cref="bronzeSeconds"/>-second
 /// clock straight away. Walking or riding through an orb blasts it out in front of the player, where it
-/// bursts. Collecting every orb in time wins <see cref="rewardCoins"/> Noor Coins, with the offer to
-/// double them by watching an ad; running out of time, or leaving the jungle, ends the run.</para>
+/// bursts.</para>
+///
+/// <para>The prize depends on how fast the whole field is cleared: every orb inside
+/// <see cref="goldSeconds"/> seconds pays <see cref="goldCoins"/> Noor Coins, inside
+/// <see cref="silverSeconds"/> pays <see cref="silverCoins"/>, and anything still inside
+/// <see cref="bronzeSeconds"/> pays <see cref="bronzeCoins"/> — each with the offer to double it by
+/// watching an ad. Letting the clock run out pays <see cref="consolationCoins"/> for whatever was
+/// collected; leaving the jungle gives the run up and pays nothing.</para>
 ///
 /// <para>While a run is on, the prize is on screen the whole time — the HUD carries the coins at stake
-/// above the count and clock — and every orb collected flashes
+/// above the count and clock, stepping down as the clock passes each tier — and every orb collected flashes
 /// <see cref="OrbRunEdgeGlow">a glow around the edge of the screen</see>, which turns to a red pulse
 /// over the last ten seconds.</para>
 ///
@@ -39,11 +45,27 @@ public class JungleOrbRun : MonoBehaviour
     [Range(3, 40)]
     public int orbCount = 20;
 
-    [Tooltip("Time allowed for one run (seconds), counted from the moment the player starts it.")]
-    public float timeLimit = 60f;
+    [Header("Reward")]
+    [Tooltip("Collect every orb inside this many seconds for the top prize.")]
+    public float goldSeconds = 60f;
 
-    [Tooltip("Noor Coins for collecting every orb (doubled by watching an ad).")]
-    public int rewardCoins = 50;
+    [Tooltip("Noor Coins for finishing inside the gold time (doubled by watching an ad).")]
+    public int goldCoins = 500;
+
+    [Tooltip("Collect every orb inside this many seconds for the middle prize.")]
+    public float silverSeconds = 90f;
+
+    [Tooltip("Noor Coins for finishing inside the silver time.")]
+    public int silverCoins = 100;
+
+    [Tooltip("The whole run lasts this long (seconds). Collecting every orb before it ends is still a win.")]
+    public float bronzeSeconds = 120f;
+
+    [Tooltip("Noor Coins for finishing before the clock runs out.")]
+    public int bronzeCoins = 50;
+
+    [Tooltip("Noor Coins paid when the clock runs out, whatever was collected.")]
+    public int consolationCoins = 10;
 
     [Tooltip("Seconds left when the clock and the screen edge turn urgent.")]
     public float urgentSeconds = 10f;
@@ -91,16 +113,41 @@ public class JungleOrbRun : MonoBehaviour
     /// <summary>True while a field of orbs is out.</summary>
     public bool HasField => _orbs.Count > 0 || IsRunning;
 
+    /// <summary>How long one run lasts: the slowest tier is also the clock.</summary>
+    public float TimeLimit => bronzeSeconds;
+
+    /// <summary>Seconds since the clock started, or 0 before it does.</summary>
+    private float Elapsed => IsRunning ? Time.time - _startTime : 0f;
+
+    /// <summary>
+    /// The prize for finishing at <paramref name="elapsed"/> seconds: the fastest tier it still fits in.
+    /// </summary>
+    public int CoinsFor(float elapsed)
+    {
+        if (elapsed <= goldSeconds) return goldCoins;
+        if (elapsed <= silverSeconds) return silverCoins;
+        return bronzeCoins;
+    }
+
+    /// <summary>mm:ss, for the clock and the reward panel.</summary>
+    private static string Clock(float seconds)
+    {
+        int whole = Mathf.Max(0, Mathf.CeilToInt(seconds));
+        return (whole / 60) + ":" + (whole % 60).ToString("00");
+    }
+
     private readonly List<GameObject> _orbs = new List<GameObject>();
     private AnimalRider _rider;
     private Transform _player;
     private float _endTime;
+    private float _startTime;
     private int _collected;
     private int _total;
     private int _lastSecond = -1;
     private float _outOfJungleSince = -1f;
     private float _nextPlayerLookup;
     private bool _urgent;
+    private int _shownReward = -1;
 
     private void Awake()
     {
@@ -141,7 +188,11 @@ public class JungleOrbRun : MonoBehaviour
         RideFeatures features = RideFeatures.Instance;
         panel.Show(
             RideFeatures.Loc("orb_run.title"),
-            RideFeatures.Loc("orb_run.body", orbCount, Mathf.RoundToInt(timeLimit), rewardCoins),
+            RideFeatures.Loc("orb_run.body", orbCount,
+                Mathf.RoundToInt(goldSeconds), goldCoins,
+                Mathf.RoundToInt(silverSeconds), silverCoins,
+                Mathf.RoundToInt(bronzeSeconds), bronzeCoins,
+                consolationCoins),
             RideFeatures.Loc("orb_run.note"),
             features != null ? features.orbIcon : null,
             RideFeatures.Loc("orb_run.start"), false, () => Begin(),
@@ -182,7 +233,7 @@ public class JungleOrbRun : MonoBehaviour
         _outOfJungleSince = -1f;
 
         if (hud != null) UIToggleMotion.SetActive(hud, true, 0f, new Vector2(0f, 40f));
-        RefreshReward();
+        RefreshReward(true);
         RefreshHud(true);
         GameSfx.Play(SoundEffect.OrbAppear);
         return true;
@@ -190,7 +241,8 @@ public class JungleOrbRun : MonoBehaviour
 
     private void StartClock()
     {
-        _endTime = Time.time + timeLimit;
+        _startTime = Time.time;
+        _endTime = _startTime + TimeLimit;
         _lastSecond = -1;
         IsRunning = true;
         SetUrgent(false);
@@ -204,7 +256,18 @@ public class JungleOrbRun : MonoBehaviour
 
         if (IsRunning && Time.time >= _endTime)
         {
-            End(RideFeatures.Loc("orb_run.time_up"));
+            // The clock beat them, so the run pays the minimum for whatever was collected. Collecting
+            // nothing at all pays nothing: an idle run is not a way to earn coins.
+            int collected = _collected;
+            if (collected > 0)
+            {
+                End(RideFeatures.Loc("orb_run.time_up", consolationCoins, collected, _total));
+                Grant(consolationCoins);
+            }
+            else
+            {
+                End(RideFeatures.Loc("orb_run.time_up_empty"));
+            }
             return;
         }
 
@@ -289,10 +352,14 @@ public class JungleOrbRun : MonoBehaviour
 
     private void Win()
     {
+        // Read the clock before the field is cleared: clearing it stops the clock.
+        float elapsed = Elapsed;
+        int coins = CoinsFor(elapsed);
+        string took = Clock(elapsed);
+
         ClearField();
         GameSfx.Play(SoundEffect.TreasureBoxSetComplete);
 
-        int coins = rewardCoins;
         RidePromptPanel panel = RidePromptPanel.Instance;
         if (panel == null)
         {
@@ -303,7 +370,7 @@ public class JungleOrbRun : MonoBehaviour
         RideFeatures features = RideFeatures.Instance;
         panel.Show(
             RideFeatures.Loc("orb_run.complete_title"),
-            RideFeatures.Loc("orb_run.complete_body", _total, coins),
+            RideFeatures.Loc("orb_run.complete_body", _total, took, coins),
             RideFeatures.Loc("orb_run.double_note", coins * 2),
             features != null ? features.coinIcon : null,
             RideFeatures.Loc("orb_run.double", coins * 2), true,
@@ -345,6 +412,7 @@ public class JungleOrbRun : MonoBehaviour
     {
         IsRunning = false;
         _collected = 0;
+        _shownReward = -1;
         ClearOrbs();
         HideHud();
         SetUrgent(false);
@@ -358,13 +426,20 @@ public class JungleOrbRun : MonoBehaviour
 
     private int _lastCollected = -1, _lastTotal = -1;
 
-    /// <summary>The prize is written once per run: it does not change while the orbs are being collected.</summary>
-    private void RefreshReward()
+    /// <summary>
+    /// The prize on the HUD is what the run would pay if it were finished right now, so it steps down
+    /// from gold to silver to bronze as the clock passes each tier.
+    /// </summary>
+    private void RefreshReward(bool force)
     {
+        int coins = CoinsFor(Elapsed);
+        if (!force && coins == _shownReward) return;
+        _shownReward = coins;
+
         if (rewardText != null)
-            LocalizedRendering.SetPlainText(rewardText, RideFeatures.Loc("orb_run.reward", rewardCoins));
+            LocalizedRendering.SetPlainText(rewardText, RideFeatures.Loc("orb_run.reward", coins));
         if (rewardNote != null)
-            LocalizedRendering.SetPlainText(rewardNote, RideFeatures.Loc("orb_run.reward_note", rewardCoins * 2));
+            LocalizedRendering.SetPlainText(rewardNote, RideFeatures.Loc("orb_run.reward_note", coins * 2));
     }
 
     private void RefreshHud(bool force)
@@ -377,15 +452,18 @@ public class JungleOrbRun : MonoBehaviour
             LocalizedRendering.SetPlainText(countText, _collected + " / " + _total);
         }
 
+        // The prize steps down as the clock passes each tier, so it is rewritten here too.
+        RefreshReward(false);
+
         // Before the clock starts (the frame the field is laid) it shows the full time it will run for.
-        float remaining = IsRunning ? _endTime - Time.time : timeLimit;
+        float remaining = IsRunning ? _endTime - Time.time : TimeLimit;
         int left = Mathf.CeilToInt(Mathf.Max(0f, remaining));
         SetUrgent(IsRunning && remaining <= urgentSeconds);
 
         if (timerText != null && (force || left != _lastSecond))
         {
             _lastSecond = left;
-            LocalizedRendering.SetPlainText(timerText, (left / 60) + ":" + (left % 60).ToString("00"));
+            LocalizedRendering.SetPlainText(timerText, Clock(left));
             // The last stretch reads in warm red, matching the edge of the screen.
             timerText.color = _urgent ? new Color(0.96f, 0.55f, 0.45f) : new Color(0.98f, 0.96f, 0.93f);
         }
