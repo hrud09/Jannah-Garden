@@ -76649,7 +76649,7 @@ MonoBehaviour:
   cameraFarClip: 170
   fogStart: 30
   fogEnd: 160
-  maxActiveLights: 4
+  maxActiveLights: 2
   lightDistance: 35
   particleDistance: 40
   shellGrassTerrain: {fileID: 0}
@@ -341059,7 +341059,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6107051593006915305, guid: 7914c64c9edcb4a4390d460858e8ddae, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: 216.87
       objectReference: {fileID: 0}
     - target: {fileID: 6107051593006915305, guid: 7914c64c9edcb4a4390d460858e8ddae, type: 3}
       propertyPath: m_AnchoredPosition.x
