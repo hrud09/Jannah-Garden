@@ -9801,6 +9801,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TreeImpostorMarker
   originalLastThreshold: 0.02
   originalFadeMode: 1
+--- !u!1 &256075155
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 256075156}
+  m_Layer: 0
+  m_Name: Cloud Edge Walls
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &256075156
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 256075155}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1898471266}
+  m_Father: {fileID: 736999010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &256309715
 GameObject:
   m_ObjectHideFlags: 0
@@ -21007,7 +21039,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 6155909144145541424, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 256075156}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
 --- !u!1 &579394831
@@ -26135,6 +26170,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TreeImpostorMarker
   originalLastThreshold: 0.02
   originalFadeMode: 1
+--- !u!4 &736999010 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6155909144145541424, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
+  m_PrefabInstance: {fileID: 579251626}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &740841656
 GameObject:
   m_ObjectHideFlags: 0
@@ -75969,6 +76009,60 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4125271159695646555, guid: a6d6ea13d2c75614bb4fbd0e198daa49, type: 3}
   m_PrefabInstance: {fileID: 1897691298}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1898471265
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1898471266}
+  - component: {fileID: 1898471267}
+  m_Layer: 0
+  m_Name: Edge Wall Collider
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 2147483647
+  m_IsActive: 1
+--- !u!4 &1898471266
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1898471265}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 256075156}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!64 &1898471267
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1898471265}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: c3abcb4374f7b4d40a94769b5f9bc231, type: 2}
 --- !u!1 &1903323103
 GameObject:
   m_ObjectHideFlags: 0

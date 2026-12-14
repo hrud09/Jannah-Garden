@@ -95,6 +95,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     private GrazingAnimal _cloudMount;
     private float _cloudSurfaceY;
     private GameObject _edgeWalls;
+    private bool _edgeWallsBaked;
 
     public static CloudIslandTravel GetOrCreate(AnimalRider rider)
     {
@@ -645,7 +646,24 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     /// </summary>
     private void EnsureEdgeWalls()
     {
-        if (_edgeWalls != null) return;
+        if (_edgeWalls != null)
+        {
+            if (!_edgeWalls.activeSelf) _edgeWalls.SetActive(true);
+            return;
+        }
+
+        // Prefer the walls baked into the scene (Jannah/Zikir Zone/Bake Cloud Edge Walls): they ring every
+        // island and bridge of the zone. They are saved inactive, so look them up through the transform.
+        GameObject zoneRoot = GameObject.Find(ZikirZoneVisibility.RootName);
+        Transform baked = zoneRoot != null ? zoneRoot.transform.Find(EdgeWallsName) : null;
+        if (baked != null)
+        {
+            _edgeWalls = baked.gameObject;
+            _edgeWallsBaked = true;
+            _edgeWalls.SetActive(true);
+            return;
+        }
+
         Collider ground = ResolveCloudGroundCollider();
         if (ground == null) return;
 
@@ -695,7 +713,14 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
 
     private void DestroyEdgeWalls()
     {
-        if (_edgeWalls != null) Destroy(_edgeWalls);
+        if (_edgeWalls == null) return;
+        if (_edgeWallsBaked)
+        {
+            // Baked walls belong to the scene: just switch them off until the next landing.
+            _edgeWalls.SetActive(false);
+            return;
+        }
+        Destroy(_edgeWalls);
         _edgeWalls = null;
     }
 
