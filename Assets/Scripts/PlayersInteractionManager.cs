@@ -78,6 +78,12 @@ public class PlayersInteractionManager : MonoBehaviour
              "then tap again to return to Jannah Garden. Left empty, copied from the ad template button.")]
     public Button cloudTravelButton;
 
+    [Tooltip("How far the riding row (Dismount + Jannah Garden) drops while on the cloud zone, " +
+             "so it doesn't block the view (canvas units). 0 or less = one button height.")]
+    public float cloudReturnButtonDrop = 0f;
+
+    private static string CloudZoneLabel => CloudIslandTravel.ZoneName.ToLowerInvariant();
+
     [Tooltip("Gap between the riding buttons in their row (canvas units).")]
     public float rideButtonSpacing = 24f;
 
@@ -280,9 +286,9 @@ public class PlayersInteractionManager : MonoBehaviour
         {
             if (rider == null || !rider.IsRiding) return;
             if (cloudTravel.FlyToCloud(rider))
-                RideFeatures.Toast("Flying to Cloud Blossom Island!", ToastTone.Success);
+                RideFeatures.Toast("Flying to " + CloudIslandTravel.ZoneName + "!", ToastTone.Success);
             else
-                RideFeatures.Toast("Could not find Cloud Blossom Island.", ToastTone.Warning);
+                RideFeatures.Toast("Could not find " + CloudIslandTravel.ZoneName + ".", ToastTone.Warning);
         }
 
         RidePromptPanel panel = RidePromptPanel.Instance;
@@ -297,9 +303,9 @@ public class PlayersInteractionManager : MonoBehaviour
         }
 
         panel.Show(
-            "Cloud Blossom Island",
-            "Watch an ad to fly your Pegasus up to the floating Cloud Blossom Island!",
-            "You can return to Jannah Garden anytime.",
+            CloudIslandTravel.ZoneName,
+            "Watch an ad to fly your Pegasus up to " + CloudIslandTravel.ZoneName + "!",
+            "Land and walk around freely. Ride your Pegasus to return to Jannah Garden.",
             RideFeatures.Instance != null ? RideFeatures.Instance.IconFor(animal) : null,
             RideFeatures.Loc("ride.watch_ad"), true,
             () => RideAdGate.ShowAd(earned =>
@@ -378,13 +384,13 @@ public class PlayersInteractionManager : MonoBehaviour
         {
             Button adTemplate = treasureBoxInteractButton != null ? treasureBoxInteractButton : template;
             cloudTravelButton = CopyButton(adTemplate, "Cloud Travel Button", "interaction.cloud_island_button",
-                                           "cloud island", step * 1.2f);
+                                           CloudZoneLabel, step * 1.2f);
             _cloudTravelLabel = cloudTravelButton.GetComponentInChildren<LocalizedText>(true);
             if (_cloudTravelLabel != null) _cloudTravelLabel.enabled = false;
             _cloudTravelTmpText = cloudTravelButton.GetComponentInChildren<TMPro.TMP_Text>(true);
             if (_cloudTravelTmpText != null)
             {
-                _cloudTravelTmpText.text = "cloud island";
+                _cloudTravelTmpText.text = CloudZoneLabel;
                 _cloudTravelTmpText.alignment = TMPro.TextAlignmentOptions.Center;
                 _cloudTravelTmpText.enableAutoSizing = true;
                 _cloudTravelTmpText.fontSizeMin = 12f;
@@ -471,7 +477,14 @@ public class PlayersInteractionManager : MonoBehaviour
         {
             var rt = (RectTransform)b.transform;
             float w = rt.rect.width;
-            rt.anchoredPosition = new Vector2(x + w * rt.pivot.x, _rideRowBaseY);
+            // On the cloud zone the whole row sits lower so it doesn't block the view.
+            float y = _rideRowBaseY;
+            if (_cloudTravelShowsGarden)
+            {
+                float drop = cloudReturnButtonDrop > 0f ? cloudReturnButtonDrop : rt.rect.height * 1.2f;
+                y -= drop;
+            }
+            rt.anchoredPosition = new Vector2(x + w * rt.pivot.x, y);
             x += w + rideButtonSpacing;
         }
     }
@@ -498,7 +511,7 @@ public class PlayersInteractionManager : MonoBehaviour
         }
         if (_cloudTravelTmpText != null)
         {
-            _cloudTravelTmpText.text = onCloud ? "jannah garden" : "cloud island";
+            _cloudTravelTmpText.text = onCloud ? "jannah garden" : CloudZoneLabel;
             if (onCloud)
             {
                 if (_hasCloudTravelCenteredLayout)
@@ -810,10 +823,11 @@ public class PlayersInteractionManager : MonoBehaviour
         bool travelling = travel != null && travel.IsTravelling;
 
         // Auto Travel stays on offer while in Jannah Garden; hidden while on Cloud Island.
-        ShowOnly(autoTravelButton, !cloudLocked && (canRideAction || travelling) ? autoTravelButton : null);
+        ShowOnly(autoTravelButton, !cloudLocked && !onCloud && (canRideAction || travelling) ? autoTravelButton : null);
         UpdateAutoTravelLabel(travelling);
 
-        // Cloud Island button is shown for Pegasus in Jannah Garden and on Cloud Blossom Island (hidden in transit).
+        // Shown only while riding a Pegasus (so never while walking on the cloud zone — the Pegasus is the
+        // only way back), hidden in transit. On the cloud it reads "jannah garden" and sits lower.
         bool showCloudButton = isPegasus && !rider.IsTransitioning && !cloudInTransit;
         ShowOnly(cloudTravelButton, showCloudButton ? cloudTravelButton : null);
         UpdateCloudTravelLabel(onCloud);

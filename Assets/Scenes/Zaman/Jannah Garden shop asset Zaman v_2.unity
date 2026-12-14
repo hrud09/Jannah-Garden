@@ -232877,6 +232877,8 @@ MonoBehaviour:
   bgmSource: {fileID: 520649524}
   bgmVolume: 0.15
   majlisMusics: []
+  zikirZoneMusics:
+  - {fileID: 8300000, guid: 6a9450648eed6b648a5edf087b333888, type: 3}
   musicCrossfadeDuration: 1.2
   masterVolume: 1
   uiVolume: 1

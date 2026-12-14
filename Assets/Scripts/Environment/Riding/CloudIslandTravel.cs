@@ -64,8 +64,17 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     /// <summary>True while on the Cloud Islands (free to explore on Pegasus).</summary>
     public bool IsOnCloud => State == TravelState.OnCloud;
 
-    /// <summary>True whenever dismounting should be disabled (in transit or on the Cloud Islands).</summary>
-    public bool IsDismountLocked => State != TravelState.InGarden;
+    /// <summary>True whenever dismounting should be disabled (only while in transit; on the cloud the player may walk).</summary>
+    public bool IsDismountLocked => IsInTransit;
+
+    /// <summary>Player-facing name of the cloud zone.</summary>
+    public const string ZoneName = "Zikir Experience Zone 1";
+
+    [Tooltip("Height of the invisible walls around the cloud's edge that keep a walking player from falling (metres).")]
+    public float edgeWallHeight = 4f;
+
+    [Tooltip("How far below the cloud surface a walking player may drop before being put back beside the Pegasus (metres).")]
+    public float fallRecoverDepth = 12f;
 
     private const int PathSampleCount = 48;
 
@@ -81,6 +90,11 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     private float _smoothTurn;
     private float _smoothForward;
     private float _smoothVertical;
+
+    // The Pegasus left standing on the cloud while the player walks around; the only way back down.
+    private GrazingAnimal _cloudMount;
+    private float _cloudSurfaceY;
+    private GameObject _edgeWalls;
 
     public static CloudIslandTravel GetOrCreate(AnimalRider rider)
     {
@@ -104,7 +118,13 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         if (rider.Mount == null || !rider.Mount.canFly) return false;
         if (State != TravelState.InGarden) return false;
 
-        if (!TryResolveCloudTarget(out Vector3 cloudPos, out float cloudRadius)) return false;
+        // The zone stays hidden in the garden; it appears only once the player chooses to fly there.
+        ZikirZoneVisibility.SetVisible(true);
+        if (!TryResolveCloudTarget(out Vector3 cloudPos, out float cloudRadius))
+        {
+            ZikirZoneVisibility.SetVisible(false);
+            return false;
+        }
 
         // Stop any active Auto Travel tour first.
         RideAutoTravel autoTravel = rider.GetComponent<RideAutoTravel>();
@@ -158,6 +178,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         }
         BeginFlightState(rider.IsFlying);
         State = TravelState.FlyingToGarden;
+        SetZikirAudio(false);
 
         rider.IgnoreFlightBounds = true;
         rider.DismountLocked = true;
@@ -476,13 +497,16 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         if (State == TravelState.FlyingToCloud)
         {
             State = TravelState.OnCloud;
-            // Stay in cloud-zone mode with dismount locked so the player can explore freely on Pegasus.
+            // Stay in cloud-zone mode (cloud ground checks) but let the player get off and walk around.
             if (_rider != null)
             {
                 _rider.IgnoreFlightBounds = true;
-                _rider.DismountLocked = true;
+                _rider.DismountLocked = false;
             }
-            RideFeatures.Toast("Arrived at Cloud Blossom Island!", ToastTone.Success);
+            if (TryResolveCloudTarget(out Vector3 surface, out _)) _cloudSurfaceY = surface.y;
+            EnsureEdgeWalls();
+            SetZikirAudio(true);
+            RideFeatures.Toast("Arrived at " + ZoneName + "!", ToastTone.Success);
         }
         else if (State == TravelState.FlyingToGarden)
         {
@@ -492,6 +516,8 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
                 _rider.IgnoreFlightBounds = false;
                 _rider.DismountLocked = false;
             }
+            DestroyEdgeWalls();
+            ZikirZoneVisibility.SetVisible(false);
             RideFeatures.Toast("Returned to Jannah Garden!", ToastTone.Success);
         }
     }
@@ -563,7 +589,128 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
 
     private void HandleRideStateChanged(bool riding)
     {
-        if (!riding) ResetState();
+        if (State != TravelState.OnCloud)
+        {
+            if (!riding) ResetState();
+            return;
+        }
+
+        if (!riding)
+        {
+            // Got off on the cloud: keep the zone state and park the Pegasus so the player can walk
+            // around and climb back on to fly home. The rider stays in cloud mode so ground checks
+            // (dismount/remount spots) keep seeing the cloud surface.
+            if (_cloudMount != null) _cloudMount.HeldInPlace = true;
+            if (_rider != null)
+            {
+                _rider.IgnoreFlightBounds = true;
+                _rider.DismountLocked = false;
+            }
+        }
+        else
+        {
+            if (_cloudMount != null) _cloudMount.HeldInPlace = false;
+            if (_rider != null && _rider.Mount != null) _cloudMount = _rider.Mount;
+            if (_rider != null)
+            {
+                _rider.IgnoreFlightBounds = true;
+                _rider.DismountLocked = false;
+            }
+        }
+    }
+
+    private void Update()
+    {
+        if (_rider == null || State == TravelState.InGarden) return;
+        if (_rider.IsRiding && _rider.Mount != null) _cloudMount = _rider.Mount;
+
+        // Safety net: a walking player who somehow slips off the cloud is put back beside the Pegasus.
+        if (State == TravelState.OnCloud && !_rider.IsRiding &&
+            _rider.transform.position.y < _cloudSurfaceY - fallRecoverDepth)
+        {
+            Vector3 back = _cloudMount != null
+                ? _cloudMount.transform.position - _cloudMount.transform.right * 2f + Vector3.up * 1.5f
+                : (TryResolveCloudTarget(out Vector3 p, out _) ? p + Vector3.up * 1.5f : _rider.transform.position);
+            var cc = _rider.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            _rider.transform.position = back;
+            if (cc != null) cc.enabled = true;
+        }
+    }
+
+    /// <summary>
+    /// Rings the cloud's walkable surface with invisible walls. Edge points are found by marching out from
+    /// the centre along rays until the cloud ground runs out, so the ring follows the cloud's real shape.
+    /// The walls are ignored by a ridden Pegasus (see AnimalRider.IsBoundaryCollider), so flying is unaffected.
+    /// </summary>
+    private void EnsureEdgeWalls()
+    {
+        if (_edgeWalls != null) return;
+        Collider ground = ResolveCloudGroundCollider();
+        if (ground == null) return;
+
+        Bounds b = ground.bounds;
+        Vector3 centre = new Vector3(b.center.x, b.max.y + 5f, b.center.z);
+        float maxR = Mathf.Max(b.extents.x, b.extents.z) + 2f;
+        const int segments = 48;
+        var edge = new Vector3[segments];
+        for (int i = 0; i < segments; i++)
+        {
+            float a = i * Mathf.PI * 2f / segments;
+            Vector3 dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            Vector3 last = new Vector3(b.center.x, b.max.y, b.center.z);
+            for (float r = 0.5f; r <= maxR; r += 0.5f)
+            {
+                Vector3 o = centre + dir * r;
+                if (!ground.Raycast(new Ray(o, Vector3.down), out RaycastHit hit, b.size.y + 10f)) break;
+                last = hit.point;
+            }
+            // Pull slightly inward so the wall stands on the cloud rather than past its rim.
+            Vector3 flat = new Vector3(last.x - b.center.x, 0f, last.z - b.center.z);
+            edge[i] = last - flat.normalized * Mathf.Min(0.6f, flat.magnitude * 0.1f);
+        }
+
+        _edgeWalls = new GameObject(EdgeWallsName);
+        for (int i = 0; i < segments; i++)
+        {
+            Vector3 a = edge[i], c = edge[(i + 1) % segments];
+            Vector3 span = new Vector3(c.x - a.x, 0f, c.z - a.z);
+            if (span.sqrMagnitude < 0.01f) continue;
+            float baseY = Mathf.Min(a.y, c.y) - 1f;
+            var wall = new GameObject("Edge Wall " + i);
+            wall.transform.SetParent(_edgeWalls.transform, false);
+            wall.transform.position = new Vector3((a.x + c.x) * 0.5f, baseY + (edgeWallHeight + 1f) * 0.5f, (a.z + c.z) * 0.5f);
+            wall.transform.rotation = Quaternion.LookRotation(span.normalized, Vector3.up);
+            var box = wall.AddComponent<BoxCollider>();
+            box.size = new Vector3(0.5f, edgeWallHeight + Mathf.Abs(a.y - c.y) + 1f, span.magnitude + 0.6f);
+        }
+    }
+
+    private static void SetZikirAudio(bool on)
+    {
+        if (AudioManager.Instance != null) AudioManager.Instance.SetInZikirZone(on);
+    }
+
+    public const string EdgeWallsName = "Cloud Edge Walls";
+
+    private void DestroyEdgeWalls()
+    {
+        if (_edgeWalls != null) Destroy(_edgeWalls);
+        _edgeWalls = null;
+    }
+
+    private Collider ResolveCloudGroundCollider()
+    {
+        if (cloudTargetOverride != null)
+        {
+            Collider c = cloudTargetOverride.GetComponentInParent<Collider>();
+            if (c != null) return c;
+        }
+        GameObject isle = GameObject.Find("Cloud Islands/Blossom Isle");
+        if (isle == null) isle = GameObject.Find("Blossom Isle");
+        if (isle == null) return null;
+        Transform t = isle.transform.Find("Cloud_Blossom Isle");
+        return t != null ? t.GetComponent<Collider>() : isle.GetComponentInChildren<Collider>();
     }
 
     private void ResetState()
@@ -575,6 +722,11 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             _rider.IgnoreFlightBounds = false;
             _rider.DismountLocked = false;
         }
+        if (_cloudMount != null) _cloudMount.HeldInPlace = false;
+        _cloudMount = null;
+        DestroyEdgeWalls();
+        SetZikirAudio(false);
+        ZikirZoneVisibility.SetVisible(false);
         _rider = null;
         State = TravelState.InGarden;
     }

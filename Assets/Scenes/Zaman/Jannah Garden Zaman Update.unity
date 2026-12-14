@@ -51198,6 +51198,8 @@ MonoBehaviour:
   - {fileID: 8300000, guid: d641048441d0ab7409bbb050702daceb, type: 3}
   - {fileID: 8300000, guid: 7018265d1bcc2fa42805112d91416d17, type: 3}
   - {fileID: 8300000, guid: e4fda6a3994aec64f9f8f556a8d585ed, type: 3}
+  zikirZoneMusics:
+  - {fileID: 8300000, guid: 6a9450648eed6b648a5edf087b333888, type: 3}
   musicCrossfadeDuration: 1.2
   masterVolume: 1
   uiVolume: 1

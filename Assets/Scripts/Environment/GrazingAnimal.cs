@@ -106,6 +106,11 @@ public class GrazingAnimal : MonoBehaviour
     [Tooltip("How much shorter the shuffle clip's stride is than the walk's.")]
     public float shuffleStrideScale = 0.5f;
 
+    [Header("Riding Music")]
+    [Tooltip("Background music that plays (looped) while this animal is ridden, in place of the garden music. " +
+             "Give each animal its own track. Left empty, the garden music carries on.")]
+    public AudioClip rideMusic;
+
     [Header("Flying")]
     [Tooltip("Whether this animal can take off with a rider (the pegasus). Up/down controls climb and sink.")]
     public bool canFly;
@@ -222,6 +227,12 @@ public class GrazingAnimal : MonoBehaviour
         IsReturningHome = false;
     }
 
+    /// <summary>
+    /// When set, the animal stays exactly where it is (no wandering, no walking home). Used to park the
+    /// Pegasus on the cloud zone, where terrain-based wandering would drop it to the ground far below.
+    /// </summary>
+    public bool HeldInPlace { get; set; }
+
     /// <summary>True while walking back to its home spot after a rider left it somewhere else.</summary>
     public bool IsReturningHome { get; private set; }
 
@@ -242,7 +253,7 @@ public class GrazingAnimal : MonoBehaviour
     /// </summary>
     public bool WalkHome()
     {
-        if (_animator == null || !isActiveAndEnabled || IsRidden || _descending || IsFlying) return false;
+        if (_animator == null || !isActiveAndEnabled || IsRidden || _descending || IsFlying || HeldInPlace) return false;
 
         IsReturningHome = true;
         wanderRadius = 0f; // No side trips until it is back.
@@ -313,6 +324,7 @@ public class GrazingAnimal : MonoBehaviour
     private void Update()
     {
         if (IsRidden) return; // The rider drives the transform and animator.
+        if (HeldInPlace) return; // Parked (e.g. on the cloud zone): stand idle where left.
         if (_descending) { UpdateDescent(); return; }
 
         _timer -= Time.deltaTime;
