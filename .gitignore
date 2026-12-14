@@ -120,3 +120,9 @@ InitTestScene*.unity*
 # its files already tracked on main stay tracked.
 /Blender_Review/
 /Assets/Packs and Plugins/ToonScapes/
+
+Assets/Scenes/Jannah Garden/OcclusionCullingData.asset
+Assets/Scenes/Jannah Garden/OcclusionCullingData.asset.meta
+
+# Baked occlusion data (>100MB, regenerate via Occlusion Culling > Bake)
+Assets/Scenes/Jannah Garden/OcclusionCullingData.asset
