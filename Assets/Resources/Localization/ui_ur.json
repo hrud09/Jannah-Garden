@@ -1405,6 +1405,10 @@
             "value": "خودکار سفر ختم ہو گیا۔"
         },
         {
+            "key": "auto_travel.banner",
+            "value": "خودکار سفر..."
+        },
+        {
             "key": "auto_travel.no_route",
             "value": "یہاں سے کوئی راستہ نہیں ملا۔"
         },

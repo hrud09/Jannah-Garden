@@ -42,6 +42,9 @@ public class InspectorModeUI : MonoBehaviour
     // (script order is undefined, and in a flight-only scene the mode is set there).
     private bool _shownMode;
 
+    // The toggle was hidden because the player is in the Zikir zone; re-shown on leaving it.
+    private bool _hiddenForZikir;
+
     private void Start()
     {
         // Auto-find PlayerMovement if not assigned
@@ -90,7 +93,16 @@ public class InspectorModeUI : MonoBehaviour
     {
         if (playerMovement == null) return;
 
-        if (playerMovement.IsInspectorModeLocked)
+        if (TravelHudMode.InZikirZone)
+        {
+            // No inspector mode in the Zikir experience zone: drop out of it and hide the toggle.
+            if (playerMovement.IsInspectorMode && !playerMovement.IsInspectorModeLocked)
+                playerMovement.ExitInspectorMode();
+            if (toggleButton != null && toggleButton.gameObject.activeSelf)
+                toggleButton.gameObject.SetActive(false);
+            _hiddenForZikir = true;
+        }
+        else if (playerMovement.IsInspectorModeLocked)
         {
             // Flight-only scene: the player never walks, so there is nothing to toggle.
             if (toggleButton != null && toggleButton.gameObject.activeSelf)
@@ -98,6 +110,9 @@ public class InspectorModeUI : MonoBehaviour
         }
         else if (toggleButton != null)
         {
+            // Back from the Zikir zone: bring the toggle back.
+            if (_hiddenForZikir) { toggleButton.gameObject.SetActive(true); _hiddenForZikir = false; }
+
             // AnimalRider can be added after this UI starts, so read the movement state directly.
             toggleButton.interactable = !playerMovement.IsMounted;
         }
@@ -112,6 +127,7 @@ public class InspectorModeUI : MonoBehaviour
     private void OnToggleClicked()
     {
         if (playerMovement == null || playerMovement.IsMounted) return;
+        if (TravelHudMode.InZikirZone) return; // Not available in the Zikir zone.
 
         playerMovement.ToggleInspectorMode();
     }

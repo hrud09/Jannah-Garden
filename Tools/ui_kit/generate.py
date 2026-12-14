@@ -398,6 +398,7 @@ def main():
     category_icons()
     badges()
     joystick()
+    travel_hud()
 
     write_border_manifest()
     print(f"Wrote kit to {os.path.normpath(OUT)}")
@@ -827,13 +828,408 @@ def joystick():
 
 
 def write_border_manifest():
-    """Unity reads this to reapply 9-slice borders and PPU after a regenerate."""
+    """Unity reads this to reapply 9-slice borders and PPU after a regenerate.
+
+    Entries already in the file are kept unless this run redrew that sprite, so
+    a partial run (``python generate.py travel``) never drops other borders."""
     path = os.path.normpath(os.path.join(OUT, "borders.txt"))
+    merged = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    merged[k] = v
+    merged.update({k: str(v) for k, v in BORDERS.items()})
     with open(path, "w", encoding="utf-8") as f:
         f.write(f"#ppu={PPU}\n")
-        for name, b in sorted(BORDERS.items()):
+        for name, b in sorted(merged.items()):
             f.write(f"{name}={b}\n")
 
 
+# ------------------------------------------------------------ travel HUD ---
+# The pared-down screen shown during Auto Travel and in the Zikir zone
+# (TravelHudMode.cs): a jade banner hanging from the top edge with gold scroll
+# wings, a thin gold frame around the screen, and white line icons.
+
+BANNER_W, BANNER_H = S(372), S(64)
+# Extra transparent rows under the plate (old px); TravelHudMode sizes the
+# banner from the full sprite, so keep it in step with BannerPadFraction there.
+BANNER_PAD = 8
+
+# The travel screen's lines are a pale champagne gold, lighter than the kit's
+# frame gold, with a soft dark edge so they hold on bright sky.
+CHAMP = (236, 218, 178)
+CHAMP_LO = (188, 160, 112)
+CHAMP_EDGE = (60, 52, 40, 150)
+
+
+def _banner_mask(size, inset, taper, radius):
+    """Plate hanging from the top edge: open top, sides slanting in steeply,
+    rounded bottom corners. `inset` moves the sides and bottom in only."""
+    w, h = size
+    m = Image.new("L", (w * SS, h * SS), 0)
+    d = ImageDraw.Draw(m)
+    r = max(1.0, radius - inset * 0.5)
+    # Slanted side offset perpendicular by `inset` (approximately).
+    slant = taper / max(1.0, h - r)
+    ix = inset * math.sqrt(1 + slant * slant)
+    pts = [(ix - slant * 4, -4), (w - ix + slant * 4, -4)]
+    cx, cy = w - ix - taper - r * 0.4, h - inset - r
+    for k in range(-30, 91, 5):
+        a = math.radians(k)
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    cx = ix + taper + r * 0.4
+    for k in range(90, 211, 5):
+        a = math.radians(k)
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    d.polygon([(x * SS, y * SS) for x, y in pts], fill=255)
+    return m.resize((w, h), Image.LANCZOS)
+
+
+def _sparkle(img, cx, cy, r):
+    """Four-point gold star with a hot white centre."""
+    layer = Image.new("RGBA", (img.width * SS, img.height * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    X, Y, R = cx * SS, cy * SS, r * SS
+    d.polygon([(X, Y - R), (X + R * 0.32, Y), (X, Y + R), (X - R * 0.32, Y)], fill=(255, 236, 180, 255))
+    d.polygon([(X - R * 1.5, Y), (X, Y - R * 0.3), (X + R * 1.5, Y), (X, Y + R * 0.3)], fill=(255, 236, 180, 255))
+    d.polygon([(X, Y - R * 0.55), (X + R * 0.55, Y), (X, Y + R * 0.55), (X - R * 0.55, Y)], fill=(255, 252, 240, 255))
+    img.alpha_composite(layer.resize(img.size, Image.LANCZOS))
+
+
+def travel_banner():
+    """Simple sprite (no 9-slice: the bottom sparkle would smear)."""
+    w, h = BANNER_W, BANNER_H
+    size = (w, h)
+    taper, radius = S(30), S(16)
+    img = Image.new("RGBA", size, (0, 0, 0, 0))
+    lw = S(1.6)
+    # Soft dark halo, champagne edge line, thin dark keyline, jade body.
+    halo = _banner_mask(size, -S(1.2), taper, radius).filter(ImageFilter.GaussianBlur(S(1)))
+    fill(img, halo, CHAMP_EDGE)
+    fill(img, _banner_mask(size, 0, taper, radius), vgradient(size, CHAMP, CHAMP_LO))
+    fill(img, _banner_mask(size, lw, taper, radius), (40, 56, 52))
+    body = _banner_mask(size, lw + S(0.6), taper, radius)
+    fill(img, body, vgradient(size, (20, 62, 66), (40, 98, 98)))
+    # Darker top so the text pops, and a soft inner shade along the edge.
+    shade = band(body, _banner_mask(size, lw + S(4), taper, radius)).filter(ImageFilter.GaussianBlur(S(2.5)))
+    fill(img, ImageChops.multiply(scale_mask(shade, 0.4), body), (0, 0, 0))
+    # Outer parallel line along the slanted sides, meeting the top rule.
+    side = band(_banner_mask(size, -S(4.5), taper, radius), _banner_mask(size, -S(4.5) + S(1.1), taper, radius))
+    clip = Image.new("L", size, 0)
+    ImageDraw.Draw(clip).polygon([(0, 0), (w, 0), (w, h * 0.55), (0, h * 0.55)], fill=255)
+    fill(img, ImageChops.multiply(side, clip.filter(ImageFilter.GaussianBlur(S(4)))), CHAMP)
+    # Top rule that the wings and the screen frame continue.
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, w, S(2.2)], fill=CHAMP_EDGE[:3] + (200,))
+    d.rectangle([0, 0, w, S(1.4)], fill=CHAMP + (255,))
+    # Room below the plate so the glow and sparkle can sit across its edge.
+    pad = S(BANNER_PAD)
+    out = Image.new("RGBA", (w, h + pad), (0, 0, 0, 0))
+    out.paste(img, (0, 0))
+    edge = h - lw * 0.5
+    glow = Image.new("L", out.size, 0)
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse([w * 0.22, edge - S(1.5), w * 0.78, edge + S(1.5)], fill=150)
+    gd.ellipse([w * 0.40, edge - S(3), w * 0.60, edge + S(3)], fill=255)
+    glow = glow.filter(ImageFilter.GaussianBlur(S(2)))
+    fill(out, glow, (255, 220, 140))
+    _sparkle(out, w / 2, edge, S(5.5))
+    img = out
+    return img
+
+
+def travel_wing():
+    """Scroll for the banner's left top corner (mirrored on the right). Its
+    right edge sits on the banner's top corner: two champagne lines curve from
+    the slanted side out into the top rule."""
+    w, h = S(56), S(30)
+    s = SS
+    img = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    def stroke(pts, width, col):
+        d.line([(x * s, y * s) for x, y in pts], fill=col, width=max(1, int(width * s)), joint="curve")
+
+    def bezier(p0, p1, p2, p3, n=40):
+        out = []
+        for k in range(n + 1):
+            t = k / n
+            a = (1 - t) ** 3; b = 3 * (1 - t) ** 2 * t; c = 3 * (1 - t) * t * t; e = t ** 3
+            out.append((a * p0[0] + b * p1[0] + c * p2[0] + e * p3[0],
+                        a * p0[1] + b * p1[1] + c * p2[1] + e * p3[1]))
+        return out
+
+    top = S(0.8)
+    lines = [
+        [(0, top), (w, top)],
+        bezier((w, S(22)), (w - S(10), S(10)), (w - S(26), S(3)), (S(6), top + S(0.6))),
+        bezier((w, S(13)), (w - S(6), S(6)), (w - S(16), S(2.5)), (w - S(30), top + S(0.4))),
+    ]
+    for pts in lines:
+        stroke(pts, S(2.6), CHAMP_EDGE)
+    for pts in lines:
+        stroke(pts, S(1.3), CHAMP + (255,))
+    return img.resize((w, h), Image.LANCZOS)
+
+
+def travel_frame():
+    """Hollow 9-slice champagne line around the whole screen."""
+    n, b, r = S(96), S(30), S(18)
+    size = (n, n)
+    img = Image.new("RGBA", size, (0, 0, 0, 0))
+    halo = band(shape_mask("round", size, S(0.4), radius=r), shape_mask("round", size, S(3.0), radius=r))
+    fill(img, halo.filter(ImageFilter.GaussianBlur(S(0.6))), CHAMP_EDGE)
+    line = band(shape_mask("round", size, S(1.0), radius=r), shape_mask("round", size, S(2.4), radius=r))
+    fill(img, line, CHAMP)
+    return img, b
+
+
+def _line_icon_canvas():
+    return Image.new("RGBA", (ICON * SS, ICON * SS), (0, 0, 0, 0))
+
+
+def _line_icon_finish(img):
+    img = img.resize((ICON, ICON), Image.LANCZOS)
+    # Faint dark edge so the white glyph holds on light sky too.
+    a = img.getchannel("A").filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1))
+    out = Image.new("RGBA", img.size, (10, 40, 40, 0))
+    out.putalpha(scale_mask(a, 0.45))
+    out.alpha_composite(img)
+    return out
+
+
+WHITE = (248, 250, 248)
+
+
+def icon_broadcast():
+    """(( o )) : dot with two arcs each side."""
+    img = _line_icon_canvas()
+    d = ImageDraw.Draw(img)
+    s = ICON * SS
+    c = s / 2
+    r = 0.11 * s
+    halo = 0.15 * s
+    d.ellipse([c - halo, c - halo, c + halo, c + halo], fill=WHITE + (90,))
+    d.ellipse([c - r, c - r, c + r, c + r], fill=WHITE + (255,))
+    lw = int(0.05 * s)
+    for rad in (0.25, 0.37):
+        R = rad * s
+        box = [c - R, c - R, c + R, c + R]
+        d.arc(box, 180 - 45, 180 + 45, fill=(214, 222, 220, 255), width=lw)
+        d.arc(box, -45, 45, fill=(214, 222, 220, 255), width=lw)
+    return _line_icon_finish(img)
+
+
+# Loaded at runtime by TravelHudMode (Resources.Load), so they live in a
+# Resources folder rather than the kit folder, with their import settings
+# written here once (Sprite, PPU 200, no mips, 9-slice border).
+TRAVEL_OUT = os.path.join(HERE, "..", "..", "Assets", "Resources", "TravelHud")
+
+_SPRITE_META = """fileFormatVersion: 2
+guid: {guid}
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {{}}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {{x: 0.5, y: 0.5}}
+  spritePixelsToUnits: {ppu}
+  spriteBorder: {{x: {b}, y: {b}, z: {b}, w: {b}}}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {{}}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+"""
+
+
+def travel_sprite(name, img, border=0):
+    import hashlib
+    path = save(img, name, TRAVEL_OUT)
+    meta = path + ".meta"
+    if not os.path.exists(meta):
+        guid = hashlib.md5(("jannah-travel-hud/" + name).encode()).hexdigest()
+        with open(meta, "w", encoding="utf-8", newline="\n") as f:
+            f.write(_SPRITE_META.format(guid=guid, ppu=PPU, b=border))
+    folder_meta = os.path.normpath(TRAVEL_OUT) + ".meta"
+    if not os.path.exists(folder_meta):
+        guid = hashlib.md5(b"jannah-travel-hud/folder").hexdigest()
+        with open(folder_meta, "w", encoding="utf-8", newline="\n") as f:
+            f.write(f"fileFormatVersion: 2\nguid: {guid}\nfolderAsset: yes\nDefaultImporter:\n"
+                    "  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n")
+
+
+MUTE_BTN = S(80)
+
+
+def _speaker_glyph(size, muted):
+    """Solid ivory speaker (rounded box + tall cone) with a slim X or two
+    waves, drawn for the mute button's face."""
+    s = size * SS
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    col = (250, 244, 236, 255)
+    d.rounded_rectangle([0.25 * s, 0.40 * s, 0.38 * s, 0.60 * s], radius=0.025 * s, fill=col)
+    cone = [(0.35 * s, 0.40 * s), (0.50 * s, 0.30 * s), (0.50 * s, 0.70 * s), (0.35 * s, 0.60 * s)]
+    d.polygon(cone, fill=col)
+    # Round the cone's outer corners.
+    for cy in (0.315, 0.685):
+        r = 0.018 * s
+        d.ellipse([0.50 * s - 2 * r, cy * s - r, 0.50 * s, cy * s + r], fill=col)
+    lw = int(0.045 * s)
+    if muted:
+        a, b, y0, y1 = 0.58 * s, 0.73 * s, 0.425 * s, 0.575 * s
+        for p0, p1 in (((a, y0), (b, y1)), ((a, y1), (b, y0))):
+            d.line([p0, p1], fill=col, width=lw)
+            for q in (p0, p1):
+                r = lw / 2
+                d.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], fill=col)
+    else:
+        c = (0.50 * s, 0.50 * s)
+        for rad in (0.12, 0.22):
+            R = rad * s
+            d.arc([c[0] - R, c[1] - R, c[0] + R, c[1] + R], -45, 45, fill=col, width=lw)
+    return img.resize((size, size), Image.LANCZOS)
+
+
+def travel_mute_button(muted):
+    """Rounded-square jade button with a champagne rim, the speaker baked in.
+    Simple sprite at its display size x2; not sliced."""
+    n = MUTE_BTN
+    size = (n, n)
+    r = n * 0.26
+    img = Image.new("RGBA", size, (0, 0, 0, 0))
+    # Soft drop shadow, olive outer line, champagne band, dark keyline, body.
+    shadow = shape_mask("round", size, S(1.5), radius=r).filter(ImageFilter.GaussianBlur(S(2)))
+    fill(img, shadow, (20, 30, 20, 110))
+    fill(img, shape_mask("round", size, S(2.0), radius=r), (78, 82, 56))
+    fill(img, shape_mask("round", size, S(2.8), radius=r), vgradient(size, (244, 236, 208), (206, 192, 150)))
+    fill(img, shape_mask("round", size, S(4.6), radius=r), (52, 70, 56))
+    body = shape_mask("round", size, S(5.3), radius=r)
+    fill(img, body, vgradient(size, (92, 142, 134), (40, 94, 90)))
+    # Lighter top centre, darker rim: the plate reads as a soft pillow.
+    sheen = Image.new("L", size, 0)
+    ImageDraw.Draw(sheen).ellipse([n * 0.12, n * 0.06, n * 0.88, n * 0.62], fill=70)
+    sheen = sheen.filter(ImageFilter.GaussianBlur(n * 0.10))
+    fill(img, ImageChops.multiply(sheen, body), (170, 214, 204))
+    rim = band(body, shape_mask("round", size, S(5.3) + S(4), radius=r)).filter(ImageFilter.GaussianBlur(S(2)))
+    fill(img, ImageChops.multiply(scale_mask(rim, 0.35), body), (0, 0, 0))
+    glyph = _speaker_glyph(n, muted)
+    # Faint shadow under the glyph.
+    sh = Image.new("RGBA", size, (10, 40, 40, 0))
+    sh.putalpha(scale_mask(glyph.getchannel("A").filter(ImageFilter.GaussianBlur(S(1.2))), 0.45))
+    img.alpha_composite(sh, (0, S(1)))
+    img.alpha_composite(glyph)
+    return img
+
+
+def travel_hud():
+    travel_sprite("jg_travel_banner", travel_banner())
+    travel_sprite("jg_travel_wing", travel_wing())
+    frame, b = travel_frame()
+    travel_sprite("jg_travel_frame", frame, b)
+    travel_sprite("jg_icon_broadcast", icon_broadcast())
+    travel_sprite("jg_travel_mute_off", travel_mute_button(True))
+    travel_sprite("jg_travel_mute_on", travel_mute_button(False))
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if sys.argv[1:] == ["travel"]:
+        # Only the travel-screen sprites; leaves every other PNG untouched.
+        travel_hud()
+        write_border_manifest()
+    else:
+        main()

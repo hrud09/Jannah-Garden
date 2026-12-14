@@ -1405,6 +1405,10 @@
             "value": "انتهى السفر التلقائي."
         },
         {
+            "key": "auto_travel.banner",
+            "value": "سفر تلقائي..."
+        },
+        {
             "key": "auto_travel.no_route",
             "value": "لم يتم العثور على طريق من هنا."
         },

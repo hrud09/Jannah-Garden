@@ -761,6 +761,10 @@
             "value": "Auto Travel finished."
         },
         {
+            "key": "auto_travel.banner",
+            "value": "AUTO TRAVELING..."
+        },
+        {
             "key": "auto_travel.no_route",
             "value": "No route found from here."
         },
