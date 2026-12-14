@@ -380,9 +380,41 @@ public class ItemPlacementManager : MonoBehaviour
         // the correct source of truth, so there is nothing to gain by saving mid-rebuild.
         if (_isRebuildingGarden) return;
 
-        if (_isRelocating) CancelPlacement();
+        if (_isRelocating)
+        {
+            CancelPlacement();
+        }
+        else if (currentPlacedObject != null)
+        {
+            // A new item mid-placement: it was already paid for when it was picked in the shop (coins,
+            // an ad or real money), but it only joins the save once it is put down. Leaving the game with
+            // the ghost still following the crosshair used to drop it silently — paid for and gone.
+            // Put it down where it stands if that spot is legal; otherwise cancel, which refunds coins.
+            FinalizeOrCancelPendingPlacement();
+        }
 
         SavePlacedItems();
+    }
+
+    /// <summary>
+    /// Settles an unconfirmed first-time placement when the game is closing or going to the background:
+    /// places it at the ghost's current spot when that spot is valid, or cancels it (refunding a coin
+    /// purchase) when it is not.
+    /// </summary>
+    private void FinalizeOrCancelPendingPlacement()
+    {
+        if (currentPlacedObject == null || _isRelocating) return;
+
+        if (_pendingItemPrefab != null && CanConfirmPlacement)
+        {
+            Debug.Log("[ItemPlacementManager] Game closing mid-placement — placing the item where it stands.");
+            PlaceItem();
+        }
+        else
+        {
+            Debug.Log("[ItemPlacementManager] Game closing mid-placement on an invalid spot — cancelling it.");
+            CancelPlacement();
+        }
     }
 
     // ═══════════════════════════════════════════════════════════════════════════

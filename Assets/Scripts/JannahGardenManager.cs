@@ -25,6 +25,19 @@ public class JannahGardenManager : MonoBehaviour
     [Tooltip("Name of the scene to load when navigating to Outer Garden.")]
     [SerializeField] private string outerGardenSceneName = "Outer Garden";
 
+    [Header("Debug")]
+    [Tooltip("Debug mode: the Noor Coin balance starts at DebugNoorCoinsAmount (1,000,000) and Flutter balance pushes are ignored. Read from anywhere via JannahGardenManager.IsDebugMode. Turn OFF for release builds.")]
+    public bool isDebugMode = false;
+
+    /// <summary>Noor Coin balance given to the player while <see cref="IsDebugMode"/> is on.</summary>
+    public const int DebugNoorCoinsAmount = 1_000_000;
+
+    /// <summary>
+    /// Global debug switch, readable from any script. Static so it keeps its value after this
+    /// scene-specific manager is destroyed (e.g. in Outer Garden). Set from <see cref="isDebugMode"/>.
+    /// </summary>
+    public static bool IsDebugMode { get; private set; }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -32,9 +45,37 @@ public class JannahGardenManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-        
+
         Instance = this;
         // Scene-specific manager only inside JannahGarden scene; no DontDestroyOnLoad used
+
+        ApplyDebugMode();
+    }
+
+#if UNITY_EDITOR
+    // Lets the checkbox be flipped live in the Inspector during play mode.
+    private void OnValidate()
+    {
+        if (Application.isPlaying && Instance == this)
+        {
+            ApplyDebugMode();
+        }
+    }
+#endif
+
+    /// <summary>
+    /// Publishes <see cref="isDebugMode"/> to the static flag and, when it is on, tops the coin balance
+    /// up to <see cref="DebugNoorCoinsAmount"/>. NoorCoinManager may already be running (it lives across
+    /// scenes), so it is pushed here too; one that starts later reads <see cref="IsDebugMode"/> itself.
+    /// </summary>
+    private void ApplyDebugMode()
+    {
+        IsDebugMode = isDebugMode;
+
+        if (IsDebugMode && NoorCoinManager.Instance != null)
+        {
+            NoorCoinManager.Instance.ApplyDebugBalance();
+        }
     }
 
     // Runs before the first scene loads, so the cap applies to every scene -

@@ -24473,14 +24473,14 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 680263102}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 326386746}
   - {fileID: 1387946557}
-  m_Father: {fileID: 2048197357}
+  m_Father: {fileID: 806203490}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
@@ -28101,6 +28101,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 651547178}
+  - {fileID: 680263103}
   m_Father: {fileID: 2066811767486039765}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -73360,6 +73361,7 @@ MonoBehaviour:
   outerGardenButton: {fileID: 1482545343}
   cancelButton: {fileID: 0}
   outerGardenSceneName: Outer Garden
+  isDebugMode: 0
 --- !u!4 &1841064312
 Transform:
   m_ObjectHideFlags: 0
@@ -472995,6 +472997,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Dhikr Counter Panel
       objectReference: {fileID: 0}
+    - target: {fileID: 697617452217756066, guid: 263e44c4bc1669c4fa287101c20b111c, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2501302330285626992, guid: 263e44c4bc1669c4fa287101c20b111c, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -480849,6 +480855,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Question Answer Panel
       objectReference: {fileID: 0}
+    - target: {fileID: 865694556597174349, guid: 878ca8f8b9cdc8c4591dc9893225a3f4, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1169807969492413148, guid: 878ca8f8b9cdc8c4591dc9893225a3f4, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -482371,6 +482381,10 @@ PrefabInstance:
     - target: {fileID: 1674269306227835243, guid: 622d5629c1f5c1a4893f7104a9be7f37, type: 3}
       propertyPath: m_Name
       value: Tresure Box Open Confirmation Panel
+      objectReference: {fileID: 0}
+    - target: {fileID: 1674269306227835243, guid: 622d5629c1f5c1a4893f7104a9be7f37, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2064280034571988948, guid: 622d5629c1f5c1a4893f7104a9be7f37, type: 3}
       propertyPath: m_Pivot.x
@@ -497035,6 +497049,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Settings Panel Holder
       objectReference: {fileID: 0}
+    - target: {fileID: 1332061558558644690, guid: 3e81a4a78ff5df745a27aff884c132fe, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1616080729639549863, guid: 3e81a4a78ff5df745a27aff884c132fe, type: 3}
       propertyPath: m_SizeDelta.x
       value: 270
@@ -500134,6 +500152,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: In-Game Shop
       objectReference: {fileID: 0}
+    - target: {fileID: 4315790496343351525, guid: c7a569a422aaac84985e7cdf967f56ce, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4329541008195443658, guid: c7a569a422aaac84985e7cdf967f56ce, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -500424,9 +500446,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4565458337452249791, guid: c7a569a422aaac84985e7cdf967f56ce, type: 3}
       insertIndex: 1
       addedObject: {fileID: 1107560747}
-    - targetCorrespondingSourceObject: {fileID: 4565458337452249791, guid: c7a569a422aaac84985e7cdf967f56ce, type: 3}
-      insertIndex: 2
-      addedObject: {fileID: 680263103}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c7a569a422aaac84985e7cdf967f56ce, type: 3}
 --- !u!4 &6805122902404553728
