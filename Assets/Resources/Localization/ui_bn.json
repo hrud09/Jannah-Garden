@@ -1409,6 +1409,10 @@
             "value": "স্বয়ংক্রিয় ভ্রমণ..."
         },
         {
+            "key": "zikir_zone.banner",
+            "value": "যিকির জোন ১"
+        },
+        {
             "key": "auto_travel.no_route",
             "value": "এখান থেকে কোনো পথ পাওয়া যায়নি।"
         },

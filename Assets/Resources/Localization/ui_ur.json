@@ -1409,6 +1409,10 @@
             "value": "خودکار سفر..."
         },
         {
+            "key": "zikir_zone.banner",
+            "value": "ذکر زون 1"
+        },
+        {
             "key": "auto_travel.no_route",
             "value": "یہاں سے کوئی راستہ نہیں ملا۔"
         },

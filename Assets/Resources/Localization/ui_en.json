@@ -765,6 +765,10 @@
             "value": "AUTO TRAVELING..."
         },
         {
+            "key": "zikir_zone.banner",
+            "value": "Dhikr Zone 1"
+        },
+        {
             "key": "auto_travel.no_route",
             "value": "No route found from here."
         },

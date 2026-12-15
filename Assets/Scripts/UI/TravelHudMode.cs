@@ -11,6 +11,7 @@ using UnityEngine.UI;
 /// What stays on screen: Photo, Settings, a mute button (top right; the quick-action drawer is hidden),
 /// the riding buttons (Land / Stop Travel, which PlayersInteractionManager shows and hides itself) and,
 /// only while something is flying the player for them, an "AUTO TRAVELING..." banner at the top.
+/// In the Zikir zone the same banner shows the zone's title ("Dhikr Zone 1") instead.
 /// In the Zikir zone the movement controls (joystick, altitude stick) and the Dhikr panel also stay,
 /// since the player is still steering there.
 ///
@@ -40,6 +41,9 @@ public class TravelHudMode : MonoBehaviour
     private AnimalRider _rider;
     private RectTransform _banner;
     private TMP_Text _bannerText;
+    private RectTransform _bannerIcon;
+    private Vector2 _labelOffsetMin, _labelOffsetMax;
+    private int _bannerMode = -1; // 0 = auto travel, 1 = Zikir zone title
     private Button _muteButton;
     private Image _muteIcon;
     private Sprite _soundOnSprite, _soundOffSprite;
@@ -95,7 +99,9 @@ public class TravelHudMode : MonoBehaviour
 
         if (!IsActive) return;
 
-        if (_banner != null && _banner.gameObject.activeSelf != autoFlown) _banner.gameObject.SetActive(autoFlown);
+        bool showBanner = autoFlown || zikir;
+        if (_banner != null && _banner.gameObject.activeSelf != showBanner) _banner.gameObject.SetActive(showBanner);
+        if (showBanner && (zikir ? 1 : 0) != _bannerMode) RefreshBannerText();
         RefreshMuteIcon();
     }
 
@@ -529,6 +535,7 @@ public class TravelHudMode : MonoBehaviour
         icon.pivot = new Vector2(0f, 0.5f);
         icon.sizeDelta = new Vector2(iconSize, iconSize);
         icon.anchoredPosition = new Vector2(inner, (plateTop + plateBottom) * 0.5f + plateH * 0.03f);
+        _bannerIcon = icon;
         Image ii = icon.GetComponent<Image>();
         ii.sprite = LoadSprite("jg_icon_broadcast");
         ii.preserveAspect = true;
@@ -543,6 +550,8 @@ public class TravelHudMode : MonoBehaviour
         float textLeft = inner + iconSize + plateH * 0.16f;
         trt.offsetMin = new Vector2(textLeft, plateBottom + plateH * 0.16f);
         trt.offsetMax = new Vector2(-inner, plateTop - plateH * 0.12f);
+        _labelOffsetMin = trt.offsetMin;
+        _labelOffsetMax = trt.offsetMax;
         _bannerText = trt.GetComponent<TextMeshProUGUI>();
         if (styleText != null) { _bannerText.font = styleText.font; _bannerText.fontSharedMaterial = styleText.fontSharedMaterial; }
         _bannerText.color = new Color(0.97f, 0.98f, 0.97f);
@@ -559,8 +568,29 @@ public class TravelHudMode : MonoBehaviour
     private void RefreshBannerText()
     {
         if (_bannerText == null) return;
-        string text = RideFeatures.Loc("auto_travel.banner");
-        if (text == "auto_travel.banner") text = "AUTO TRAVELING...";
+        bool zikir = InZikirZone;
+        _bannerMode = zikir ? 1 : 0;
+
+        string key = zikir ? "zikir_zone.banner" : "auto_travel.banner";
+        string text = RideFeatures.Loc(key);
+        if (text == key) text = zikir ? "Dhikr Zone 1" : "AUTO TRAVELING...";
+
+        // The zone title has no broadcast icon: the label is centred across the plate instead.
+        if (_bannerIcon != null) _bannerIcon.gameObject.SetActive(!zikir);
+        RectTransform trt = _bannerText.rectTransform;
+        if (zikir)
+        {
+            float right = -_labelOffsetMax.x;
+            trt.offsetMin = new Vector2(right, _labelOffsetMin.y);
+            trt.offsetMax = _labelOffsetMax;
+            _bannerText.alignment = TextAlignmentOptions.Midline;
+        }
+        else
+        {
+            trt.offsetMin = _labelOffsetMin;
+            trt.offsetMax = _labelOffsetMax;
+            _bannerText.alignment = TextAlignmentOptions.MidlineLeft;
+        }
         LocalizedRendering.SetText(_bannerText, text);
     }
 

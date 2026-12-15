@@ -1409,6 +1409,10 @@
             "value": "سفر تلقائي..."
         },
         {
+            "key": "zikir_zone.banner",
+            "value": "منطقة الذكر 1"
+        },
+        {
             "key": "auto_travel.no_route",
             "value": "لم يتم العثور على طريق من هنا."
         },
