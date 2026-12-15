@@ -13046,7 +13046,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NoorCoinManager
   startingBalance: 5000
-  isDebug: 0
+  isDebug: 1
   debugNoorCoinsAmount: 500
 --- !u!4 &350008107
 Transform:
@@ -73361,7 +73361,7 @@ MonoBehaviour:
   outerGardenButton: {fileID: 1482545343}
   cancelButton: {fileID: 0}
   outerGardenSceneName: Outer Garden
-  isDebugMode: 0
+  isDebugMode: 1
 --- !u!4 &1841064312
 Transform:
   m_ObjectHideFlags: 0

@@ -8,7 +8,7 @@ using UnityEngine.UI;
 /// The pared-down "travel screen": shown while a horse or Pegasus is on Auto Travel, while the
 /// Pegasus is flying to or from the Zikir zone, and for the whole time the player is in the Zikir zone.
 ///
-/// What stays on screen: Photo, Settings, the quick-action drawer arrow, a mute button (top right),
+/// What stays on screen: Photo, Settings, a mute button (top right; the quick-action drawer is hidden),
 /// the riding buttons (Land / Stop Travel, which PlayersInteractionManager shows and hides itself) and,
 /// only while something is flying the player for them, an "AUTO TRAVELING..." banner at the top.
 /// In the Zikir zone the movement controls (joystick, altitude stick) and the Dhikr panel also stay,
@@ -25,6 +25,11 @@ public class TravelHudMode : MonoBehaviour
 
     /// <summary>True while the travel screen is up.</summary>
     public bool IsActive { get; private set; }
+
+#if UNITY_EDITOR
+    /// <summary>Editor only: holds the travel screen up without riding, for layout checks and screenshots.</summary>
+    public static bool PreviewInEditor;
+#endif
 
     /// <summary>True while the player is in the Zikir experience zone (inspector mode is blocked there).</summary>
     public static bool InZikirZone => AudioManager.Instance != null && AudioManager.Instance.IsInZikirZone;
@@ -80,6 +85,9 @@ public class TravelHudMode : MonoBehaviour
         bool autoFlown = IsAutoFlown();
         bool zikir = InZikirZone;
         bool want = autoFlown || zikir;
+#if UNITY_EDITOR
+        if (PreviewInEditor) want = true;
+#endif
 
         // Entering, or switching between the riding and Zikir layouts (they keep different things).
         if (want && (!IsActive || zikir != _zikirLayout)) Enter(zikir);
@@ -103,23 +111,27 @@ public class TravelHudMode : MonoBehaviour
 
     private void Enter(bool zikir)
     {
-        if (IsActive) Restore();
+        if (IsActive) { Restore(); RestoreMoved(); }
         IsActive = true;
         _zikirLayout = zikir;
         EnsureWidgets();
         HideOthers(zikir);
         if (_muteButton != null) _muteButton.gameObject.SetActive(true);
         if (_frame != null) _frame.gameObject.SetActive(true);
+        if (_matte != null) _matte.gameObject.SetActive(true);
         RefreshBannerText();
+        FitControlsInsideFrame(zikir);
     }
 
     private void Exit()
     {
         IsActive = false;
         Restore();
+        RestoreMoved();
         if (_banner != null) _banner.gameObject.SetActive(false);
         if (_muteButton != null) _muteButton.gameObject.SetActive(false);
         if (_frame != null) _frame.gameObject.SetActive(false);
+        if (_matte != null) _matte.gameObject.SetActive(false);
     }
 
     // ─── Hiding ──────────────────────────────────────────────────────
@@ -139,7 +151,7 @@ public class TravelHudMode : MonoBehaviour
         GameSettingsManager settings = FindObjectOfType<GameSettingsManager>();
         if (settings != null) { Add(settings.settingsButton); AddGo(settings.settingsPanel); }
 
-        foreach (var drawer in FindObjectsOfType<QuickActionDrawerController>()) AddGo(drawer.toggleArrowObject);
+        // The quick-action drawer (inspector, return home, return to unlocked zone) is hidden here.
 
         PlayersInteractionManager pim = PlayersInteractionManager.Instance;
         if (pim != null) { Add(pim.dismountButton); Add(pim.autoTravelButton); Add(pim.cloudTravelButton); }
@@ -148,6 +160,7 @@ public class TravelHudMode : MonoBehaviour
         Add(_banner);
         Add(_muteButton);
         Add(_frame);
+        Add(_matte);
 
         // Debug FPS readout, if the build has one.
         foreach (var t in FindObjectsOfType<RectTransform>())
@@ -237,10 +250,18 @@ public class TravelHudMode : MonoBehaviour
 
     // Screen frame: inset from the canvas edges (fraction of width / height) and line thickness
     // (fraction of canvas height).
-    private const float FrameInsetX = 0.055f, FrameInsetY = 0.004f, FrameLine = 0.0035f;
+    // Everything outside the line is covered by a black matte.
+    private const float FrameInsetX = 0.02f, FrameInsetY = 0.012f, FrameLine = 0.0035f;
+
+    // Gap between the frame line and the right-hand button column, as a fraction of canvas height.
+    private const float ColumnPad = 0.025f;
+
+    // Gap between stacked buttons in the right column, as a fraction of a button's height.
+    private const float ColumnGap = 0.2f;
     private const float FrameLinePx = 2.8f; // champagne line + halo in the frame sprite, texture px
 
     private RectTransform _frame;
+    private RectTransform _matte;
 
     private static Sprite LoadSprite(string name)
     {
@@ -298,6 +319,143 @@ public class TravelHudMode : MonoBehaviour
         float wantLine = canvasH * FrameLine;
         img.pixelsPerUnitMultiplier = Mathf.Max(0.05f, FrameLinePx / ppuRatio / wantLine);
         _frame.gameObject.SetActive(false);
+
+        BuildMatte(canvas, img.pixelsPerUnitMultiplier);
+    }
+
+    /// <summary>
+    /// Solid black over everything outside the frame line: four strips out to the canvas edges, plus a
+    /// sliced sprite (same geometry and scale as the frame) that fills the frame's rounded corners.
+    /// Sits just behind the frame, so every control is still drawn over it.
+    /// </summary>
+    private void BuildMatte(Canvas canvas, float ppuMultiplier)
+    {
+        _matte = NewRect("Travel Matte", canvas.transform);
+        _matte.SetAsFirstSibling(); // behind the frame line, which is now second
+        _matte.anchorMin = Vector2.zero;
+        _matte.anchorMax = Vector2.one;
+        _matte.offsetMin = _matte.offsetMax = Vector2.zero;
+
+        void Strip(string name, Vector2 min, Vector2 max)
+        {
+            RectTransform s = NewRect(name, _matte, typeof(Image));
+            s.anchorMin = min; s.anchorMax = max;
+            s.offsetMin = s.offsetMax = Vector2.zero;
+            Image si = s.GetComponent<Image>();
+            si.color = Color.black;
+            si.raycastTarget = false;
+        }
+        Strip("Left", new Vector2(0f, 0f), new Vector2(FrameInsetX, 1f));
+        Strip("Right", new Vector2(1f - FrameInsetX, 0f), new Vector2(1f, 1f));
+        Strip("Top", new Vector2(FrameInsetX, 1f - FrameInsetY), new Vector2(1f - FrameInsetX, 1f));
+        Strip("Bottom", new Vector2(FrameInsetX, 0f), new Vector2(1f - FrameInsetX, FrameInsetY));
+
+        RectTransform corners = NewRect("Corners", _matte, typeof(Image));
+        corners.anchorMin = new Vector2(FrameInsetX, FrameInsetY);
+        corners.anchorMax = new Vector2(1f - FrameInsetX, 1f - FrameInsetY);
+        corners.offsetMin = corners.offsetMax = Vector2.zero;
+        Image ci = corners.GetComponent<Image>();
+        ci.sprite = LoadSprite("jg_travel_matte");
+        ci.type = Image.Type.Sliced;
+        ci.fillCenter = false;
+        ci.pixelsPerUnitMultiplier = ppuMultiplier;
+        ci.raycastTarget = false;
+
+        _matte.gameObject.SetActive(false);
+    }
+
+    // ─── Keeping the buttons inside the frame ───────────────────────
+
+    private struct MovedEntry { public RectTransform rt; public Vector2 pos; }
+    private readonly List<MovedEntry> _moved = new List<MovedEntry>();
+
+    /// <summary>
+    /// The right-hand icon buttons (mute, photo, settings) are stacked evenly on one column just
+    /// inside the frame's right line; any other kept control that pokes past the frame is nudged inside.
+    /// Positions are put back on Exit.
+    /// </summary>
+    private void FitControlsInsideFrame(bool zikir)
+    {
+        if (_frame == null) return;
+        Canvas canvas = _frame.GetComponentInParent<Canvas>();
+        if (canvas == null) return;
+        Canvas.ForceUpdateCanvases();
+
+        var canvasRt = (RectTransform)canvas.transform;
+        Rect c = canvasRt.rect;
+        float pad = c.height * ColumnPad;
+        Rect inner = Rect.MinMaxRect(
+            c.xMin + c.width * FrameInsetX + pad, c.yMin + c.height * FrameInsetY + pad,
+            c.xMax - c.width * FrameInsetX - pad, c.yMax - c.height * FrameInsetY - pad);
+
+        // Right column, centred on one x.
+        var column = new List<RectTransform>();
+        void Col(Component comp) { if (comp != null && comp.gameObject.activeInHierarchy) column.Add((RectTransform)comp.transform); }
+        Col(_muteButton);
+        if (PhotoModeManager.Instance != null) Col(PhotoModeManager.Instance.photoButton);
+        GameSettingsManager settings = FindObjectOfType<GameSettingsManager>();
+        if (settings != null) Col(settings.settingsButton);
+
+        // Stacked from the top in this order, centred on one x, with the same small gap between each.
+        float widest = 0f;
+        foreach (RectTransform rt in column) widest = Mathf.Max(widest, CanvasRect(canvasRt, rt).width);
+        float columnX = inner.xMax - widest * 0.5f;
+        float top = inner.yMax;
+        foreach (RectTransform rt in column)
+        {
+            Rect r = CanvasRect(canvasRt, rt);
+            Shift(canvasRt, rt, new Vector2(columnX - r.center.x, top - r.yMax));
+            top -= r.height + r.height * ColumnGap;
+        }
+
+        // Everything else that stays on screen: just keep it inside.
+        var others = new List<Component>();
+        PlayersInteractionManager pim = PlayersInteractionManager.Instance;
+        if (pim != null) { others.Add(pim.dismountButton); others.Add(pim.autoTravelButton); others.Add(pim.cloudTravelButton); }
+        if (zikir) foreach (var j in FindObjectsOfType<Joystick>()) others.Add(j);
+        if (zikir) { RideFeatures f = FindObjectOfType<RideFeatures>(); if (f != null) others.Add(f.altitudeStick); }
+        foreach (Component comp in others)
+        {
+            if (comp == null || column.Contains((RectTransform)comp.transform)) continue;
+            var rt = (RectTransform)comp.transform;
+            Rect r = CanvasRect(canvasRt, rt);
+            // Large invisible touch zones (the floating joystick's) are meant to reach the screen edge.
+            if (r.width > inner.width * 0.5f || r.height > inner.height * 0.5f) continue;
+            float dx = r.xMax > inner.xMax ? inner.xMax - r.xMax : (r.xMin < inner.xMin ? inner.xMin - r.xMin : 0f);
+            float dy = r.yMax > inner.yMax ? inner.yMax - r.yMax : (r.yMin < inner.yMin ? inner.yMin - r.yMin : 0f);
+            Shift(canvasRt, rt, new Vector2(dx, dy));
+        }
+    }
+
+    /// <summary>A RectTransform's bounds in the root canvas's local space.</summary>
+    private static Rect CanvasRect(RectTransform canvasRt, RectTransform rt)
+    {
+        var corners = new Vector3[4];
+        rt.GetWorldCorners(corners);
+        Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = new Vector2(float.MinValue, float.MinValue);
+        foreach (Vector3 w in corners)
+        {
+            Vector2 p = canvasRt.InverseTransformPoint(w);
+            min = Vector2.Min(min, p); max = Vector2.Max(max, p);
+        }
+        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+    }
+
+    private void Shift(RectTransform canvasRt, RectTransform rt, Vector2 canvasDelta)
+    {
+        if (canvasDelta.sqrMagnitude < 0.01f) return;
+        bool known = false;
+        foreach (MovedEntry e in _moved) if (e.rt == rt) { known = true; break; }
+        if (!known) _moved.Add(new MovedEntry { rt = rt, pos = rt.anchoredPosition });
+        Vector3 world = canvasRt.TransformVector(canvasDelta);
+        Vector3 local = rt.parent != null ? rt.parent.InverseTransformVector(world) : world;
+        rt.anchoredPosition += new Vector2(local.x, local.y);
+    }
+
+    private void RestoreMoved()
+    {
+        foreach (MovedEntry e in _moved) if (e.rt != null) e.rt.anchoredPosition = e.pos;
+        _moved.Clear();
     }
 
     private void BuildMuteButton(Button template, Canvas canvas)

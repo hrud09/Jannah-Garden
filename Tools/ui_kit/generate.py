@@ -987,6 +987,17 @@ def travel_frame():
     return img, b
 
 
+def travel_matte():
+    """Same 9-slice geometry as travel_frame, but solid black outside the frame
+    line (corners included) and clear inside, so everything past the line is black."""
+    n, b, r = S(96), S(30), S(18)
+    size = (n, n)
+    img = Image.new("RGBA", size, (0, 0, 0, 0))
+    inside = shape_mask("round", size, S(1.7), radius=r)
+    fill(img, ImageChops.invert(inside), (0, 0, 0))
+    return img, b
+
+
 def _line_icon_canvas():
     return Image.new("RGBA", (ICON * SS, ICON * SS), (0, 0, 0, 0))
 
@@ -1220,6 +1231,8 @@ def travel_hud():
     travel_sprite("jg_travel_wing", travel_wing())
     frame, b = travel_frame()
     travel_sprite("jg_travel_frame", frame, b)
+    matte, mb = travel_matte()
+    travel_sprite("jg_travel_matte", matte, mb)
     travel_sprite("jg_icon_broadcast", icon_broadcast())
     travel_sprite("jg_travel_mute_off", travel_mute_button(True))
     travel_sprite("jg_travel_mute_on", travel_mute_button(False))
