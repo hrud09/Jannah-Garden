@@ -163,6 +163,8 @@ public class TravelHudMode : MonoBehaviour
         if (pim != null) { Add(pim.dismountButton); Add(pim.autoTravelButton); Add(pim.cloudTravelButton); }
 
         if (ToastMessageManager.Instance != null) Add(ToastMessageManager.Instance);
+        // Its root stays active (only the visuals toggle), so it must be kept or the Zikir arrival info is hidden.
+        if (RidePromptPanel.Instance != null) Add(RidePromptPanel.Instance);
         Add(_banner);
         Add(_muteButton);
         Add(_frame);

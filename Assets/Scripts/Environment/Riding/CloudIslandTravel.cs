@@ -507,7 +507,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             if (TryResolveCloudTarget(out Vector3 surface, out _)) _cloudSurfaceY = surface.y;
             EnsureEdgeWalls();
             SetZikirAudio(true);
-            RideFeatures.Toast("Arrived at " + ZoneName + "!", ToastTone.Success);
+            ShowArrivalInfo();
         }
         else if (State == TravelState.FlyingToGarden)
         {
@@ -521,6 +521,84 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             ZikirZoneVisibility.SetVisible(false);
             RideFeatures.Toast("Returned to Jannah Garden!", ToastTone.Success);
         }
+    }
+
+    private static string LocOr(string key, string fallback)
+    {
+        string text = RideFeatures.Loc(key);
+        return string.IsNullOrEmpty(text) || text == key ? fallback : text;
+    }
+
+    /// <summary>
+    /// Shown every time the Pegasus lands on the zone: the player may get off and walk, can come back to the
+    /// Pegasus from anywhere with the Jannah Garden button, and only the Pegasus flies home.
+    /// </summary>
+    private void ShowArrivalInfo()
+    {
+        RidePromptPanel panel = RidePromptPanel.Instance;
+        if (panel == null)
+        {
+            RideFeatures.Toast("Arrived at " + ZoneName + "!", ToastTone.Success);
+            return;
+        }
+
+        GrazingAnimal mount = _rider != null ? _rider.Mount : _cloudMount;
+        panel.Show(
+            ZoneName,
+            LocOr("zikir_zone.arrival_body",
+                  "You can get off your Pegasus and walk around freely. Tap Exit Dhikr Mode at any time to go back to your Pegasus from anywhere and fly home."),
+            LocOr("zikir_zone.arrival_note",
+                  "To return to Jannah Garden you need to be riding your Pegasus."),
+            RideFeatures.Instance != null ? RideFeatures.Instance.IconFor(mount) : null,
+            LocOr("onboarding.got_it_button", "Got it!"), false,
+            null, null, null, null);
+    }
+
+    /// <summary>
+    /// The Jannah Garden button while on the zone. Riding: flies home. Walking: puts the player beside the
+    /// parked Pegasus, climbs on, and flies home once seated.
+    /// </summary>
+    public bool ReturnToGardenFromAnywhere(AnimalRider rider)
+    {
+        if (rider == null || State != TravelState.OnCloud || rider.IsTransitioning) return false;
+        if (rider.IsRiding) return FlyToGarden(rider);
+
+        GrazingAnimal mount = _cloudMount;
+        if (mount == null || !mount.CanBeRidden) return false;
+        if (_returnRoutine != null) return false;
+
+        AttachRider(rider);
+
+        // Stand the player right beside the Pegasus, facing it, so the climb on is a short one.
+        Transform mt = mount.transform;
+        Vector3 beside = mt.position - mt.right * 1.6f;
+        beside.y = Mathf.Max(beside.y, mt.position.y) + 0.2f;
+        var cc = rider.GetComponent<CharacterController>();
+        if (cc != null) cc.enabled = false;
+        rider.transform.position = beside;
+        Vector3 face = mt.position - beside;
+        face.y = 0f;
+        if (face.sqrMagnitude > 0.01f) rider.transform.rotation = Quaternion.LookRotation(face);
+        if (cc != null) cc.enabled = true;
+
+        if (!rider.TryMount(mount)) return false;
+        _returnRoutine = StartCoroutine(FlyHomeOnceSeated(rider));
+        return true;
+    }
+
+    private Coroutine _returnRoutine;
+
+    private System.Collections.IEnumerator FlyHomeOnceSeated(AnimalRider rider)
+    {
+        float timeout = 5f;
+        while (rider != null && rider.IsRiding && rider.IsTransitioning && timeout > 0f)
+        {
+            timeout -= Time.deltaTime;
+            yield return null;
+        }
+        _returnRoutine = null;
+        if (rider != null && rider.IsRiding && !rider.IsTransitioning && State == TravelState.OnCloud)
+            FlyToGarden(rider);
     }
 
     private bool TryResolveCloudTarget(out Vector3 position, out float cloudRadius)
@@ -747,6 +825,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             _rider.IgnoreFlightBounds = false;
             _rider.DismountLocked = false;
         }
+        if (_returnRoutine != null) { StopCoroutine(_returnRoutine); _returnRoutine = null; }
         if (_cloudMount != null) _cloudMount.HeldInPlace = false;
         _cloudMount = null;
         DestroyEdgeWalls();

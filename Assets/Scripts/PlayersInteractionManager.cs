@@ -84,6 +84,16 @@ public class PlayersInteractionManager : MonoBehaviour
 
     private static string CloudZoneLabel => CloudIslandTravel.ZoneName.ToLowerInvariant();
 
+    /// <summary>The cloud-travel button's label on the Zikir zone, where it takes the player home.</summary>
+    private static string ExitDhikrLabel
+    {
+        get
+        {
+            string text = RideFeatures.Loc("zikir_zone.exit_button");
+            return string.IsNullOrEmpty(text) || text == "zikir_zone.exit_button" ? "exit dhikr mode" : text;
+        }
+    }
+
     [Tooltip("Gap between the riding buttons in their row (canvas units).")]
     public float rideButtonSpacing = 24f;
 
@@ -268,7 +278,19 @@ public class PlayersInteractionManager : MonoBehaviour
 
     private void OnCloudTravelButtonClicked()
     {
-        if (rider == null || !rider.IsRiding || rider.IsTransitioning) return;
+        if (rider == null || rider.IsTransitioning) return;
+
+        // On the Zikir zone the button reads "exit dhikr mode" and works from anywhere: walking, it brings the
+        // player back to the parked Pegasus, climbs on, and flies home.
+        CloudIslandTravel zoneTravel = rider.GetComponent<CloudIslandTravel>();
+        if (zoneTravel != null && zoneTravel.IsOnCloud)
+        {
+            if (!zoneTravel.ReturnToGardenFromAnywhere(rider))
+                RideFeatures.Toast("Could not reach your Pegasus. Try again.", ToastTone.Warning);
+            return;
+        }
+
+        if (!rider.IsRiding) return;
         if (rider.Mount == null || !rider.Mount.canFly) return;
 
         CloudIslandTravel cloudTravel = CloudIslandTravel.GetOrCreate(rider);
@@ -511,7 +533,7 @@ public class PlayersInteractionManager : MonoBehaviour
         }
         if (_cloudTravelTmpText != null)
         {
-            _cloudTravelTmpText.text = onCloud ? "jannah garden" : CloudZoneLabel;
+            LocalizedRendering.SetText(_cloudTravelTmpText, onCloud ? ExitDhikrLabel : CloudZoneLabel);
             if (onCloud)
             {
                 if (_hasCloudTravelCenteredLayout)
@@ -807,7 +829,8 @@ public class PlayersInteractionManager : MonoBehaviour
         ShowOnly(rideInteractButton, wanted);
 
         bool riding = rider != null && rider.IsRiding;
-        CloudIslandTravel cloudTravel = riding ? rider.GetComponent<CloudIslandTravel>() : null;
+        // Looked up while walking too: on the Zikir zone the player may be off the Pegasus.
+        CloudIslandTravel cloudTravel = rider != null ? rider.GetComponent<CloudIslandTravel>() : null;
         bool cloudLocked = cloudTravel != null && cloudTravel.IsDismountLocked;
         bool cloudInTransit = cloudTravel != null && cloudTravel.IsInTransit;
         bool onCloud = cloudTravel != null && cloudTravel.IsOnCloud;
@@ -826,9 +849,10 @@ public class PlayersInteractionManager : MonoBehaviour
         ShowOnly(autoTravelButton, !cloudLocked && !onCloud && (canRideAction || travelling) ? autoTravelButton : null);
         UpdateAutoTravelLabel(travelling);
 
-        // Shown only while riding a Pegasus (so never while walking on the cloud zone — the Pegasus is the
-        // only way back), hidden in transit. On the cloud it reads "jannah garden" and sits lower.
-        bool showCloudButton = isPegasus && !rider.IsTransitioning && !cloudInTransit;
+        // Shown while riding a Pegasus, hidden in transit. On the cloud zone it reads "exit dhikr mode", sits
+        // lower, and stays up while walking too: pressing it takes the player back to the Pegasus and home.
+        bool showCloudButton = !cloudInTransit && rider != null && !rider.IsTransitioning &&
+                               (isPegasus || (onCloud && !riding));
         ShowOnly(cloudTravelButton, showCloudButton ? cloudTravelButton : null);
         UpdateCloudTravelLabel(onCloud);
 
