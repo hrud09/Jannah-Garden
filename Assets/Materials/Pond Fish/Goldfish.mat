@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Goldfish
+  m_Shader: {fileID: 4800000, guid: d8bceecfe87bbb3499406414092f3f89, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 8ba918ef54e26b9428c6ee8df6089365, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _CausticScale: 0.6
+    - _CausticStrength: 0.35
+    - _DeepAlpha: 0.38
+    - _Desaturate: 0.45
+    - _FogInfluence: 0.8
+    - _FresnelFade: 0.85
+    - _FresnelPower: 2.5
+    - _MaxTint: 0.72
+    - _MinTint: 0.4
+    - _SurfaceAlpha: 0.72
+    - _TintDepth: 1
+    - _WaterLevel: 3.94
+    - _WobbleAmount: 0.05
+    - _WobbleScale: 0.9
+    - _WobbleSpeed: 1.6
+    - _Wrap: 0.5
+    m_Colors:
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _DeepWater: {r: 0.079999976, g: 0.39999998, b: 0.65999997, a: 1}
+    - _ShallowWater: {r: 0.17999998, g: 0.65999997, b: 0.78, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
