@@ -501,8 +501,9 @@ public static class JannahGardenSpringBuilder
             if (boundary)
             {
                 var walls = boundary.GetComponentsInChildren<BoxCollider>();
-                var xs = walls.Where(b => b.bounds.size.x < 5f).Select(b => b.bounds.center.x).OrderBy(v => v).ToList();
-                var zs = walls.Where(b => b.bounds.size.z < 5f).Select(b => b.bounds.center.z).OrderBy(v => v).ToList();
+                // Only the long edge walls: short ones (the notch round Public Space's north arm) don't move the edge.
+                var xs = walls.Where(b => b.bounds.size.x < 5f && b.bounds.size.z > 50f).Select(b => b.bounds.center.x).OrderBy(v => v).ToList();
+                var zs = walls.Where(b => b.bounds.size.z < 5f && b.bounds.size.x > 50f).Select(b => b.bounds.center.z).OrderBy(v => v).ToList();
                 if (xs.Count >= 2) { minX = xs.First(); maxX = xs.Last(); }
                 if (zs.Count >= 2) { minZ = zs.First(); maxZ = zs.Last(); }
             }
