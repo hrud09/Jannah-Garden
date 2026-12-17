@@ -14,6 +14,7 @@ namespace IdyllicFantasyNature
         [Tooltip("run multiplier of the movement speed")]
         [Range(1f, 20f)]
         [SerializeField] private float _runMultiplier;
+        [SerializeField] private float _jumpHeight = 1.5f;
         [SerializeField] private float _gravity = -9.81f;
 
         // ─── Auto Climb Settings ─────────────────────────────────────
@@ -267,6 +268,11 @@ namespace IdyllicFantasyNature
             if (characterController.isGrounded && _controllerVelocity.y < 0)
             {
                 _controllerVelocity.y = -2f;
+            }
+
+            if (characterController.isGrounded && IsJumpPressed())
+            {
+                _controllerVelocity.y = Mathf.Sqrt(_jumpHeight * -2f * _gravity);
             }
 
             // get the movement input (joystick with keyboard fallback)
@@ -823,13 +829,23 @@ namespace IdyllicFantasyNature
             return _inspectorVerticalInput;
         }
 
-        /// <summary>Whether the run key is held (left shift).</summary>
+        /// <summary>Whether the jump key was pressed this frame (Space).</summary>
+        private bool IsJumpPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
+#else
+            return Input.GetKeyDown(KeyCode.Space);
+#endif
+        }
+
+        /// <summary>Whether the run key is held (left or right shift).</summary>
         public bool IsRunPressed()
         {
 #if ENABLE_INPUT_SYSTEM
-            return Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
+            return Keyboard.current != null && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed);
 #else
-            return Input.GetKey(KeyCode.LeftShift);
+            return Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 #endif
         }
 
