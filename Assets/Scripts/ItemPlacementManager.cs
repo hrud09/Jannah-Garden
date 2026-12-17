@@ -112,6 +112,18 @@ public class ItemPlacementManager : MonoBehaviour
     [Tooltip("Seconds before the animal spawn effect is returned to the pool.")]
     public float animalSpawnVfxLifetime = 3f;
 
+    [Header("Fences")]
+    [Tooltip("How close (metres) the aim point must come to where a new fence section would join an " +
+             "existing one before it snaps there.")]
+    public float fenceSnapDistance = 1.0f;
+
+    [Tooltip("Snap reach (metres) for the section placed just before, so a run of fence keeps going " +
+             "without the player having to aim precisely at its open end.")]
+    public float fenceChainSnapReach = 2.2f;
+
+    [Tooltip("How far a fence section is sunk below the lowest ground under it, so neither end floats.")]
+    public float fenceGroundSink = 0.02f;
+
     [Header("Memory")]
     [Tooltip("How many distinct downloaded item prefabs AddressableItemLoader keeps cached beyond " +
              "what the garden/current placement actually needs. Item meshes run tens of MB each, and " +
@@ -202,6 +214,20 @@ public class ItemPlacementManager : MonoBehaviour
     private RectInt _pendingArea;
     private PlacementValidity _pendingValidity = PlacementValidity.Valid;
 
+    // ── Fence placement state ─────────────────────────────────────────────────
+    // Set while the item being placed is a fence section. Fences snap to the joints of sections already
+    // standing (FenceNetwork), turn only in quarter-turns, and after a purchase keep coming one after
+    // another — each paid for separately — until the player cancels.
+    private FenceSegment _pendingFence;
+    private bool _isFenceChainContinuation;
+    private FenceSegment _chainLastPlaced;
+    private bool _hasFenceSnap;
+    private FenceNetwork.Candidate _fenceSnap;
+    private readonly List<FenceNetwork.Candidate> _fenceCandidates = new List<FenceNetwork.Candidate>();
+    private readonly List<RectInt> _fenceJointCells = new List<RectInt>(2);
+    private readonly List<string> _fenceJointOwners = new List<string>(4);
+    private System.Func<RectInt, bool> _fenceOccupancyTest;
+
     // ── Relocation state ──────────────────────────────────────────────────────
     // A relocation is a placement that reuses an existing item's identity and growth progress instead
     // of minting a new one, and that must not charge the player or award XP a second time.
@@ -249,6 +275,11 @@ public class ItemPlacementManager : MonoBehaviour
     /// state change it wasn't around to hear; see <see cref="OnDownloadStateChanged"/>.
     /// </summary>
     public bool IsDownloadingItem => _isPreparingPlacement;
+
+#if UNITY_EDITOR
+    /// <summary>Editor-only: when set, placement aims here instead of where the crosshair meets the terrain.</summary>
+    [System.NonSerialized] public Vector3? DebugAimOverride;
+#endif
 
     /// <summary>True when the placement in progress is moving an item that is already in the garden.</summary>
     public bool IsRelocating => _isRelocating;
@@ -404,6 +435,14 @@ public class ItemPlacementManager : MonoBehaviour
     private void FinalizeOrCancelPendingPlacement()
     {
         if (currentPlacedObject == null || _isRelocating) return;
+
+        // A fence section the run started on its own after the last one went down: the player never
+        // chose to put this one anywhere, so hand its coins back instead of planting it.
+        if (_isFenceChainContinuation)
+        {
+            CancelPlacement();
+            return;
+        }
 
         if (_pendingItemPrefab != null && CanConfirmPlacement)
         {
@@ -608,7 +647,9 @@ public class ItemPlacementManager : MonoBehaviour
             }
         }
         _pendingItemPrefab = prefab;
-        // Animals arrive at once - no growing timer, no fence (see IsInstantItem).
+        _pendingFence = prefab.GetComponent<FenceSegment>();
+        _hasFenceSnap = false;
+        // Animals and fence sections arrive at once - no growing timer, no barrier (see IsInstantItem).
         _pendingDuration = IsInstantItem(prefab) ? 0f : duration;
         duration = _pendingDuration;
 
@@ -750,6 +791,16 @@ public class ItemPlacementManager : MonoBehaviour
         Ray ray = _cachedMainCamera.ScreenPointToRay(crosshairRect.position);
         RaycastHit hit;
 
+#if UNITY_EDITOR
+        // Lets an editor test aim the placement at an exact spot without steering the camera.
+        if (DebugAimOverride.HasValue)
+        {
+            hit = default;
+            hit.point = DebugAimOverride.Value;
+            hit.normal = Vector3.up;
+        }
+        else
+#endif
         // Raycast specifically against the TerrainCollider
         if (!terrainCollider.Raycast(ray, out hit, 1000f)) return;
 
@@ -758,6 +809,12 @@ public class ItemPlacementManager : MonoBehaviour
             Vector3 clamped = ClampToPlacementRadius(hit.point, placementRadius);
             currentPlacedObject.transform.position = clamped;
             currentPlacedObject.transform.rotation = ComputePlacementRotation(hit.normal);
+            return;
+        }
+
+        if (_pendingFence != null)
+        {
+            UpdateFencePlacementPosition(hit.point);
             return;
         }
 
@@ -792,6 +849,182 @@ public class ItemPlacementManager : MonoBehaviour
 
         if (gridView != null) gridView.SetFootprint(_pendingArea, _pendingValidity == PlacementValidity.Valid);
         if (placeButton != null) placeButton.interactable = CanConfirmPlacement;
+    }
+
+    /// <summary>
+    /// The fence version of <see cref="UpdatePlacementPosition"/>. Near a fence already standing, the
+    /// section snaps to one of its joints — post onto a free open end, or open end onto a post — either
+    /// straight on or turning a right angle, whichever lands closest to where the player is aiming.
+    /// Elsewhere it snaps to the grid like any item, but only in quarter-turns, because the cells it
+    /// claims are axis-aligned and a 1.5 m section at 45° would claim the wrong ground.
+    /// </summary>
+    private void UpdateFencePlacementPosition(Vector3 hitPoint)
+    {
+        float half = _pendingFence.halfLength;
+        Vector3 target = ClampToPlacementRadius(hitPoint, Mathf.Max(0f, placementRadius - half));
+
+        // A move never chains, and a fence carried away from its run should snap wherever it is aimed.
+        FenceSegment preferred = _isRelocating ? null : _chainLastPlaced;
+        FenceNetwork.GetSnapCandidates(target, half, fenceSnapDistance, preferred, fenceChainSnapReach, _fenceCandidates);
+
+        bool found = false;
+        float bestScore = float.MaxValue;
+        FenceNetwork.Candidate best = default;
+        RectInt bestArea = default;
+        Vector2Int bestFootprint = Vector2Int.one;
+        PlacementValidity bestValidity = PlacementValidity.Valid;
+
+        for (int i = 0; i < _fenceCandidates.Count; i++)
+        {
+            FenceNetwork.Candidate c = _fenceCandidates[i];
+            Vector2Int footprint = FenceFootprintFor(c.yaw);
+            var area = new RectInt(grid.NearestAnchor(c.centre, footprint), footprint);
+            PlacementValidity validity = EvaluateFenceArea(area, c.centre, c.yaw);
+
+            float dx = c.centre.x - target.x;
+            float dz = c.centre.z - target.z;
+            float score = Mathf.Sqrt(dx * dx + dz * dz);
+
+            // Carrying a run straight on is what a player laying fence wants most of the time. Big enough
+            // that with the crosshair still on the section just placed, straight on beats both corners
+            // (1.5 m away less this, against ~1.05 m for a corner).
+            if (c.anchor == preferred && c.straight && !c.ontoPost) score -= 0.6f;
+            // A little stickiness, so the ghost doesn't flicker between two joints the aim sits between.
+            if (_hasFenceSnap && c.anchor == _fenceSnap.anchor && c.joint == _fenceSnap.joint
+                && Mathf.Approximately(c.yaw, _fenceSnap.yaw)) score -= 0.15f;
+            // A spot that works always beats one that doesn't.
+            if (validity != PlacementValidity.Valid) score += 100f;
+
+            if (score < bestScore)
+            {
+                found = true;
+                bestScore = score;
+                best = c;
+                bestArea = area;
+                bestFootprint = footprint;
+                bestValidity = validity;
+            }
+        }
+
+        Vector3 centre;
+        float yaw;
+
+        if (found)
+        {
+            bool changed = !_hasFenceSnap || best.anchor != _fenceSnap.anchor || best.joint != _fenceSnap.joint
+                || !Mathf.Approximately(best.yaw, _fenceSnap.yaw);
+            if (changed) GameSfx.Play(SoundEffect.ItemRotate);
+
+            _hasFenceSnap = true;
+            _fenceSnap = best;
+            _hasSnapAnchor = false; // Free grid snapping re-centres on the aim when the snap lets go.
+
+            centre = best.centre;
+            yaw = best.yaw;
+            _pendingFootprint = bestFootprint;
+            _pendingArea = bestArea;
+            _pendingValidity = bestValidity;
+            _hasGhostCell = false;
+        }
+        else
+        {
+            _hasFenceSnap = false;
+
+            yaw = FenceSegment.QuantizeYaw(_pendingRotationDegrees);
+            Vector2Int footprint = FenceFootprintFor(yaw);
+            if (footprint != _pendingFootprint) _hasSnapAnchor = false;
+            _pendingFootprint = footprint;
+
+            centre = grid.Snap(target, footprint, ref _snapAnchor, ref _hasSnapAnchor);
+
+            if (_hasGhostCell && _lastGhostCell != _snapAnchor) GameSfx.Play(SoundEffect.ItemGhostStep);
+            _lastGhostCell = _snapAnchor;
+            _hasGhostCell = true;
+
+            _pendingArea = new RectInt(_snapAnchor, footprint);
+            _pendingValidity = EvaluateFenceArea(_pendingArea, centre, yaw);
+        }
+
+        // Upright on the lowest ground under it, so neither end ever floats. On a slope that steps the
+        // run down post by post, the way a real fence on a hillside is built.
+        Vector3 axis = FenceSegment.AxisFor(yaw);
+        float ground = Mathf.Min(grid.SampleHeight(centre),
+            Mathf.Min(grid.SampleHeight(centre + axis * half), grid.SampleHeight(centre - axis * half)));
+        centre.y = ground - fenceGroundSink;
+
+        currentPlacedObject.transform.SetPositionAndRotation(centre, Quaternion.Euler(0f, yaw, 0f) * _ghostBaseRotation);
+
+        if (gridView != null) gridView.SetFootprint(_pendingArea, _pendingValidity == PlacementValidity.Valid);
+        if (placeButton != null) placeButton.interactable = CanConfirmPlacement;
+    }
+
+    /// <summary>Cells a fence section claims at <paramref name="yaw"/>.</summary>
+    private Vector2Int FenceFootprintFor(float yaw)
+    {
+        int steps = Mathf.RoundToInt(FenceSegment.QuantizeYaw(yaw) / 90f) % 4;
+        return ItemFootprint.Compute(_pendingItemPrefab, steps, grid.CellSize, _pendingFootprintOverride, _pendingFootprintScale);
+    }
+
+    /// <summary>
+    /// Placement rules for a fence section standing on <paramref name="area"/>: the usual ones, except
+    /// that the sections it joins at either end may share the cells right at those joints, and it does
+    /// not count towards (or get stopped by) a zone's item limit.
+    /// </summary>
+    private PlacementValidity EvaluateFenceArea(RectInt area, Vector3 centre, float yaw)
+    {
+        Vector3 axis = FenceSegment.AxisFor(yaw) * _pendingFence.halfLength;
+
+        _fenceJointCells.Clear();
+        _fenceJointOwners.Clear();
+        AddFenceJoint(centre + axis);
+        AddFenceJoint(centre - axis);
+
+        if (_fenceOccupancyTest == null)
+        {
+            _fenceOccupancyTest = a => grid.IsAreaFreeAtJoints(a, _fenceJointCells, _fenceJointOwners);
+        }
+
+        return grid.Evaluate(area, transform.position, placementRadius, checkOccupancy: true,
+            ignoreAreaLocks: PendingIgnoresAreaLocks, occupancyTest: _fenceOccupancyTest, ignoreZoneCap: true);
+    }
+
+    /// <summary>Records the 2x2 cells around the joint at <paramref name="end"/> and who stands at it.</summary>
+    private void AddFenceJoint(Vector3 end)
+    {
+        Vector2Int corner = grid.WorldToCorner(end);
+        _fenceJointCells.Add(new RectInt(corner.x - 1, corner.y - 1, 2, 2));
+        FenceNetwork.OwnersAt(corner, _fenceJointOwners);
+    }
+
+    /// <summary>
+    /// After a fence section bought from the shop goes down, starts the next one straight away — paid
+    /// for now, snapped to the end of the one just placed — so a run of fence is laid tap after tap
+    /// instead of a trip to the shop per section. Cancel ends the run and refunds the section still in
+    /// hand. Only the first section of a run earns placement XP.
+    /// </summary>
+    private void TryContinueFenceChain(string itemId, FenceSegment lastPlaced)
+    {
+        ShopItemData data = FindShopItemData(itemId);
+        if (data == null || data.acquisitionType != ShopAcquisitionType.NoorCoins) return;
+
+        if (data.noorCoinCost > 0)
+        {
+            if (NoorCoinManager.Instance == null || NoorCoinManager.Instance.Balance < data.noorCoinCost
+                || !NoorCoinManager.Instance.TrySpend(data.noorCoinCost, GameEvents.CoinSink.ShopPurchase, data.itemID))
+            {
+                if (ToastMessageManager.Instance != null && LocalizationManager.Instance != null)
+                {
+                    ToastMessageManager.Instance.ShowToast(LocalizationManager.Instance.Get("placement.fence_out_of_coins"));
+                }
+                return;
+            }
+        }
+
+        _chainLastPlaced = lastPlaced;
+        _isFenceChainContinuation = true;
+        PreparePlacement(data);
+        // PreparePlacement reads the XP reward off the item; the run already earned it once.
+        _pendingRequiredXPLevel = 0;
     }
 
     /// <summary>
@@ -1126,7 +1359,7 @@ public class ItemPlacementManager : MonoBehaviour
         {
             totalDuration = 0f;
             remainingDuration = 0f;
-            PlayAnimalSpawnVfx(confirmedPosition);
+            if (_pendingItemPrefab.GetComponent<PlacedAnimal>() != null) PlayAnimalSpawnVfx(confirmedPosition);
         }
 
         // Must happen before Initialize: it feeds the fence barrier's signboard reference X/Z into the
@@ -1144,6 +1377,8 @@ public class ItemPlacementManager : MonoBehaviour
         // Add to tracking list and save state
         activePlacedItems.Add(placeable);
         RegisterGridArea(placeable, confirmedPosition);
+        FenceSegment placedFence = realObject.GetComponent<FenceSegment>();
+        if (placedFence != null) FenceNetwork.Register(placedFence);
         SavePlacedItems();
 
         OnItemPlaced?.Invoke(placeable);
@@ -1184,9 +1419,14 @@ public class ItemPlacementManager : MonoBehaviour
             }
         }
 
+        bool continueFenceRun = placedFence != null && !_isRelocating && _pendingSourceKind == PlacedItemSource.ShopItem;
+        string fenceItemId = _pendingSourceItemId;
+
         ClearPendingPlacement();
         ApplyDeferredCloudState();
         TrimAddressableCache();
+
+        if (continueFenceRun) TryContinueFenceChain(fenceItemId, placedFence);
     }
 
     /// <summary>
@@ -1241,6 +1481,8 @@ public class ItemPlacementManager : MonoBehaviour
 
         activePlacedItems.Add(placeable);
         RestoreRelocatedGridArea(placeable);
+        FenceSegment fence = restored.GetComponent<FenceSegment>();
+        if (fence != null) FenceNetwork.Register(fence);
         SavePlacedItems();
 
         if (ToastMessageManager.Instance != null)
@@ -1296,7 +1538,7 @@ public class ItemPlacementManager : MonoBehaviour
     /// the shop animals (anything carrying a <see cref="PlacedAnimal"/>).
     /// </summary>
     public static bool IsInstantItem(GameObject prefab) =>
-        prefab != null && prefab.GetComponent<PlacedAnimal>() != null;
+        prefab != null && (prefab.GetComponent<PlacedAnimal>() != null || prefab.GetComponent<FenceSegment>() != null);
 
     private void PlayAnimalSpawnVfx(Vector3 position)
     {
@@ -1333,6 +1575,11 @@ public class ItemPlacementManager : MonoBehaviour
         _pendingValidity = PlacementValidity.Valid;
         _hasSnapAnchor = false;
         _ghostBaseRotation = Quaternion.identity;
+
+        _pendingFence = null;
+        _isFenceChainContinuation = false;
+        _chainLastPlaced = null;
+        _hasFenceSnap = false;
 
         SetPreparingPlacement(false);
         _placementRequestVersion++; // invalidate any in-flight load callbacks tied to the placement just cleared
@@ -1563,6 +1810,10 @@ public class ItemPlacementManager : MonoBehaviour
     /// <summary>Drops an item from the tracking list without touching the object itself.</summary>
     private void RemoveFromGarden(PlaceableItem item)
     {
+        // Before the object is despawned: its end cap hangs off it and has to go back to the pool first.
+        FenceSegment fence = item.GetComponent<FenceSegment>();
+        if (fence != null) FenceNetwork.Unregister(fence);
+
         activePlacedItems.Remove(item);
         if (grid != null) grid.Release(item.uniqueId);
         item.SetHighlight(false);
@@ -1743,6 +1994,8 @@ public class ItemPlacementManager : MonoBehaviour
             : 0;
 
         // Take down whatever is standing, so a cloud state that removed an item removes it here too.
+        // Fence caps first: they hang off the sections about to go back to the pool.
+        FenceNetwork.Clear();
         foreach (var existing in activePlacedItems)
         {
             if (existing == null) continue;
@@ -1815,6 +2068,9 @@ public class ItemPlacementManager : MonoBehaviour
             placeable.SetSource(itemData.sourceKind, itemData.sourceItemId);
             activePlacedItems.Add(placeable);
             RegisterLoadedGridArea(placeable, prefab, itemData);
+
+            FenceSegment fence = spawned.GetComponent<FenceSegment>();
+            if (fence != null) FenceNetwork.Register(fence);
         }
 
         _isRebuildingGarden = false;
@@ -1840,7 +2096,11 @@ public class ItemPlacementManager : MonoBehaviour
             ResolveFootprintOverride(itemData.sourceKind, itemData.sourceItemId),
             ResolveFootprintScale(itemData.sourceKind, itemData.sourceItemId));
 
-        RectInt area = grid.AreaCovering(itemData.position, footprint);
+        // Fence sections are only ever placed on the lattice, centred on a grid line — exactly where
+        // AreaCovering's floor could tip either way on a float. Rounding to the nearest anchor is exact.
+        RectInt area = prefab.GetComponent<FenceSegment>() != null
+            ? new RectInt(grid.NearestAnchor(itemData.position, footprint), footprint)
+            : grid.AreaCovering(itemData.position, footprint);
         placeable.SetGridArea(area);
         grid.Occupy(area, placeable.uniqueId);
     }

@@ -47,7 +47,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: ed96c07ac15d603468685f5279c3d0c3, type: 3}
       itemName: Moonlit Cactus Bloom
@@ -80,7 +80,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 1ab8710d15acd7d4cbb4a6bae6a501d1, type: 3}
       itemName: Ornate Bonsai Planter
@@ -113,7 +113,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 5e0167fcc75de8d4d98a133bf649a4dc, type: 3}
       itemName: Luminous Weeping Willow
@@ -146,7 +146,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: b633c773e60e2654eb9c94d7bb2ac4f7, type: 3}
       itemName: Celestial Blossom Tree
@@ -179,7 +179,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 0141b39c9d236154ca22cd5488015546, type: 3}
       itemName: Isle of Spring
@@ -212,7 +212,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: e36850a1fd94a0a46900cc8b3f8859a4, type: 3}
       itemName: Petal Cascade
@@ -245,7 +245,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 03270feabea9ca14b90a6c36d79f19d0, type: 3}
       itemName: Pink Rose Garden
@@ -278,7 +278,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: a56693de05d5ea446851a9edee245e19, type: 3}
       itemName: Pomegranate Tree
@@ -311,7 +311,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 27fd0bb2337f28645a800b3313bd33e2, type: 3}
       itemName: Pomegranate Tree II
@@ -344,7 +344,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 44f25736e12a1d74b9cbe9062da1b6bc, type: 3}
       itemName: Tulip Cluster
@@ -377,7 +377,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: f6b0d16273ace514ba9e8ad9663506d0, type: 3}
       itemName: Starflower Trellis
@@ -410,7 +410,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 51fb5346d5154b2488c24f307a7d5caa, type: 3}
       itemName: Prismatic Bloom
@@ -443,7 +443,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 61b211041ef49e34399f5c4e3ae30a35, type: 3}
       itemName: Tree of Light
@@ -476,7 +476,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 9604a424c8e8eed4aa1579cfe164012c, type: 3}
       itemName: Whimsical Apple Tree
@@ -509,7 +509,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 969d558ce2606164a8a3d8e668a21ab3, type: 3}
       itemName: Whimsical Floral Cascade
@@ -542,7 +542,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: d30319e8ff0921f42b27b1b0874b328f, type: 3}
       itemName: Whispering Blossom Tree
@@ -575,7 +575,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
   - category: 1
     maxVisibleItems: 10
@@ -612,7 +612,6 @@ MonoBehaviour:
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
       alignToTerrain: 1
-      roadSectionId: 
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 4483a04bbba37ad4989785d779bfd523, type: 3}
       itemName: Lotus Pond
@@ -645,7 +644,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: f761778ffdcb036438b6b3a9f3834972, type: 3}
       itemName: Ancient Stone Pool
@@ -678,7 +677,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: a0a087ddd1e6fec45af5170311450b73, type: 3}
       itemName: Ancient Stone Fountain
@@ -711,7 +710,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: c2a434fde6bdc5948b246b53ec686c42, type: 3}
       itemName: Eight Point Star Mosaic
@@ -745,7 +744,6 @@ MonoBehaviour:
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
       alignToTerrain: 1
-      roadSectionId: 
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 297a34b52e6accd4a873378da94b4dee, type: 3}
       itemName: Marble Water Channel
@@ -778,7 +776,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: ca6e2c323d7987e49ac63de67d191d4d, type: 3}
       itemName: Meandering River Island
@@ -811,7 +809,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 2a02c3555855b4e44849429f774683b8, type: 3}
       itemName: Golden Fountain of Light
@@ -844,7 +842,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 5db8a432478b026498fa3e9d76994bfc, type: 3}
       itemName: Pineapple Crown Fountain
@@ -877,7 +875,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 67875258df7d8b545b97d233415da2e6, type: 3}
       itemName: Prismatic Cascade
@@ -910,7 +908,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 70378dfadcb06bd419b461b97e7b41e2, type: 3}
       itemName: River of Gold
@@ -943,7 +941,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 99cd919cfc379af4f8623a72616f3b05, type: 3}
       itemName: Whispering Well
@@ -976,7 +974,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 0156519ee134a414fa88e7510366708a, type: 3}
       itemName: Tiered Cascade
@@ -1009,11 +1007,45 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
   - category: 2
     maxVisibleItems: 10
     items:
+    - itemIcon: {fileID: 21300000, guid: 81e00bbdf6aef2b40a2e421aa9d700ef, type: 3}
+      itemName: Girih Garden Fence
+      itemDescription: A 1.5 m section of wrought girih lattice. Sections join up
+        post to post as you place them, straight on or round a corner, and a closing
+        post caps every open end.
+      itemID: fence_islamic_section
+      acquisitionType: 0
+      noorCoinCost: 50
+      isDailyOffer: 0
+      offerCooldownHours: 24
+      iapProductId: 
+      realMoneyPriceLabel: $0.99
+      noorCoinReward: 0
+      itemCategory: 2
+      itemTier: 1
+      sortOrder: 9
+      requiredXPLevel: 1
+      itemPrefabRef:
+        m_AssetGUID: 007a0d168691fa9408913101f9eb6dcc
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 1
+      itemPlacementModelPrefabRef:
+        m_AssetGUID: 
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+      placementTimerDuration: 0
+      gridFootprintOverride: {x: 18, y: 2}
+      footprintScale: 1
+      alignToTerrain: 0
+      itemPrice: 
     - itemIcon: {fileID: 21300000, guid: ed2094b9ff720d84f8c38dc900c12afb, type: 3}
       itemName: Floating Stone Path
       itemDescription: An elegant Floating Stone Path structure to provide comfort
@@ -1046,7 +1078,6 @@ MonoBehaviour:
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
       alignToTerrain: 1
-      roadSectionId: 
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: ed8e449fda2b94a47bb33e392d72e895, type: 3}
       itemName: Arched Timber Bridge
@@ -1079,7 +1110,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 3eae70e39ce8b6a41ae084d9a9513598, type: 3}
       itemName: Arabic Script Archway
@@ -1112,7 +1143,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 03aded7a306610742bac1be155c18925, type: 3}
       itemName: Corinthian Column
@@ -1145,7 +1176,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 3a0c4ca4684a91f459fec0f3c1f364fe, type: 3}
       itemName: Bismillah Portal Ring
@@ -1178,7 +1209,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 3dec1d13b898f624d92cdee0ab186ce3, type: 3}
       itemName: Crystal Citadel
@@ -1211,7 +1242,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: e2a4a8311acf4e14595c19ce6e8dd1ca, type: 3}
       itemName: Golden Archway of Light
@@ -1244,7 +1275,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: a4bf327ee6012bc49896be3f8b9b4239, type: 3}
       itemName: Ropebound Bamboo Arch
@@ -1277,7 +1308,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 67addd3be56580941a34861f7c1ec923, type: 3}
       itemName: Ivy Clad Cottage
@@ -1310,7 +1341,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: c7103cd11a67fd4449c4db8e367619a4, type: 3}
       itemName: Muqarnas Calligraphy Arch
@@ -1343,7 +1374,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: cbf5c007d9264f147827a8bebf18d052, type: 3}
       itemName: Ruby Gold Arched Gate
@@ -1376,7 +1407,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 4346b82ffe50c944b933308d429cf5fd, type: 3}
       itemName: Golden Gateway to Paradise
@@ -1409,7 +1440,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 87e813001cbdee9489c84a1f4c228e24, type: 3}
       itemName: Vine Wrapped Bamboo Arch
@@ -1442,7 +1473,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 6b2970aefcfdbdf46ba874ed0c6939d6, type: 3}
       itemName: Turquoise Mosaic Arch
@@ -1475,7 +1506,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
   - category: 3
     maxVisibleItems: 9
@@ -1512,7 +1543,6 @@ MonoBehaviour:
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
       alignToTerrain: 1
-      roadSectionId: 
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 0c52e453c45e4d94d9865e5700aa5790, type: 3}
       itemName: Azure Mosaic Bench
@@ -1545,7 +1575,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: dd35193b77ac69e4e8f6728ee5f4c143, type: 3}
       itemName: Arabic Calligraphy Stand
@@ -1578,7 +1608,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: af9a13cca5ddbaf4491e97620255d6e2, type: 3}
       itemName: Emerald Velvet Cushion
@@ -1611,7 +1641,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: c17393a3ec28b8d4d990676e842267ea, type: 3}
       itemName: Crimson Diamond Pedestal
@@ -1644,7 +1674,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: e4758a390bd7f6641ac7f8742fe5a8a8, type: 3}
       itemName: Golden Quranic Panel
@@ -1677,7 +1707,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 2894a1c806e094f47a1b8c37a03750de, type: 3}
       itemName: Ornate Medallion Rug
@@ -1711,7 +1741,6 @@ MonoBehaviour:
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
       alignToTerrain: 1
-      roadSectionId: 
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 6e341771bd87ab44b8e807011e69ab8e, type: 3}
       itemName: Ornate Golden Censer
@@ -1744,7 +1773,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 352a4408ed94d1c4cb10c986b9f6b150, type: 3}
       itemName: Ornate Golden Goblet
@@ -1777,7 +1806,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
   - category: 9
     maxVisibleItems: 10
@@ -1813,7 +1842,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: a75c3268a7973064cb563cd159a926dc, type: 3}
       itemName: Eight Pointed Star Lantern
@@ -1846,7 +1875,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 8eff2632afa334348a534a85d228c126, type: 3}
       itemName: Iridescent Trail
@@ -1880,7 +1909,6 @@ MonoBehaviour:
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
       alignToTerrain: 1
-      roadSectionId: 
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: c83e9d413057fd546b5f554071ba5d7a, type: 3}
       itemName: Lantern Ascension
@@ -1913,7 +1941,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 3970ad88efce719419a2366467e93f84, type: 3}
       itemName: Golden Crescent Star
@@ -1946,7 +1974,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: c28dea198ea6dd54eacc42da5742493a, type: 3}
       itemName: Luminal Rift
@@ -1979,7 +2007,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 62f68dbe86a0a0b4382c66bb17bd48ff, type: 3}
       itemName: Floating Lotus Altar
@@ -2012,7 +2040,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: f3dcc098242ea6d4194b9b54c5963294, type: 3}
       itemName: Moonlit Stone Ring
@@ -2045,7 +2073,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 3552d189d526b2040bca636f0674b5b4, type: 3}
       itemName: Ornate Lantern Gallery
@@ -2078,7 +2106,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: bb0a7b9914d7e904991adb05f08c9e4a, type: 3}
       itemName: Runic Fire Ring
@@ -2111,7 +2139,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: cf31d2adfee3ea542af7a269037f1fc7, type: 3}
       itemName: Star Lantern
@@ -2144,7 +2172,7 @@ MonoBehaviour:
       placementTimerDuration: 60
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
   - category: 10
     maxVisibleItems: 0
@@ -2180,7 +2208,7 @@ MonoBehaviour:
       placementTimerDuration: 0
       gridFootprintOverride: {x: 7, y: 24}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: d2e0f33574e86ce40831a26ccdcf86bf, type: 3}
       itemName: Horse
@@ -2213,7 +2241,7 @@ MonoBehaviour:
       placementTimerDuration: 0
       gridFootprintOverride: {x: 6, y: 18}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: b42f5a3ce6720bc4ab67b5cd0eba658a, type: 3}
       itemName: Pegasus
@@ -2246,7 +2274,7 @@ MonoBehaviour:
       placementTimerDuration: 0
       gridFootprintOverride: {x: 14, y: 25}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
   - category: 8
     maxVisibleItems: 4
@@ -2282,7 +2310,7 @@ MonoBehaviour:
       placementTimerDuration: 360
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 52066fc285ffc4bb0b9fc98f1d840149, type: 3}
       itemName: Noor Coin
@@ -2314,7 +2342,7 @@ MonoBehaviour:
       placementTimerDuration: 360
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: 928516686caa643f5b6615dc945cff34, type: 3}
       itemName: Noor Coin Bag
@@ -2346,7 +2374,7 @@ MonoBehaviour:
       placementTimerDuration: 360
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 
     - itemIcon: {fileID: 21300000, guid: abb96bbc164304c69af8d0a9cf8cf261, type: 3}
       itemName: Noor Coin Pack
@@ -2378,5 +2406,5 @@ MonoBehaviour:
       placementTimerDuration: 360
       gridFootprintOverride: {x: 0, y: 0}
       footprintScale: 1
-      roadSectionId: 
+      alignToTerrain: 0
       itemPrice: 

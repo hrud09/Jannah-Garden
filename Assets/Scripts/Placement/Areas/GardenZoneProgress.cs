@@ -157,6 +157,10 @@ public class GardenZoneProgress : MonoBehaviour
             PlaceableItem item = placed[i];
             if (item == null) continue;
 
+            // Fence sections are bought by the dozen to frame a zone; counting each one would fill the
+            // zone's item limit with railings. They neither count nor score.
+            if (item.GetComponent<FenceSegment>() != null) continue;
+
             GardenAreaDefinition area = areas.AreaAt(item.transform.position);
             if (area == null || string.IsNullOrEmpty(area.id)) continue;
 

@@ -20,6 +20,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 007a0d168691fa9408913101f9eb6dcc
+    m_Address: Assets/Prefabs/Shop Items/Architecture/Islamic_Fence_Section.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0236b50bcb393c24598a7a5388b7fd82
     m_Address: Assets/Prefabs/Shop Animals/Camel.prefab
     m_ReadOnly: 0

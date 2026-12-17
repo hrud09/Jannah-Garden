@@ -336,14 +336,18 @@ public static class AnimalShopItemBuilder
     // Icons — a three-quarter portrait on a transparent background, like the ride prompt icons.
     // ---------------------------------------------------------------------------------------------
 
-    internal static Sprite RenderIcon(GameObject prefab, string fileName)
+    internal static Sprite RenderIcon(GameObject prefab, string fileName) => RenderIcon(prefab, fileName, IconFolder, 180f + 35f);
+
+    /// <summary>Renders <paramref name="prefab"/>'s card icon into <paramref name="folder"/>, turned to
+    /// <paramref name="yaw"/> degrees in front of the camera.</summary>
+    internal static Sprite RenderIcon(GameObject prefab, string fileName, string folder, float yaw)
     {
         const int size = 512;
         var stage = new GameObject("~AnimalIconStage");
         stage.transform.position = new Vector3(0f, 900f, 0f);
         GameObject subject = Object.Instantiate(prefab, stage.transform);
         subject.transform.localPosition = Vector3.zero;
-        subject.transform.localRotation = Quaternion.Euler(0f, 180f + 35f, 0f);
+        subject.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
 
         RenderTexture rt = null;
         try
@@ -423,7 +427,7 @@ public static class AnimalShopItemBuilder
             RenderTexture.active = null;
             cam.targetTexture = null;
 
-            string path = IconFolder + "/" + fileName + ".png";
+            string path = folder + "/" + fileName + ".png";
             File.WriteAllBytes(path, tex.EncodeToPNG());
             Object.DestroyImmediate(tex);
             AssetDatabase.ImportAsset(path);

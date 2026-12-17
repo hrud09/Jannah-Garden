@@ -2227,6 +2227,18 @@
         {
             "key": "treasurebox.card.status_format",
             "value": "{0} · تم فتح {1} من {2}"
+        },
+        {
+            "key": "item.fence_islamic_section.name",
+            "value": "سياج حديقة الكرة"
+        },
+        {
+            "key": "item.fence_islamic_section.desc",
+            "value": "قطعة بطول ١٫٥ م من شبكة حديدية بنقش الكرة الهندسي. تتصل القطع عمودًا بعمود أثناء وضعها، باستقامة أو عند الزوايا، ويُغلق كل طرف مفتوح بعمود ختامي."
+        },
+        {
+            "key": "placement.fence_out_of_coins",
+            "value": "لا توجد عملات نور كافية لقطعة سياج أخرى"
         }
     ]
 }

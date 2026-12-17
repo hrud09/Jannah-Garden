@@ -3,7 +3,17 @@ guid: c19ae692270afc74eb4d920ade00b2c0
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_IslamicFence
+    second: {fileID: 2100000, guid: b665786b5a3f38b4a82c1829504ffe00, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_IslamicFence_LODCard
+    second: {fileID: 2100000, guid: 5d5b4fc99fb88204f8df31b54684cdbc, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -44,8 +54,8 @@ ModelImporter:
     importPhysicalCameras: 1
     importVisibility: 1
     importBlendShapes: 1
-    importCameras: 1
-    importLights: 1
+    importCameras: 0
+    importLights: 0
     nodeNameCollisionStrategy: 1
     fileIdsGeneration: 2
     swapUVChannels: 0
@@ -82,7 +92,7 @@ ModelImporter:
     blendShapeNormalImportMode: 1
     normalSmoothingSource: 0
   referencedClips: []
-  importAnimation: 1
+  importAnimation: 0
   humanDescription:
     serializedVersion: 3
     human: []

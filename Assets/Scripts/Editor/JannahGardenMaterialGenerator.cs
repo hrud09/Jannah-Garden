@@ -229,7 +229,7 @@ public static class JannahGardenMaterialGenerator
     /// same way the OmniShade inspector would. Without this the maps are
     /// assigned but never sampled.
     /// </summary>
-    static void SyncKeywords(Material mat)
+    internal static void SyncKeywords(Material mat)
     {
         var shader = mat.shader;
 

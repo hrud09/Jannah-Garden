@@ -1515,6 +1515,10 @@
         {
             "key": "treasurebox.card.status_format",
             "value": "{0} · {1} of {2} opened"
+        },
+        {
+            "key": "placement.fence_out_of_coins",
+            "value": "Not enough Noor Coins for another fence section"
         }
     ]
 }

@@ -2227,6 +2227,18 @@
         {
             "key": "treasurebox.card.status_format",
             "value": "{0} · {2} میں سے {1} کھل گئے"
+        },
+        {
+            "key": "item.fence_islamic_section.name",
+            "value": "گرہ نقش باغیچے کی باڑ"
+        },
+        {
+            "key": "item.fence_islamic_section.desc",
+            "value": "گرہ نقش والی لوہے کی جالی کا ۱.۵ میٹر کا حصہ۔ رکھتے وقت حصے کھمبے سے کھمبا جڑ جاتے ہیں، سیدھے یا کونے پر مڑ کر، اور ہر کھلے سرے پر ایک بند کرنے والا کھمبا لگ جاتا ہے۔"
+        },
+        {
+            "key": "placement.fence_out_of_coins",
+            "value": "باڑ کے ایک اور حصے کے لیے نور کوائنز کافی نہیں ہیں"
         }
     ]
 }

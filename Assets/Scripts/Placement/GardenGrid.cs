@@ -133,6 +133,21 @@ public class GardenGrid : MonoBehaviour
             Mathf.FloorToInt((world.z - _origin.z) / cellSize));
     }
 
+    /// <summary>The lattice corner (grid-line crossing) nearest <paramref name="world"/>. Fence joints
+    /// always sit on one, so this is a stable key for "the same post".</summary>
+    public Vector2Int WorldToCorner(Vector3 world)
+    {
+        return new Vector2Int(
+            Mathf.RoundToInt((world.x - _origin.x) / cellSize),
+            Mathf.RoundToInt((world.z - _origin.z) / cellSize));
+    }
+
+    /// <summary>World XZ of lattice corner <paramref name="corner"/>, at ground level zero.</summary>
+    public Vector3 CornerToWorld(Vector2Int corner)
+    {
+        return new Vector3(_origin.x + corner.x * cellSize, 0f, _origin.z + corner.y * cellSize);
+    }
+
     /// <summary>
     /// Where a footprint anchored at <paramref name="minCell"/> puts the item's pivot, in XZ.
     ///
@@ -321,6 +336,39 @@ public class GardenGrid : MonoBehaviour
     }
 
     /// <summary>
+    /// <see cref="IsAreaFree(RectInt)"/>, except that inside <paramref name="jointCells"/> the claims of
+    /// <paramref name="jointOwners"/> are not counted. A fence section joining others at a post overlaps
+    /// them by a cell or two right at that post (they are two cells thick, centred on a grid line); that
+    /// overlap is the joint itself, not a collision. Anything else standing in those cells still blocks.
+    /// </summary>
+    public bool IsAreaFreeAtJoints(RectInt area, IReadOnlyList<RectInt> jointCells, ICollection<string> jointOwners)
+    {
+        for (int x = area.xMin; x < area.xMax; x++)
+        {
+            for (int y = area.yMin; y < area.yMax; y++)
+            {
+                var cell = new Vector2Int(x, y);
+                if (!_cellRefs.TryGetValue(cell, out int refs)) continue;
+
+                bool inJoint = false;
+                for (int j = 0; j < jointCells.Count && !inJoint; j++) inJoint = jointCells[j].Contains(cell);
+
+                if (inJoint)
+                {
+                    foreach (string owner in jointOwners)
+                    {
+                        if (owner != null && _areas.TryGetValue(owner, out RectInt owned) && owned.Contains(cell)) refs--;
+                    }
+                }
+
+                if (refs > 0) return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
     /// Marks <paramref name="area"/> as taken by <paramref name="ownerId"/>.
     ///
     /// Never refuses: a garden restored from a save written before the grid existed can contain items
@@ -395,16 +443,20 @@ public class GardenGrid : MonoBehaviour
     /// <paramref name="ignoreAreaLocks"/> waives the garden's unlock rules for this item only - see
     /// <see cref="GardenAreaManager.IsPlaceableAt"/>.
     /// </summary>
+    /// <param name="occupancyTest">Replaces <see cref="IsAreaFree(RectInt)"/> as the occupancy rule when
+    /// given — fences use it so a corner piece may share the cells at the post it joins.</param>
+    /// <param name="ignoreZoneCap">Skips the zone item limit, for items that do not count towards it
+    /// (fence sections — see <see cref="GardenZoneProgress"/>).</param>
     public PlacementValidity Evaluate(RectInt area, Vector3 radiusCenter, float radius, bool checkOccupancy,
-        bool ignoreAreaLocks = false)
+        bool ignoreAreaLocks = false, System.Func<RectInt, bool> occupancyTest = null, bool ignoreZoneCap = false)
     {
         var result = PlacementValidity.Valid;
 
-        if (checkOccupancy && !IsAreaFree(area)) result |= PlacementValidity.Occupied;
+        if (checkOccupancy && !(occupancyTest != null ? occupancyTest(area) : IsAreaFree(area))) result |= PlacementValidity.Occupied;
         if (!IsInsideTerrain(area)) result |= PlacementValidity.OffTerrain;
         if (MaxSlopeOver(area) > maxSlopeDegrees) result |= PlacementValidity.TooSteep;
         if (!IsAreaUnlocked(area, ignoreAreaLocks)) result |= PlacementValidity.AreaLocked;
-        if (IsZoneFull(area)) result |= PlacementValidity.ZoneFull;
+        if (!ignoreZoneCap && IsZoneFull(area)) result |= PlacementValidity.ZoneFull;
 
         if (radius >= 0f)
         {
