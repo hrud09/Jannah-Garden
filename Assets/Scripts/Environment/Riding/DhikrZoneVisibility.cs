@@ -2,13 +2,13 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Keeps the Zikir zone (the <c>Cloud Islands</c> root in the scene) hidden while the player is in
+/// Keeps the Dhikr zone (the <c>Cloud Islands</c> root in the scene) hidden while the player is in
 /// Jannah Garden. It is shown only once the player chooses to fly there (<see cref="CloudIslandTravel.FlyToCloud"/>)
 /// and hidden again when they are back in the garden.
 ///
 /// The root is cached on scene load because <c>GameObject.Find</c> cannot see an inactive object.
 /// </summary>
-public static class ZikirZoneVisibility
+public static class DhikrZoneVisibility
 {
     public const string RootName = "Cloud Islands";
 
@@ -30,7 +30,7 @@ public static class ZikirZoneVisibility
         if (_root != null) _root.SetActive(false);
     }
 
-    /// <summary>Shows or hides the Zikir zone.</summary>
+    /// <summary>Shows or hides the Dhikr zone.</summary>
     public static void SetVisible(bool visible)
     {
         if (_root == null) _root = GameObject.Find(RootName);

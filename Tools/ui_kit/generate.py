@@ -849,7 +849,7 @@ def write_border_manifest():
 
 
 # ------------------------------------------------------------ travel HUD ---
-# The pared-down screen shown during Auto Travel and in the Zikir zone
+# The pared-down screen shown during Auto Travel and in the Dhikr zone
 # (TravelHudMode.cs): a jade banner hanging from the top edge with gold scroll
 # wings, a thin gold frame around the screen, and white line icons.
 

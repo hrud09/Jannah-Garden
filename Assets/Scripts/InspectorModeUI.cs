@@ -42,8 +42,8 @@ public class InspectorModeUI : MonoBehaviour
     // (script order is undefined, and in a flight-only scene the mode is set there).
     private bool _shownMode;
 
-    // The toggle was hidden because the player is in the Zikir zone; re-shown on leaving it.
-    private bool _hiddenForZikir;
+    // The toggle was hidden because the player is in the Dhikr zone; re-shown on leaving it.
+    private bool _hiddenForDhikr;
 
     private void Start()
     {
@@ -93,14 +93,14 @@ public class InspectorModeUI : MonoBehaviour
     {
         if (playerMovement == null) return;
 
-        if (TravelHudMode.InZikirZone)
+        if (TravelHudMode.InDhikrZone)
         {
-            // No inspector mode in the Zikir experience zone: drop out of it and hide the toggle.
+            // No inspector mode in the Dhikr experience zone: drop out of it and hide the toggle.
             if (playerMovement.IsInspectorMode && !playerMovement.IsInspectorModeLocked)
                 playerMovement.ExitInspectorMode();
             if (toggleButton != null && toggleButton.gameObject.activeSelf)
                 toggleButton.gameObject.SetActive(false);
-            _hiddenForZikir = true;
+            _hiddenForDhikr = true;
         }
         else if (playerMovement.IsInspectorModeLocked)
         {
@@ -110,8 +110,8 @@ public class InspectorModeUI : MonoBehaviour
         }
         else if (toggleButton != null)
         {
-            // Back from the Zikir zone: bring the toggle back.
-            if (_hiddenForZikir) { toggleButton.gameObject.SetActive(true); _hiddenForZikir = false; }
+            // Back from the Dhikr zone: bring the toggle back.
+            if (_hiddenForDhikr) { toggleButton.gameObject.SetActive(true); _hiddenForDhikr = false; }
 
             // AnimalRider can be added after this UI starts, so read the movement state directly.
             toggleButton.interactable = !playerMovement.IsMounted;
@@ -127,7 +127,7 @@ public class InspectorModeUI : MonoBehaviour
     private void OnToggleClicked()
     {
         if (playerMovement == null || playerMovement.IsMounted) return;
-        if (TravelHudMode.InZikirZone) return; // Not available in the Zikir zone.
+        if (TravelHudMode.InDhikrZone) return; // Not available in the Dhikr zone.
 
         playerMovement.ToggleInspectorMode();
     }

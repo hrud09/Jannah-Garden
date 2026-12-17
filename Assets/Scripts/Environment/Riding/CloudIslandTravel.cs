@@ -67,8 +67,8 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     /// <summary>True whenever dismounting should be disabled (only while in transit; on the cloud the player may walk).</summary>
     public bool IsDismountLocked => IsInTransit;
 
-    /// <summary>Player-facing name of the cloud zone.</summary>
-    public const string ZoneName = "Zikir Experience Zone 1";
+    /// <summary>Player-facing name of the cloud zone, in the current language.</summary>
+    public static string ZoneName => LocalizationManager.Tr("dhikr_zone.banner", "Dhikr Zone 1");
 
     [Tooltip("Height of the invisible walls around the cloud's edge that keep a walking player from falling (metres).")]
     public float edgeWallHeight = 4f;
@@ -120,10 +120,10 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         if (State != TravelState.InGarden) return false;
 
         // The zone stays hidden in the garden; it appears only once the player chooses to fly there.
-        ZikirZoneVisibility.SetVisible(true);
+        DhikrZoneVisibility.SetVisible(true);
         if (!TryResolveCloudTarget(out Vector3 cloudPos, out float cloudRadius))
         {
-            ZikirZoneVisibility.SetVisible(false);
+            DhikrZoneVisibility.SetVisible(false);
             return false;
         }
 
@@ -179,7 +179,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         }
         BeginFlightState(rider.IsFlying);
         State = TravelState.FlyingToGarden;
-        SetZikirAudio(false);
+        SetDhikrAudio(false);
 
         rider.IgnoreFlightBounds = true;
         rider.DismountLocked = true;
@@ -506,7 +506,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             }
             if (TryResolveCloudTarget(out Vector3 surface, out _)) _cloudSurfaceY = surface.y;
             EnsureEdgeWalls();
-            SetZikirAudio(true);
+            SetDhikrAudio(true);
             ShowArrivalInfo();
         }
         else if (State == TravelState.FlyingToGarden)
@@ -518,8 +518,8 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
                 _rider.DismountLocked = false;
             }
             DestroyEdgeWalls();
-            ZikirZoneVisibility.SetVisible(false);
-            RideFeatures.Toast("Returned to Jannah Garden!", ToastTone.Success);
+            DhikrZoneVisibility.SetVisible(false);
+            RideFeatures.Toast(LocalizationManager.Tr("dhikr_zone.returned_toast", "Returned to Jannah Garden!"), ToastTone.Success);
         }
     }
 
@@ -538,16 +538,16 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         RidePromptPanel panel = RidePromptPanel.Instance;
         if (panel == null)
         {
-            RideFeatures.Toast("Arrived at " + ZoneName + "!", ToastTone.Success);
+            RideFeatures.Toast(LocalizationManager.Tr("dhikr_zone.arrived_toast", "Arrived at {0}!", ZoneName), ToastTone.Success);
             return;
         }
 
         GrazingAnimal mount = _rider != null ? _rider.Mount : _cloudMount;
         panel.Show(
             ZoneName,
-            LocOr("zikir_zone.arrival_body",
+            LocOr("dhikr_zone.arrival_body",
                   "You can get off your Pegasus and walk around freely. Tap Exit Dhikr Mode at any time to go back to your Pegasus from anywhere and fly home."),
-            LocOr("zikir_zone.arrival_note",
+            LocOr("dhikr_zone.arrival_note",
                   "To return to Jannah Garden you need to be riding your Pegasus."),
             RideFeatures.Instance != null ? RideFeatures.Instance.IconFor(mount) : null,
             LocOr("onboarding.got_it_button", "Got it!"), false,
@@ -730,9 +730,9 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             return;
         }
 
-        // Prefer the walls baked into the scene (Jannah/Zikir Zone/Bake Cloud Edge Walls): they ring every
+        // Prefer the walls baked into the scene (Jannah/Dhikr Zone/Bake Cloud Edge Walls): they ring every
         // island and bridge of the zone. They are saved inactive, so look them up through the transform.
-        GameObject zoneRoot = GameObject.Find(ZikirZoneVisibility.RootName);
+        GameObject zoneRoot = GameObject.Find(DhikrZoneVisibility.RootName);
         Transform baked = zoneRoot != null ? zoneRoot.transform.Find(EdgeWallsName) : null;
         if (baked != null)
         {
@@ -782,9 +782,9 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         }
     }
 
-    private static void SetZikirAudio(bool on)
+    private static void SetDhikrAudio(bool on)
     {
-        if (AudioManager.Instance != null) AudioManager.Instance.SetInZikirZone(on);
+        if (AudioManager.Instance != null) AudioManager.Instance.SetInDhikrZone(on);
     }
 
     public const string EdgeWallsName = "Cloud Edge Walls";
@@ -829,8 +829,8 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         if (_cloudMount != null) _cloudMount.HeldInPlace = false;
         _cloudMount = null;
         DestroyEdgeWalls();
-        SetZikirAudio(false);
-        ZikirZoneVisibility.SetVisible(false);
+        SetDhikrAudio(false);
+        DhikrZoneVisibility.SetVisible(false);
         _rider = null;
         State = TravelState.InGarden;
     }

@@ -6,13 +6,13 @@ using UnityEngine.UI;
 
 /// <summary>
 /// The pared-down "travel screen": shown while a horse or Pegasus is on Auto Travel, while the
-/// Pegasus is flying to or from the Zikir zone, and for the whole time the player is in the Zikir zone.
+/// Pegasus is flying to or from the Dhikr zone, and for the whole time the player is in the Dhikr zone.
 ///
 /// What stays on screen: Photo, Settings, a mute button (top right; the quick-action drawer is hidden),
 /// the riding buttons (Land / Stop Travel, which PlayersInteractionManager shows and hides itself) and,
 /// only while something is flying the player for them, an "AUTO TRAVELING..." banner at the top.
-/// In the Zikir zone the same banner shows the zone's title ("Dhikr Zone 1") instead.
-/// In the Zikir zone the movement controls (joystick, altitude stick) and the Dhikr panel also stay,
+/// In the Dhikr zone the same banner shows the zone's title ("Dhikr Zone 1") instead.
+/// In the Dhikr zone the movement controls (joystick, altitude stick) and the Dhikr panel also stay,
 /// since the player is still steering there.
 ///
 /// Everything else that is on screen when the mode starts (Noor Coin counter, XP bar, shop, minimap,
@@ -32,8 +32,8 @@ public class TravelHudMode : MonoBehaviour
     public static bool PreviewInEditor;
 #endif
 
-    /// <summary>True while the player is in the Zikir experience zone (inspector mode is blocked there).</summary>
-    public static bool InZikirZone => AudioManager.Instance != null && AudioManager.Instance.IsInZikirZone;
+    /// <summary>True while the player is in the Dhikr experience zone (inspector mode is blocked there).</summary>
+    public static bool InDhikrZone => AudioManager.Instance != null && AudioManager.Instance.IsInDhikrZone;
 
     private struct HiddenEntry { public CanvasGroup group; public bool added; public float alpha; public bool interactable; public bool blocks; }
     private readonly List<HiddenEntry> _hidden = new List<HiddenEntry>();
@@ -43,11 +43,11 @@ public class TravelHudMode : MonoBehaviour
     private TMP_Text _bannerText;
     private RectTransform _bannerIcon;
     private Vector2 _labelOffsetMin, _labelOffsetMax;
-    private int _bannerMode = -1; // 0 = auto travel, 1 = Zikir zone title
+    private int _bannerMode = -1; // 0 = auto travel, 1 = Dhikr zone title
     private Button _muteButton;
     private Image _muteIcon;
     private Sprite _soundOnSprite, _soundOffSprite;
-    private bool _zikirLayout;
+    private bool _dhikrLayout;
 
     // ─── Bootstrap ───────────────────────────────────────────────────
 
@@ -87,25 +87,25 @@ public class TravelHudMode : MonoBehaviour
         if (_rider == null) _rider = FindObjectOfType<AnimalRider>();
 
         bool autoFlown = IsAutoFlown();
-        bool zikir = InZikirZone;
-        bool want = autoFlown || zikir;
+        bool dhikr = InDhikrZone;
+        bool want = autoFlown || dhikr;
 #if UNITY_EDITOR
         if (PreviewInEditor) want = true;
 #endif
 
-        // Entering, or switching between the riding and Zikir layouts (they keep different things).
-        if (want && (!IsActive || zikir != _zikirLayout)) Enter(zikir);
+        // Entering, or switching between the riding and Dhikr layouts (they keep different things).
+        if (want && (!IsActive || dhikr != _dhikrLayout)) Enter(dhikr);
         else if (!want && IsActive) Exit();
 
         if (!IsActive) return;
 
-        bool showBanner = autoFlown || zikir;
+        bool showBanner = autoFlown || dhikr;
         if (_banner != null && _banner.gameObject.activeSelf != showBanner) _banner.gameObject.SetActive(showBanner);
-        if (showBanner && (zikir ? 1 : 0) != _bannerMode) RefreshBannerText();
+        if (showBanner && (dhikr ? 1 : 0) != _bannerMode) RefreshBannerText();
         RefreshMuteIcon();
     }
 
-    /// <summary>Auto Travel on a horse/Pegasus, or the Pegasus flying itself to/from the Zikir zone.</summary>
+    /// <summary>Auto Travel on a horse/Pegasus, or the Pegasus flying itself to/from the Dhikr zone.</summary>
     private bool IsAutoFlown()
     {
         if (_rider == null || !_rider.IsRiding) return false;
@@ -115,18 +115,18 @@ public class TravelHudMode : MonoBehaviour
         return cloud != null && cloud.IsInTransit;
     }
 
-    private void Enter(bool zikir)
+    private void Enter(bool dhikr)
     {
         if (IsActive) { Restore(); RestoreMoved(); }
         IsActive = true;
-        _zikirLayout = zikir;
+        _dhikrLayout = dhikr;
         EnsureWidgets();
-        HideOthers(zikir);
+        HideOthers(dhikr);
         if (_muteButton != null) _muteButton.gameObject.SetActive(true);
         if (_frame != null) _frame.gameObject.SetActive(true);
         if (_matte != null) _matte.gameObject.SetActive(true);
         RefreshBannerText();
-        FitControlsInsideFrame(zikir);
+        FitControlsInsideFrame(dhikr);
     }
 
     private void Exit()
@@ -142,7 +142,7 @@ public class TravelHudMode : MonoBehaviour
 
     // ─── Hiding ──────────────────────────────────────────────────────
 
-    private List<Transform> KeepTargets(bool zikir)
+    private List<Transform> KeepTargets(bool dhikr)
     {
         var keep = new List<Transform>();
         void Add(Component c) { if (c != null) keep.Add(c.transform); }
@@ -163,7 +163,7 @@ public class TravelHudMode : MonoBehaviour
         if (pim != null) { Add(pim.dismountButton); Add(pim.autoTravelButton); Add(pim.cloudTravelButton); }
 
         if (ToastMessageManager.Instance != null) Add(ToastMessageManager.Instance);
-        // Its root stays active (only the visuals toggle), so it must be kept or the Zikir arrival info is hidden.
+        // Its root stays active (only the visuals toggle), so it must be kept or the Dhikr arrival info is hidden.
         if (RidePromptPanel.Instance != null) Add(RidePromptPanel.Instance);
         Add(_banner);
         Add(_muteButton);
@@ -174,7 +174,7 @@ public class TravelHudMode : MonoBehaviour
         foreach (var t in FindObjectsOfType<RectTransform>())
             if (t.name.StartsWith("FPS")) keep.Add(t);
 
-        if (zikir)
+        if (dhikr)
         {
             foreach (var j in FindObjectsOfType<Joystick>()) Add(j);
             RideFeatures features = FindObjectOfType<RideFeatures>();
@@ -186,7 +186,7 @@ public class TravelHudMode : MonoBehaviour
                 AddGo(DhikrManager.Instance.countTextBackground);
             }
         }
-        // Outside the Zikir zone the ride flies itself: no joystick or altitude stick, just Land / Stop Travel.
+        // Outside the Dhikr zone the ride flies itself: no joystick or altitude stick, just Land / Stop Travel.
         return keep;
     }
 
@@ -195,15 +195,15 @@ public class TravelHudMode : MonoBehaviour
     /// for each kept object, its siblings (and its ancestors' siblings) up to the root canvas are hidden.
     /// Root canvases with nothing kept are hidden whole.
     /// </summary>
-    private void HideOthers(bool zikir)
+    private void HideOthers(bool dhikr)
     {
         var keepSet = new HashSet<Transform>();
-        foreach (Transform t in KeepTargets(zikir))
+        foreach (Transform t in KeepTargets(dhikr))
         {
             // A kept object keeps its whole path to the root, and everything under it.
             for (Transform p = t; p != null; p = p.parent) keepSet.Add(p);
         }
-        var keepTargets = new HashSet<Transform>(KeepTargets(zikir));
+        var keepTargets = new HashSet<Transform>(KeepTargets(dhikr));
 
         foreach (Canvas canvas in FindObjectsOfType<Canvas>())
         {
@@ -382,7 +382,7 @@ public class TravelHudMode : MonoBehaviour
     /// inside the frame's right line; any other kept control that pokes past the frame is nudged inside.
     /// Positions are put back on Exit.
     /// </summary>
-    private void FitControlsInsideFrame(bool zikir)
+    private void FitControlsInsideFrame(bool dhikr)
     {
         if (_frame == null) return;
         Canvas canvas = _frame.GetComponentInParent<Canvas>();
@@ -420,8 +420,8 @@ public class TravelHudMode : MonoBehaviour
         var others = new List<Component>();
         PlayersInteractionManager pim = PlayersInteractionManager.Instance;
         if (pim != null) { others.Add(pim.dismountButton); others.Add(pim.autoTravelButton); others.Add(pim.cloudTravelButton); }
-        if (zikir) foreach (var j in FindObjectsOfType<Joystick>()) others.Add(j);
-        if (zikir) { RideFeatures f = FindObjectOfType<RideFeatures>(); if (f != null) others.Add(f.altitudeStick); }
+        if (dhikr) foreach (var j in FindObjectsOfType<Joystick>()) others.Add(j);
+        if (dhikr) { RideFeatures f = FindObjectOfType<RideFeatures>(); if (f != null) others.Add(f.altitudeStick); }
         foreach (Component comp in others)
         {
             if (comp == null || column.Contains((RectTransform)comp.transform)) continue;
@@ -570,17 +570,17 @@ public class TravelHudMode : MonoBehaviour
     private void RefreshBannerText()
     {
         if (_bannerText == null) return;
-        bool zikir = InZikirZone;
-        _bannerMode = zikir ? 1 : 0;
+        bool dhikr = InDhikrZone;
+        _bannerMode = dhikr ? 1 : 0;
 
-        string key = zikir ? "zikir_zone.banner" : "auto_travel.banner";
+        string key = dhikr ? "dhikr_zone.banner" : "auto_travel.banner";
         string text = RideFeatures.Loc(key);
-        if (text == key) text = zikir ? "Dhikr Zone 1" : "AUTO TRAVELING...";
+        if (text == key) text = dhikr ? "Dhikr Zone 1" : "AUTO TRAVELING...";
 
         // The zone title has no broadcast icon: the label is centred across the plate instead.
-        if (_bannerIcon != null) _bannerIcon.gameObject.SetActive(!zikir);
+        if (_bannerIcon != null) _bannerIcon.gameObject.SetActive(!dhikr);
         RectTransform trt = _bannerText.rectTransform;
-        if (zikir)
+        if (dhikr)
         {
             float right = -_labelOffsetMax.x;
             trt.offsetMin = new Vector2(right, _labelOffsetMin.y);

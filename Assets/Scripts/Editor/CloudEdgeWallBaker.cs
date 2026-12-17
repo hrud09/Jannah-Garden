@@ -5,7 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 /// <summary>
-/// Bakes the invisible walls that keep a walking player on the Zikir Experience Zone (the "Cloud Islands").
+/// Bakes the invisible walls that keep a walking player on Dhikr Zone 1 (the "Cloud Islands").
 ///
 /// The walkable footprint of every cloud island and rope bridge is sampled on a grid of downward raycasts.
 /// Every edge between a walkable cell and empty sky becomes a vertical wall, so the ring follows the real
@@ -29,7 +29,7 @@ public static class CloudEdgeWallBaker
     private const int MaxPinholeCells = 16;      // Enclosed gaps up to 4 m² are collider pinholes, not drops.
     private const float MaxStepDown = 1.5f;      // A bigger height jump between neighbouring cells is a cliff.
 
-    [MenuItem("Jannah/Zikir Zone/Bake Cloud Edge Walls")]
+    [MenuItem("Jannah/Dhikr Zone/Bake Cloud Edge Walls")]
     public static void BakeMenu()
     {
         string report = Bake();
@@ -316,7 +316,7 @@ public static class CloudEdgeWallBaker
             var scene = UnityEngine.SceneManagement.SceneManager.GetSceneAt(s);
             if (!scene.isLoaded) continue;
             foreach (GameObject go in scene.GetRootGameObjects())
-                if (go.name == ZikirZoneVisibility.RootName) return go;
+                if (go.name == DhikrZoneVisibility.RootName) return go;
         }
         return null;
     }

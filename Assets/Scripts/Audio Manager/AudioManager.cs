@@ -211,12 +211,13 @@ public class AudioManager : MonoBehaviour
              "Leave empty to keep the garden music playing there.")]
     public AudioClip[] majlisMusics;
 
-    [Header("Zikir Zone Music")]
-    [Tooltip("Played while the player is on the Zikir experience area (Zikir Experience Zone 1), from " +
+    [Header("Dhikr Zone Music")]
+    [Tooltip("Played while the player is on the Dhikr experience area (Dhikr Zone 1), from " +
              "landing until they fly back to the garden. Takes priority over majlis and garden music. " +
-             "Placeholder: tilawat recordings until the Zikir audio is added. Left empty, the majlis " +
+             "Placeholder: tilawat recordings until the Dhikr audio is added. Left empty, the majlis " +
              "tracks are used instead.")]
-    public AudioClip[] zikirZoneMusics;
+    [UnityEngine.Serialization.FormerlySerializedAs("zikirZoneMusics")]
+    public AudioClip[] dhikrZoneMusics;
 
     [Tooltip("Seconds to fade between the garden music and the majlis music.")]
     [Range(0f, 5f)]
@@ -420,8 +421,8 @@ public class AudioManager : MonoBehaviour
     private AudioClip _resumeGardenClip;
     private float _resumeGardenTime;
 
-    /// <summary>True while the player is on the Zikir experience area (see <see cref="SetInZikirZone"/>).</summary>
-    public bool IsInZikirZone { get; private set; }
+    /// <summary>True while the player is on the Dhikr experience area (see <see cref="SetInDhikrZone"/>).</summary>
+    public bool IsInDhikrZone { get; private set; }
 
     /// <summary>True while the player is riding an animal (see <see cref="SetRiding"/>).</summary>
     public bool IsRiding { get; private set; }
@@ -475,9 +476,9 @@ public class AudioManager : MonoBehaviour
     /// otherwise the garden tracks.</summary>
     private AudioClip[] ActivePlaylist()
     {
-        if (IsInZikirZone)
+        if (IsInDhikrZone)
         {
-            if (HasClips(zikirZoneMusics)) return zikirZoneMusics;
+            if (HasClips(dhikrZoneMusics)) return dhikrZoneMusics;
             if (HasClips(majlisMusics)) return majlisMusics;
         }
         if (IsRiding && HasClips(_rideMusic)) return _rideMusic;
@@ -485,15 +486,15 @@ public class AudioManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Switches to the Zikir zone playlist while the player is on the cloud zone, and back to whatever
+    /// Switches to the Dhikr zone playlist while the player is on the cloud zone, and back to whatever
     /// fits afterwards (majlis or garden, resuming the garden track where it left off).
     /// Called by <see cref="CloudIslandTravel"/> on landing and on leaving.
     /// </summary>
-    public void SetInZikirZone(bool inZone)
+    public void SetInDhikrZone(bool inZone)
     {
-        if (IsInZikirZone == inZone) return;
+        if (IsInDhikrZone == inZone) return;
         AudioClip[] before = ActivePlaylist();
-        IsInZikirZone = inZone;
+        IsInDhikrZone = inZone;
         SwitchPlaylist(before);
     }
 

@@ -631,7 +631,7 @@ public class AnimalRider : MonoBehaviour
         // Slopes don't matter in the water (the lake bed is hidden and the animal wades or swims), and
         // going downhill is always allowed so the animal can never be trapped in a hollow.
         bool ignoreSlope = next.y <= from.y || IsWater(from) || IsWater(next);
-        // On the Zikir zone, never walk off the cloud's rim: a step with no cloud under it is refused.
+        // On the Dhikr zone, never walk off the cloud's rim: a step with no cloud under it is refused.
         if (IgnoreFlightBounds && !_flying && TrySampleCloudGround(from, out _) && !TrySampleCloudGround(next, out _))
             return false;
         return IsWalkable(next, ignoreSlope) && !IsBlocked(direction, step);
@@ -921,7 +921,7 @@ public class AnimalRider : MonoBehaviour
         return p != null && (p.name == "Boundary Colliders" || p.name == CloudIslandTravel.EdgeWallsName);
     }
 
-    /// <summary>The invisible ring round the Zikir zone; only a flying mount may pass it.</summary>
+    /// <summary>The invisible ring round the Dhikr zone; only a flying mount may pass it.</summary>
     private static bool IsCloudEdgeWall(Collider c)
     {
         Transform p = c.transform.parent;

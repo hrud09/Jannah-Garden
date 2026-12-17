@@ -107,18 +107,18 @@ public class MobileNotificationManager : MonoBehaviour
         var channel = new AndroidNotificationChannel()
         {
             Id = CHANNEL_ID,
-            Name = "Treasure Box Notifications",
+            Name = LocalizationManager.Tr("notification.channel.treasure_box.name", "Treasure Box Notifications"),
             Importance = Importance.Default,
-            Description = "Notifications for when treasure boxes are ready to be opened"
+            Description = LocalizationManager.Tr("notification.channel.treasure_box.desc", "Notifications for when treasure boxes are ready to be opened")
         };
         AndroidNotificationCenter.RegisterNotificationChannel(channel);
 
         var dailyRewardChannel = new AndroidNotificationChannel()
         {
             Id = DAILY_REWARD_CHANNEL_ID,
-            Name = "Daily Reward Notifications",
+            Name = LocalizationManager.Tr("notification.channel.daily_reward.name", "Daily Reward Notifications"),
             Importance = Importance.Default,
-            Description = "Notifications for when the Daily Noor Coin Surprise can be claimed again"
+            Description = LocalizationManager.Tr("notification.channel.daily_reward.desc", "Notifications for when the Daily Noor Coin Surprise can be claimed again")
         };
         AndroidNotificationCenter.RegisterNotificationChannel(dailyRewardChannel);
 #endif
@@ -152,8 +152,8 @@ public class MobileNotificationManager : MonoBehaviour
         DateTime availableAt = manager.GetNextSequenceStartTime();
         if (availableAt <= DateTime.Now) return;
 
-        string title = "Treasure Box Ready!";
-        string text = $"New {TreasureBoxTier.Silver} Treasure Boxes are ready to be opened in Jannah Garden!";
+        string title = LocalizationManager.Tr("notification.treasure_box.title", "Treasure Box Ready!");
+        string text = LocalizationManager.Tr("notification.treasure_box.body", "New Treasure Boxes are ready to be opened in Jannah Garden!");
         ScheduleNotification(title, text, availableAt, CHANNEL_ID);
     }
 
@@ -173,7 +173,8 @@ public class MobileNotificationManager : MonoBehaviour
         DateTime fireTime = nextRefreshUtc.ToLocalTime();
         if (fireTime <= DateTime.Now) return;
 
-        ScheduleNotification(dailyRewardTitle, dailyRewardText, fireTime, DAILY_REWARD_CHANNEL_ID);
+        ScheduleNotification(LocalizationManager.Tr("notification.daily_reward.title", dailyRewardTitle),
+            LocalizationManager.Tr("notification.daily_reward.body", dailyRewardText), fireTime, DAILY_REWARD_CHANNEL_ID);
 
         Debug.Log($"[MobileNotificationManager] Daily reward notification scheduled for {fireTime}.");
     }
@@ -205,7 +206,7 @@ public class MobileNotificationManager : MonoBehaviour
             Identifier = Guid.NewGuid().ToString(),
             Title = title,
             Body = text,
-            Subtitle = "Jannah Garden",
+            Subtitle = LocalizationManager.Tr("notification.subtitle", "Jannah Garden"),
             ShowInForeground = true,
             ForegroundPresentationOption = (PresentationOption.Alert | PresentationOption.Sound),
             CategoryIdentifier = "category_a",

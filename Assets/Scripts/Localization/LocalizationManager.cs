@@ -238,6 +238,27 @@ public class LocalizationManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Null-safe lookup for code that shows text before (or without) a LocalizationManager in the scene:
+    /// the translated string for <paramref name="key"/>, else <paramref name="english"/>, formatted with
+    /// <paramref name="args"/> when any are given. Keep <paramref name="english"/> identical to the
+    /// ui_en.json value so the fallback reads the same as the shipped text.
+    /// </summary>
+    public static string Tr(string key, string english, params object[] args)
+    {
+        string format = Instance != null ? Instance.GetOrDefault(key, english) : english;
+        if (args == null || args.Length == 0) return format;
+        try
+        {
+            return string.Format(format, args);
+        }
+        catch (FormatException e)
+        {
+            Debug.LogError($"[LocalizationManager] Bad format string for key '{key}' (\"{format}\"): {e.Message}");
+            return string.Format(english, args);
+        }
+    }
+
+    /// <summary>
     /// Resolves "{resourceBaseName}_{locale}" in Resources for the active locale, falling back to the
     /// English variant if the active locale has no file yet. Used by content that ships as a whole
     /// locale-suffixed file rather than as UI string keys — see MCQManager.LoadQuestions and

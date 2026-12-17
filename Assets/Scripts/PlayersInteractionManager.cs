@@ -84,13 +84,13 @@ public class PlayersInteractionManager : MonoBehaviour
 
     private static string CloudZoneLabel => CloudIslandTravel.ZoneName.ToLowerInvariant();
 
-    /// <summary>The cloud-travel button's label on the Zikir zone, where it takes the player home.</summary>
+    /// <summary>The cloud-travel button's label on the Dhikr zone, where it takes the player home.</summary>
     private static string ExitDhikrLabel
     {
         get
         {
-            string text = RideFeatures.Loc("zikir_zone.exit_button");
-            return string.IsNullOrEmpty(text) || text == "zikir_zone.exit_button" ? "exit dhikr mode" : text;
+            string text = RideFeatures.Loc("dhikr_zone.exit_button");
+            return string.IsNullOrEmpty(text) || text == "dhikr_zone.exit_button" ? "exit dhikr mode" : text;
         }
     }
 
@@ -154,10 +154,12 @@ public class PlayersInteractionManager : MonoBehaviour
         RegisterButton(cloudTravelButton, OnCloudTravelButtonClicked);
 
         EnsurePlacedItemActionsUI();
+        LocalizationManager.OnLocaleChanged += OnLocaleChangedRefreshLabels;
     }
 
     private void OnDestroy()
     {
+        LocalizationManager.OnLocaleChanged -= OnLocaleChangedRefreshLabels;
         UnregisterButton(treasureBoxInteractButton, OnTreasureBoxButtonClicked);
         UnregisterButton(orbInteractButton, OnOrbButtonClicked);
         UnregisterButton(placedItemInteractButton, OnPlacedItemButtonClicked);
@@ -280,13 +282,13 @@ public class PlayersInteractionManager : MonoBehaviour
     {
         if (rider == null || rider.IsTransitioning) return;
 
-        // On the Zikir zone the button reads "exit dhikr mode" and works from anywhere: walking, it brings the
+        // On the Dhikr zone the button reads "exit dhikr mode" and works from anywhere: walking, it brings the
         // player back to the parked Pegasus, climbs on, and flies home.
         CloudIslandTravel zoneTravel = rider.GetComponent<CloudIslandTravel>();
         if (zoneTravel != null && zoneTravel.IsOnCloud)
         {
             if (!zoneTravel.ReturnToGardenFromAnywhere(rider))
-                RideFeatures.Toast("Could not reach your Pegasus. Try again.", ToastTone.Warning);
+                RideFeatures.Toast(LocalizationManager.Tr("dhikr_zone.reach_pegasus_failed", "Could not reach your Pegasus. Try again."), ToastTone.Warning);
             return;
         }
 
@@ -308,9 +310,9 @@ public class PlayersInteractionManager : MonoBehaviour
         {
             if (rider == null || !rider.IsRiding) return;
             if (cloudTravel.FlyToCloud(rider))
-                RideFeatures.Toast("Flying to " + CloudIslandTravel.ZoneName + "!", ToastTone.Success);
+                RideFeatures.Toast(LocalizationManager.Tr("dhikr_zone.flying_toast", "Flying to {0}!", CloudIslandTravel.ZoneName), ToastTone.Success);
             else
-                RideFeatures.Toast("Could not find " + CloudIslandTravel.ZoneName + ".", ToastTone.Warning);
+                RideFeatures.Toast(LocalizationManager.Tr("dhikr_zone.not_found_toast", "Could not find {0}.", CloudIslandTravel.ZoneName), ToastTone.Warning);
         }
 
         RidePromptPanel panel = RidePromptPanel.Instance;
@@ -326,8 +328,8 @@ public class PlayersInteractionManager : MonoBehaviour
 
         panel.Show(
             CloudIslandTravel.ZoneName,
-            "Watch an ad to fly your Pegasus up to " + CloudIslandTravel.ZoneName + "!",
-            "Land and walk around freely. Ride your Pegasus to return to Jannah Garden.",
+            LocalizationManager.Tr("dhikr_zone.ad_prompt_body", "Watch an ad to fly your Pegasus up to {0}!", CloudIslandTravel.ZoneName),
+            LocalizationManager.Tr("dhikr_zone.ad_prompt_note", "Land and walk around freely. Ride your Pegasus to return to Jannah Garden."),
             RideFeatures.Instance != null ? RideFeatures.Instance.IconFor(animal) : null,
             RideFeatures.Loc("ride.watch_ad"), true,
             () => RideAdGate.ShowAd(earned =>
@@ -412,7 +414,7 @@ public class PlayersInteractionManager : MonoBehaviour
             _cloudTravelTmpText = cloudTravelButton.GetComponentInChildren<TMPro.TMP_Text>(true);
             if (_cloudTravelTmpText != null)
             {
-                _cloudTravelTmpText.text = CloudZoneLabel;
+                LocalizedRendering.SetText(_cloudTravelTmpText, CloudZoneLabel);
                 _cloudTravelTmpText.alignment = TMPro.TextAlignmentOptions.Center;
                 _cloudTravelTmpText.enableAutoSizing = true;
                 _cloudTravelTmpText.fontSizeMin = 12f;
@@ -473,6 +475,10 @@ public class PlayersInteractionManager : MonoBehaviour
     private TMPro.TMP_Text _cloudTravelTmpText;
     private GameObject _cloudTravelAdIcon;
     private bool _cloudTravelShowsGarden;
+    // Set when the language changes: the cloud button's text is set by code, so it must be redrawn.
+    private bool _cloudTravelLabelStale;
+
+    private void OnLocaleChangedRefreshLabels() => _cloudTravelLabelStale = true;
     private TextRectLayout _cloudTravelAdTextLayout;
     private TextRectLayout _cloudTravelCenteredTextLayout;
     private bool _hasCloudTravelCenteredLayout;
@@ -525,8 +531,9 @@ public class PlayersInteractionManager : MonoBehaviour
 
     private void UpdateCloudTravelLabel(bool onCloud)
     {
-        if (cloudTravelButton == null || onCloud == _cloudTravelShowsGarden) return;
+        if (cloudTravelButton == null || (onCloud == _cloudTravelShowsGarden && !_cloudTravelLabelStale)) return;
         _cloudTravelShowsGarden = onCloud;
+        _cloudTravelLabelStale = false;
         if (_cloudTravelLabel != null)
         {
             _cloudTravelLabel.enabled = false;
@@ -829,7 +836,7 @@ public class PlayersInteractionManager : MonoBehaviour
         ShowOnly(rideInteractButton, wanted);
 
         bool riding = rider != null && rider.IsRiding;
-        // Looked up while walking too: on the Zikir zone the player may be off the Pegasus.
+        // Looked up while walking too: on the Dhikr zone the player may be off the Pegasus.
         CloudIslandTravel cloudTravel = rider != null ? rider.GetComponent<CloudIslandTravel>() : null;
         bool cloudLocked = cloudTravel != null && cloudTravel.IsDismountLocked;
         bool cloudInTransit = cloudTravel != null && cloudTravel.IsInTransit;

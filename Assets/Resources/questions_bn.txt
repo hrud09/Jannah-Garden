@@ -3201,6 +3201,22 @@
             "isScholarReviewed": false
         },
         {
+            "id": "L5-PR-2",
+            "level": 5,
+            "category": "নবীগণ",
+            "correctAnswerIndex": 0,
+            "questionText": "ইসলামি সূত্রে ইবরাহীম (আঃ)-এর পিতার নাম ঐতিহ্যগতভাবে কী বলা হয়?",
+            "options": [
+                "আযর",
+                "তেরাহ",
+                "নাহোর",
+                "হারান"
+            ],
+            "scholarReviewFlag": "Y",
+            "notes": "অন্য কিছু ধর্মীয় ঐতিহ্যে নামটি ভিন্ন; ইসলামি সূত্র অনুযায়ী উল্লেখ করা হয়েছে",
+            "isScholarReviewed": false
+        },
+        {
             "id": "L5-PR-3",
             "level": 5,
             "category": "নবীগণ",

@@ -1409,7 +1409,7 @@
             "value": "سفر تلقائي..."
         },
         {
-            "key": "zikir_zone.banner",
+            "key": "dhikr_zone.banner",
             "value": "منطقة الذكر 1"
         },
         {
@@ -1941,16 +1941,284 @@
             "value": "زر الطريق"
         },
         {
-            "key": "zikir_zone.exit_button",
+            "key": "dhikr_zone.exit_button",
             "value": "الخروج من وضع الذكر"
         },
         {
-            "key": "zikir_zone.arrival_body",
+            "key": "dhikr_zone.arrival_body",
             "value": "يمكنك النزول عن البيغاسوس والتجول بحرية. اضغط على الخروج من وضع الذكر في أي وقت للعودة إلى البيغاسوس من أي مكان والطيران إلى البيت."
         },
         {
-            "key": "zikir_zone.arrival_note",
+            "key": "dhikr_zone.arrival_note",
             "value": "للعودة إلى حديقة الجنة يجب أن تكون راكبًا على البيغاسوس."
+        },
+        {
+            "key": "dhikr_zone.returned_toast",
+            "value": "عدت إلى حديقة الجنة!"
+        },
+        {
+            "key": "dhikr_zone.arrived_toast",
+            "value": "وصلت إلى {0}!"
+        },
+        {
+            "key": "dhikr_zone.flying_toast",
+            "value": "جارٍ الطيران إلى {0}!"
+        },
+        {
+            "key": "dhikr_zone.not_found_toast",
+            "value": "تعذّر العثور على {0}."
+        },
+        {
+            "key": "dhikr_zone.reach_pegasus_failed",
+            "value": "تعذّر الوصول إلى البيغاسوس. حاول مرة أخرى."
+        },
+        {
+            "key": "dhikr_zone.ad_prompt_body",
+            "value": "شاهد إعلانًا لتطير بالبيغاسوس إلى {0}!"
+        },
+        {
+            "key": "dhikr_zone.ad_prompt_note",
+            "value": "اهبط وتجوّل بحرية. اركب البيغاسوس للعودة إلى حديقة الجنة."
+        },
+        {
+            "key": "photo.share_unavailable",
+            "value": "المشاركة غير متاحة حاليًا"
+        },
+        {
+            "key": "photo.share_prepare_failed",
+            "value": "تعذّر تجهيز الصورة للمشاركة"
+        },
+        {
+            "key": "photo.share_sheet_failed",
+            "value": "تعذّر فتح قائمة المشاركة"
+        },
+        {
+            "key": "photo.storage_permission_needed",
+            "value": "يلزم إذن التخزين لحفظ الصورة"
+        },
+        {
+            "key": "photo.save_unavailable",
+            "value": "الحفظ غير متاح حاليًا"
+        },
+        {
+            "key": "photo.gallery_rejected",
+            "value": "رفض المعرض حفظ الصورة"
+        },
+        {
+            "key": "photo.share_sheet_title",
+            "value": "شارك حديقتك"
+        },
+        {
+            "key": "photo.file_missing",
+            "value": "لم تعد الصورة موجودة على الجهاز"
+        },
+        {
+            "key": "treasurebox.already_opened",
+            "value": "هذا الصندوق مفتوح بالفعل."
+        },
+        {
+            "key": "treasurebox.ad_skipped",
+            "value": "تم تخطي الإعلان — لم يُفتح الصندوق."
+        },
+        {
+            "key": "treasurebox.ad_not_ready",
+            "value": "الإعلان غير جاهز. يرجى المحاولة بعد قليل."
+        },
+        {
+            "key": "treasurebox.purchase_failed",
+            "value": "أُلغيت عملية الشراء أو فشلت."
+        },
+        {
+            "key": "treasurebox.reveal_progress",
+            "value": "تم فتح {0} من {1}"
+        },
+        {
+            "key": "treasurebox.reveal_claim",
+            "value": "استلم"
+        },
+        {
+            "key": "treasurebox.reveal_continue",
+            "value": "متابعة"
+        },
+        {
+            "key": "notification.subtitle",
+            "value": "حديقة الجنة"
+        },
+        {
+            "key": "notification.treasure_box.title",
+            "value": "صندوق الكنز جاهز!"
+        },
+        {
+            "key": "notification.treasure_box.body",
+            "value": "صناديق كنز جديدة جاهزة للفتح في حديقة الجنة!"
+        },
+        {
+            "key": "notification.daily_reward.title",
+            "value": "مفاجأة عملات النور اليومية!"
+        },
+        {
+            "key": "notification.daily_reward.body",
+            "value": "مفاجأة عملات النور اليومية متاحة الآن. اذهب واستلم مكافأتك!"
+        },
+        {
+            "key": "notification.channel.treasure_box.name",
+            "value": "إشعارات صناديق الكنز"
+        },
+        {
+            "key": "notification.channel.treasure_box.desc",
+            "value": "إشعارات عندما تصبح صناديق الكنز جاهزة للفتح"
+        },
+        {
+            "key": "notification.channel.daily_reward.name",
+            "value": "إشعارات المكافأة اليومية"
+        },
+        {
+            "key": "notification.channel.daily_reward.desc",
+            "value": "إشعارات عندما يمكن استلام مفاجأة عملات النور اليومية مرة أخرى"
+        },
+        {
+            "key": "roads.paving.open",
+            "value": "رصّف ممرًا"
+        },
+        {
+            "key": "roads.paving.title",
+            "value": "الرصف"
+        },
+        {
+            "key": "roads.paving.step_choose.title",
+            "value": "اختر حجرك"
+        },
+        {
+            "key": "roads.paving.step_choose.hint",
+            "value": "اضغط على حجر لأخذه، أو على نقطة لونه لتغيير شكله."
+        },
+        {
+            "key": "roads.paving.change_hint",
+            "value": "اضغط لتغيير الحجر"
+        },
+        {
+            "key": "roads.paving.color.title",
+            "value": "لون {0}"
+        },
+        {
+            "key": "roads.paving.color.mix",
+            "value": "مزيج"
+        },
+        {
+            "key": "roads.paving.color.natural",
+            "value": "طبيعي"
+        },
+        {
+            "key": "roads.paving.color.turquoise",
+            "value": "فيروزي"
+        },
+        {
+            "key": "roads.paving.color.terracotta",
+            "value": "طيني"
+        },
+        {
+            "key": "roads.paving.color.amber",
+            "value": "كهرماني"
+        },
+        {
+            "key": "roads.paving.color.emerald",
+            "value": "زمردي"
+        },
+        {
+            "key": "roads.paving.color.rose",
+            "value": "وردي"
+        },
+        {
+            "key": "roads.paving.color.sapphire",
+            "value": "ياقوتي"
+        },
+        {
+            "key": "roads.paving.color.amethyst",
+            "value": "جمشتي"
+        },
+        {
+            "key": "roads.paving.color.coral",
+            "value": "مرجاني"
+        },
+        {
+            "key": "roads.paving.color.jade",
+            "value": "يشمي"
+        },
+        {
+            "key": "roads.paving.color.azure",
+            "value": "لازوردي"
+        },
+        {
+            "key": "roads.paving.color.marigold",
+            "value": "قطيفي"
+        },
+        {
+            "key": "roads.paving.color.crimson",
+            "value": "قرمزي"
+        },
+        {
+            "key": "roads.paving.step_lay.title",
+            "value": "ضع الأحجار"
+        },
+        {
+            "key": "roads.paving.step_lay.hint",
+            "value": "صوّب بجانب حجر موضوع مسبقًا وسيلتصق الحجر التالي بزاويته."
+        },
+        {
+            "key": "roads.paving.snapped",
+            "value": "التصق بالحجر المجاور."
+        },
+        {
+            "key": "roads.paving.block.overlaps",
+            "value": "يوجد حجر هناك بالفعل."
+        },
+        {
+            "key": "roads.paving.block.too_far",
+            "value": "اقترب أكثر لتضع حجرًا هناك."
+        },
+        {
+            "key": "roads.paving.block.coins",
+            "value": "لا توجد عملات نور كافية لهذا الحجر."
+        },
+        {
+            "key": "roads.paving.block.limit",
+            "value": "لقد وضعت أقصى عدد من الأحجار تتسع له الحديقة."
+        },
+        {
+            "key": "roads.paving.block.too_steep",
+            "value": "الأرض غير مستوية هناك."
+        },
+        {
+            "key": "roads.paving.block.off_terrain",
+            "value": "صوّب نحو الأرض لتضع حجرًا."
+        },
+        {
+            "key": "roads.paving.change_tile",
+            "value": "تغيير الحجر"
+        },
+        {
+            "key": "roads.paving.lay",
+            "value": "ضع"
+        },
+        {
+            "key": "roads.paving.lift",
+            "value": "ارفع"
+        },
+        {
+            "key": "roads.paving.undo",
+            "value": "تراجع"
+        },
+        {
+            "key": "interaction.cloud_island_button",
+            "value": "منطقة الذكر 1"
+        },
+        {
+            "key": "treasurebox.card.progress_format",
+            "value": "{0} - {1}/{2}"
+        },
+        {
+            "key": "treasurebox.card.status_format",
+            "value": "{0} · تم فتح {1} من {2}"
         }
     ]
 }

@@ -765,7 +765,7 @@
             "value": "AUTO TRAVELING..."
         },
         {
-            "key": "zikir_zone.banner",
+            "key": "dhikr_zone.banner",
             "value": "Dhikr Zone 1"
         },
         {
@@ -1373,16 +1373,140 @@
             "value": "Aim at the ground to lay a stone."
         },
         {
-            "key": "zikir_zone.exit_button",
+            "key": "dhikr_zone.exit_button",
             "value": "Exit Dhikr Mode"
         },
         {
-            "key": "zikir_zone.arrival_body",
+            "key": "dhikr_zone.arrival_body",
             "value": "You can get off your Pegasus and walk around freely. Tap Exit Dhikr Mode at any time to go back to your Pegasus from anywhere and fly home."
         },
         {
-            "key": "zikir_zone.arrival_note",
+            "key": "dhikr_zone.arrival_note",
             "value": "To return to Jannah Garden you need to be riding your Pegasus."
+        },
+        {
+            "key": "dhikr_zone.returned_toast",
+            "value": "Returned to Jannah Garden!"
+        },
+        {
+            "key": "dhikr_zone.arrived_toast",
+            "value": "Arrived at {0}!"
+        },
+        {
+            "key": "dhikr_zone.flying_toast",
+            "value": "Flying to {0}!"
+        },
+        {
+            "key": "dhikr_zone.not_found_toast",
+            "value": "Could not find {0}."
+        },
+        {
+            "key": "dhikr_zone.reach_pegasus_failed",
+            "value": "Could not reach your Pegasus. Try again."
+        },
+        {
+            "key": "dhikr_zone.ad_prompt_body",
+            "value": "Watch an ad to fly your Pegasus up to {0}!"
+        },
+        {
+            "key": "dhikr_zone.ad_prompt_note",
+            "value": "Land and walk around freely. Ride your Pegasus to return to Jannah Garden."
+        },
+        {
+            "key": "photo.share_unavailable",
+            "value": "Sharing is unavailable right now"
+        },
+        {
+            "key": "photo.share_prepare_failed",
+            "value": "The photo could not be prepared for sharing"
+        },
+        {
+            "key": "photo.share_sheet_failed",
+            "value": "Could not open the share sheet"
+        },
+        {
+            "key": "photo.storage_permission_needed",
+            "value": "Storage permission is needed to save the photo"
+        },
+        {
+            "key": "photo.save_unavailable",
+            "value": "Saving is unavailable right now"
+        },
+        {
+            "key": "photo.gallery_rejected",
+            "value": "The gallery would not accept the photo"
+        },
+        {
+            "key": "photo.share_sheet_title",
+            "value": "Share your garden"
+        },
+        {
+            "key": "photo.file_missing",
+            "value": "The photo is no longer on the device"
+        },
+        {
+            "key": "treasurebox.already_opened",
+            "value": "This box is already opened."
+        },
+        {
+            "key": "treasurebox.ad_skipped",
+            "value": "Ad skipped — box not opened."
+        },
+        {
+            "key": "treasurebox.ad_not_ready",
+            "value": "Ad not ready. Please try again shortly."
+        },
+        {
+            "key": "treasurebox.purchase_failed",
+            "value": "Purchase cancelled or failed."
+        },
+        {
+            "key": "notification.subtitle",
+            "value": "Jannah Garden"
+        },
+        {
+            "key": "notification.treasure_box.title",
+            "value": "Treasure Box Ready!"
+        },
+        {
+            "key": "notification.treasure_box.body",
+            "value": "New Treasure Boxes are ready to be opened in Jannah Garden!"
+        },
+        {
+            "key": "notification.daily_reward.title",
+            "value": "Daily Noor Coin Surprise!"
+        },
+        {
+            "key": "notification.daily_reward.body",
+            "value": "Your Daily Noor Coin Surprise is now available. Go and claim your reward!"
+        },
+        {
+            "key": "notification.channel.treasure_box.name",
+            "value": "Treasure Box Notifications"
+        },
+        {
+            "key": "notification.channel.treasure_box.desc",
+            "value": "Notifications for when treasure boxes are ready to be opened"
+        },
+        {
+            "key": "notification.channel.daily_reward.name",
+            "value": "Daily Reward Notifications"
+        },
+        {
+            "key": "notification.channel.daily_reward.desc",
+            "value": "Notifications for when the Daily Noor Coin Surprise can be claimed again"
+        },
+        {
+            "key": "interaction.cloud_island_button",
+            "value": "Dhikr Zone 1"
+        },
+        {
+            "key": "treasurebox.card.progress_format",
+            "value": "{0} - {1}/{2}"
+        },
+        {
+            "key": "treasurebox.card.status_format",
+            "value": "{0} · {1} of {2} opened"
         }
     ]
 }

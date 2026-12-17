@@ -1846,6 +1846,22 @@ public class ItemPlacementManager : MonoBehaviour
     }
 
     /// <summary>Finds the shop entry an item came from by its stable id.</summary>
+    /// <summary>
+    /// The player-facing, localized name of the shop or inventory asset a placed item came from, or null
+    /// when the source is unknown (older saves, scene-authored items).
+    /// </summary>
+    public string GetLocalizedItemName(PlacedItemSource kind, string itemId)
+    {
+        if (string.IsNullOrEmpty(itemId)) return null;
+        if (kind == PlacedItemSource.InventoryItem)
+        {
+            TreasureBoxRewardItemData reward = FindInventoryItemData(itemId);
+            return reward != null ? reward.LocalizedName : null;
+        }
+        ShopItemData shopData = FindShopItemData(itemId);
+        return shopData != null ? shopData.LocalizedName : null;
+    }
+
     private ShopItemData FindShopItemData(string itemId)
     {
         if (shopManager == null || shopManager.shopItemDatas == null || string.IsNullOrEmpty(itemId)) return null;

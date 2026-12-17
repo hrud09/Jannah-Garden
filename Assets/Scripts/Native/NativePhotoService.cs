@@ -114,14 +114,14 @@ namespace NativeIntegration
             EnsureHost();
 
 #if UNITY_ANDROID && !UNITY_EDITOR
-            AndroidNativePhoto.Share(filePath, caption, "Share your garden", (ok, message) => Deliver(onResult, ok, message));
+            AndroidNativePhoto.Share(filePath, caption, LocalizationManager.Tr("photo.share_sheet_title", "Share your garden"), (ok, message) => Deliver(onResult, ok, message));
             return true;
 #elif UNITY_IOS && !UNITY_EDITOR
             _pendingShare = onResult;
             IOSNativePhoto.Share(filePath, caption);
             return true;
 #else
-            Deliver(onResult, false, "Sharing only works on a phone");
+            Deliver(onResult, false, LocalizationManager.Tr("photo.share_phone_only", "Sharing only works on a phone"));
             return false;
 #endif
         }
@@ -210,7 +210,7 @@ namespace NativeIntegration
             if (!string.IsNullOrEmpty(filePath) && File.Exists(filePath)) return true;
 
             Debug.LogWarning($"[NativePhoto] No photo at '{filePath}'.");
-            Deliver(onResult, false, "The photo is no longer on the device");
+            Deliver(onResult, false, LocalizationManager.Tr("photo.file_missing", "The photo is no longer on the device"));
             return false;
         }
 
@@ -252,7 +252,7 @@ namespace NativeIntegration
             catch (Exception e)
             {
                 Debug.LogError($"[NativePhoto] Could not copy the photo: {e.Message}");
-                Deliver(onResult, false, "Could not save the photo");
+                Deliver(onResult, false, LocalizationManager.Tr("photo.save_failed", "Could not save the photo"));
             }
         }
     }

@@ -69,14 +69,14 @@ namespace NativeIntegration
                 activity = GetActivity();
                 if (activity == null)
                 {
-                    onResult(false, "Sharing is unavailable right now");
+                    onResult(false, LocalizationManager.Tr("photo.share_unavailable", "Sharing is unavailable right now"));
                     return;
                 }
 
                 uri = ResolveShareUri(activity, filePath);
                 if (uri == null)
                 {
-                    onResult(false, "The photo could not be prepared for sharing");
+                    onResult(false, LocalizationManager.Tr("photo.share_prepare_failed", "The photo could not be prepared for sharing"));
                     return;
                 }
 
@@ -105,7 +105,7 @@ namespace NativeIntegration
             catch (Exception e)
             {
                 Debug.LogError($"[NativePhoto] Android share failed: {e}");
-                onResult(false, "Could not open the share sheet");
+                onResult(false, LocalizationManager.Tr("photo.share_sheet_failed", "Could not open the share sheet"));
             }
             finally
             {
@@ -162,7 +162,7 @@ namespace NativeIntegration
                 granted =>
                 {
                     if (granted) SaveNow(filePath, albumName, onResult);
-                    else onResult(false, "Storage permission is needed to save the photo");
+                    else onResult(false, LocalizationManager.Tr("photo.storage_permission_needed", "Storage permission is needed to save the photo"));
                 });
         }
 
@@ -195,7 +195,7 @@ namespace NativeIntegration
                 activity = GetActivity();
                 if (activity == null)
                 {
-                    onResult(false, "Saving is unavailable right now");
+                    onResult(false, LocalizationManager.Tr("photo.save_unavailable", "Saving is unavailable right now"));
                     return;
                 }
 
@@ -207,14 +207,14 @@ namespace NativeIntegration
                     {
                         if (item == null)
                         {
-                            onResult(false, string.IsNullOrEmpty(error) ? "Could not save the photo" : error);
+                            onResult(false, string.IsNullOrEmpty(error) ? LocalizationManager.Tr("photo.save_failed", "Could not save the photo") : error);
                             return;
                         }
                     }
                 }
                 else if (!SaveToPublicPictures(activity, filePath, albumName, out error))
                 {
-                    onResult(false, string.IsNullOrEmpty(error) ? "Could not save the photo" : error);
+                    onResult(false, string.IsNullOrEmpty(error) ? LocalizationManager.Tr("photo.save_failed", "Could not save the photo") : error);
                     return;
                 }
 
@@ -223,7 +223,7 @@ namespace NativeIntegration
             catch (Exception e)
             {
                 Debug.LogError($"[NativePhoto] Android save failed: {e}");
-                onResult(false, "Could not save the photo");
+                onResult(false, LocalizationManager.Tr("photo.save_failed", "Could not save the photo"));
             }
             finally
             {
@@ -261,7 +261,7 @@ namespace NativeIntegration
                     item = resolver.Call<AndroidJavaObject>("insert", collection, values);
                     if (item == null)
                     {
-                        error = "The gallery would not accept the photo";
+                        error = LocalizationManager.Tr("photo.gallery_rejected", "The gallery would not accept the photo");
                         return null;
                     }
 
@@ -269,7 +269,7 @@ namespace NativeIntegration
                     {
                         if (stream == null)
                         {
-                            error = "The gallery would not accept the photo";
+                            error = LocalizationManager.Tr("photo.gallery_rejected", "The gallery would not accept the photo");
                             item.Dispose();
                             return null;
                         }
@@ -286,7 +286,7 @@ namespace NativeIntegration
             catch (Exception e)
             {
                 Debug.LogError($"[NativePhoto] MediaStore write failed: {e}");
-                error = "Could not save the photo";
+                error = LocalizationManager.Tr("photo.save_failed", "Could not save the photo");
                 item?.Dispose();
                 return null;
             }
@@ -335,7 +335,7 @@ namespace NativeIntegration
             catch (Exception e)
             {
                 Debug.LogError($"[NativePhoto] Public folder write failed: {e}");
-                error = "Could not save the photo";
+                error = LocalizationManager.Tr("photo.save_failed", "Could not save the photo");
                 return false;
             }
         }

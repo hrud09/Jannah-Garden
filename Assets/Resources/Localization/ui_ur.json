@@ -1409,7 +1409,7 @@
             "value": "خودکار سفر..."
         },
         {
-            "key": "zikir_zone.banner",
+            "key": "dhikr_zone.banner",
             "value": "ذکر زون 1"
         },
         {
@@ -1941,16 +1941,284 @@
             "value": "راستے پر جائیں"
         },
         {
-            "key": "zikir_zone.exit_button",
+            "key": "dhikr_zone.exit_button",
             "value": "ذکر موڈ سے باہر نکلیں"
         },
         {
-            "key": "zikir_zone.arrival_body",
+            "key": "dhikr_zone.arrival_body",
             "value": "آپ اپنے پیگاسس سے اتر کر آزادی سے گھوم سکتے ہیں۔ کہیں سے بھی پیگاسس کے پاس واپس جا کر گھر اڑنے کے لیے کسی بھی وقت ذکر موڈ سے باہر نکلیں دبائیں۔"
         },
         {
-            "key": "zikir_zone.arrival_note",
+            "key": "dhikr_zone.arrival_note",
             "value": "جنت گارڈن واپس جانے کے لیے آپ کا پیگاسس پر سوار ہونا ضروری ہے۔"
+        },
+        {
+            "key": "dhikr_zone.returned_toast",
+            "value": "جنت گارڈن واپس آ گئے!"
+        },
+        {
+            "key": "dhikr_zone.arrived_toast",
+            "value": "{0} پہنچ گئے!"
+        },
+        {
+            "key": "dhikr_zone.flying_toast",
+            "value": "{0} کی طرف پرواز!"
+        },
+        {
+            "key": "dhikr_zone.not_found_toast",
+            "value": "{0} نہیں مل سکا۔"
+        },
+        {
+            "key": "dhikr_zone.reach_pegasus_failed",
+            "value": "آپ کے پیگاسس تک نہیں پہنچ سکے۔ دوبارہ کوشش کریں۔"
+        },
+        {
+            "key": "dhikr_zone.ad_prompt_body",
+            "value": "اشتہار دیکھیں اور اپنے پیگاسس پر {0} تک اڑیں!"
+        },
+        {
+            "key": "dhikr_zone.ad_prompt_note",
+            "value": "اتریں اور آزادی سے گھومیں۔ جنت گارڈن واپس جانے کے لیے اپنے پیگاسس پر سوار ہوں۔"
+        },
+        {
+            "key": "photo.share_unavailable",
+            "value": "شیئرنگ فی الحال دستیاب نہیں ہے"
+        },
+        {
+            "key": "photo.share_prepare_failed",
+            "value": "تصویر شیئر کرنے کے لیے تیار نہیں ہو سکی"
+        },
+        {
+            "key": "photo.share_sheet_failed",
+            "value": "شیئر مینو نہیں کھل سکا"
+        },
+        {
+            "key": "photo.storage_permission_needed",
+            "value": "تصویر محفوظ کرنے کے لیے اسٹوریج کی اجازت درکار ہے"
+        },
+        {
+            "key": "photo.save_unavailable",
+            "value": "محفوظ کرنا فی الحال دستیاب نہیں ہے"
+        },
+        {
+            "key": "photo.gallery_rejected",
+            "value": "گیلری نے تصویر قبول نہیں کی"
+        },
+        {
+            "key": "photo.share_sheet_title",
+            "value": "اپنا باغ شیئر کریں"
+        },
+        {
+            "key": "photo.file_missing",
+            "value": "تصویر اب ڈیوائس پر موجود نہیں ہے"
+        },
+        {
+            "key": "treasurebox.already_opened",
+            "value": "یہ صندوق پہلے ہی کھولا جا چکا ہے۔"
+        },
+        {
+            "key": "treasurebox.ad_skipped",
+            "value": "اشتہار چھوڑ دیا گیا — صندوق نہیں کھلا۔"
+        },
+        {
+            "key": "treasurebox.ad_not_ready",
+            "value": "اشتہار تیار نہیں ہے۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔"
+        },
+        {
+            "key": "treasurebox.purchase_failed",
+            "value": "خریداری منسوخ یا ناکام ہو گئی۔"
+        },
+        {
+            "key": "treasurebox.reveal_progress",
+            "value": "{1} میں سے {0} کھل گئے"
+        },
+        {
+            "key": "treasurebox.reveal_claim",
+            "value": "حاصل کریں"
+        },
+        {
+            "key": "treasurebox.reveal_continue",
+            "value": "جاری رکھیں"
+        },
+        {
+            "key": "notification.subtitle",
+            "value": "جنت گارڈن"
+        },
+        {
+            "key": "notification.treasure_box.title",
+            "value": "خزانے کا صندوق تیار ہے!"
+        },
+        {
+            "key": "notification.treasure_box.body",
+            "value": "جنت گارڈن میں خزانے کے نئے صندوق کھولنے کے لیے تیار ہیں!"
+        },
+        {
+            "key": "notification.daily_reward.title",
+            "value": "روزانہ نور کوائن سرپرائز!"
+        },
+        {
+            "key": "notification.daily_reward.body",
+            "value": "آپ کا روزانہ نور کوائن سرپرائز اب دستیاب ہے۔ جائیں اور اپنا انعام حاصل کریں!"
+        },
+        {
+            "key": "notification.channel.treasure_box.name",
+            "value": "خزانے کے صندوق کی اطلاعات"
+        },
+        {
+            "key": "notification.channel.treasure_box.desc",
+            "value": "جب خزانے کے صندوق کھولنے کے لیے تیار ہوں تو اطلاعات"
+        },
+        {
+            "key": "notification.channel.daily_reward.name",
+            "value": "روزانہ انعام کی اطلاعات"
+        },
+        {
+            "key": "notification.channel.daily_reward.desc",
+            "value": "جب روزانہ نور کوائن سرپرائز دوبارہ حاصل کیا جا سکے تو اطلاعات"
+        },
+        {
+            "key": "roads.paving.open",
+            "value": "راستہ بنائیں"
+        },
+        {
+            "key": "roads.paving.title",
+            "value": "فرش بندی"
+        },
+        {
+            "key": "roads.paving.step_choose.title",
+            "value": "اپنا پتھر چنیں"
+        },
+        {
+            "key": "roads.paving.step_choose.hint",
+            "value": "پتھر لینے کے لیے اس پر ٹیپ کریں، یا اس کی شکل بدلنے کے لیے رنگ کے نقطے پر ٹیپ کریں۔"
+        },
+        {
+            "key": "roads.paving.change_hint",
+            "value": "پتھر بدلنے کے لیے ٹیپ کریں"
+        },
+        {
+            "key": "roads.paving.color.title",
+            "value": "{0} رنگ"
+        },
+        {
+            "key": "roads.paving.color.mix",
+            "value": "مکس"
+        },
+        {
+            "key": "roads.paving.color.natural",
+            "value": "قدرتی"
+        },
+        {
+            "key": "roads.paving.color.turquoise",
+            "value": "فیروزی"
+        },
+        {
+            "key": "roads.paving.color.terracotta",
+            "value": "ٹیراکوٹا"
+        },
+        {
+            "key": "roads.paving.color.amber",
+            "value": "کہربائی"
+        },
+        {
+            "key": "roads.paving.color.emerald",
+            "value": "زمردی"
+        },
+        {
+            "key": "roads.paving.color.rose",
+            "value": "گلابی"
+        },
+        {
+            "key": "roads.paving.color.sapphire",
+            "value": "نیلم"
+        },
+        {
+            "key": "roads.paving.color.amethyst",
+            "value": "جامنی"
+        },
+        {
+            "key": "roads.paving.color.coral",
+            "value": "مرجانی"
+        },
+        {
+            "key": "roads.paving.color.jade",
+            "value": "یشب"
+        },
+        {
+            "key": "roads.paving.color.azure",
+            "value": "آسمانی"
+        },
+        {
+            "key": "roads.paving.color.marigold",
+            "value": "گیندا"
+        },
+        {
+            "key": "roads.paving.color.crimson",
+            "value": "قرمزی"
+        },
+        {
+            "key": "roads.paving.step_lay.title",
+            "value": "پتھر بچھائیں"
+        },
+        {
+            "key": "roads.paving.step_lay.hint",
+            "value": "پہلے سے رکھے پتھر کے ساتھ نشانہ لیں، اگلا پتھر اس کے کونے سے جڑ جائے گا۔"
+        },
+        {
+            "key": "roads.paving.snapped",
+            "value": "ساتھ والے پتھر سے جڑ گیا۔"
+        },
+        {
+            "key": "roads.paving.block.overlaps",
+            "value": "وہاں پہلے سے ایک پتھر موجود ہے۔"
+        },
+        {
+            "key": "roads.paving.block.too_far",
+            "value": "وہاں پتھر بچھانے کے لیے قریب جائیں۔"
+        },
+        {
+            "key": "roads.paving.block.coins",
+            "value": "اس پتھر کے لیے نور کوائنز کافی نہیں ہیں۔"
+        },
+        {
+            "key": "roads.paving.block.limit",
+            "value": "آپ باغ کی گنجائش کے مطابق تمام پتھر بچھا چکے ہیں۔"
+        },
+        {
+            "key": "roads.paving.block.too_steep",
+            "value": "وہاں زمین بہت ناہموار ہے۔"
+        },
+        {
+            "key": "roads.paving.block.off_terrain",
+            "value": "پتھر بچھانے کے لیے زمین کی طرف نشانہ لیں۔"
+        },
+        {
+            "key": "roads.paving.change_tile",
+            "value": "پتھر بدلیں"
+        },
+        {
+            "key": "roads.paving.lay",
+            "value": "بچھائیں"
+        },
+        {
+            "key": "roads.paving.lift",
+            "value": "اٹھائیں"
+        },
+        {
+            "key": "roads.paving.undo",
+            "value": "واپس کریں"
+        },
+        {
+            "key": "interaction.cloud_island_button",
+            "value": "ذکر زون 1"
+        },
+        {
+            "key": "treasurebox.card.progress_format",
+            "value": "{0} - {1}/{2}"
+        },
+        {
+            "key": "treasurebox.card.status_format",
+            "value": "{0} · {2} میں سے {1} کھل گئے"
         }
     ]
 }

@@ -167,7 +167,7 @@ public class PlacedItemActionsUI : MonoBehaviour
         _target = item;
         _target.SetHighlight(true);
 
-        if (titleText != null) titleText.text = BuildTitle(item);
+        if (titleText != null) LocalizedRendering.SetText(titleText, BuildTitle(item));
 
         // Re-targeting while already open just swaps the title; only a fresh open plays the entry.
         if (!IsOpen) SetPanelVisible(true);
@@ -267,6 +267,12 @@ public class PlacedItemActionsUI : MonoBehaviour
     /// </summary>
     private static string BuildTitle(PlaceableItem item)
     {
+        if (ItemPlacementManager.Instance != null)
+        {
+            string localized = ItemPlacementManager.Instance.GetLocalizedItemName(item.sourceKind, item.sourceItemId);
+            if (!string.IsNullOrEmpty(localized)) return localized;
+        }
+
         string name = !string.IsNullOrEmpty(item.prefabName)
             ? item.prefabName
             : item.gameObject.name.Replace("(Clone)", "").Trim();

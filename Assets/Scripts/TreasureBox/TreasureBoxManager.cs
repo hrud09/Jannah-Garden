@@ -723,7 +723,7 @@ public class TreasureBoxManager : MonoBehaviour
         if (!IsSlotAvailable(tier, slotIndex))
         {
             // Past the progression gate, the only way a slot is unavailable is that it is already opened.
-            string msg = $"{tier} slot {slotIndex} is already opened.";
+            string msg = Loc("treasurebox.already_opened");
 
             Debug.Log($"[TreasureBoxManager] Cannot open {tier} slot {slotIndex}: {msg}");
             onResult?.Invoke(false, msg);
@@ -756,8 +756,8 @@ public class TreasureBoxManager : MonoBehaviour
             }
 
             string msg = adWasReady
-                ? "Ad skipped — box not opened."
-                : "Ad not ready. Please try again shortly.";
+                ? Loc("treasurebox.ad_skipped")
+                : Loc("treasurebox.ad_not_ready");
             GameEvents.TreasureBoxOpenFailed(tier.ToString(), adWasReady ? "AdSkipped" : "AdNotReady");
             Debug.Log($"[TreasureBoxManager] {msg}");
             onResult?.Invoke(false, msg);
@@ -776,7 +776,7 @@ public class TreasureBoxManager : MonoBehaviour
             GameEvents.TreasureBoxTierPurchase(tier.ToString(), success);
             if (!success)
             {
-                onResult?.Invoke(false, "Purchase cancelled or failed.");
+                onResult?.Invoke(false, Loc("treasurebox.purchase_failed"));
                 return;
             }
 
