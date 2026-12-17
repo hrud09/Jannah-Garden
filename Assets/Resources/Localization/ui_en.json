@@ -761,6 +761,14 @@
             "value": "Auto Travel finished."
         },
         {
+            "key": "auto_travel.banner",
+            "value": "AUTO TRAVELING..."
+        },
+        {
+            "key": "zikir_zone.banner",
+            "value": "Dhikr Zone 1"
+        },
+        {
             "key": "auto_travel.no_route",
             "value": "No route found from here."
         },
@@ -1363,6 +1371,18 @@
         {
             "key": "roads.paving.block.off_terrain",
             "value": "Aim at the ground to lay a stone."
+        },
+        {
+            "key": "zikir_zone.exit_button",
+            "value": "Exit Dhikr Mode"
+        },
+        {
+            "key": "zikir_zone.arrival_body",
+            "value": "You can get off your Pegasus and walk around freely. Tap Exit Dhikr Mode at any time to go back to your Pegasus from anywhere and fly home."
+        },
+        {
+            "key": "zikir_zone.arrival_note",
+            "value": "To return to Jannah Garden you need to be riding your Pegasus."
         }
     ]
 }

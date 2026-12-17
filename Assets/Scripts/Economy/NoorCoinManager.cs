@@ -85,6 +85,12 @@ public class NoorCoinManager : MonoBehaviour
 
     private void Start()
     {
+        if (JannahGardenManager.IsDebugMode)
+        {
+            ApplyDebugBalance();
+            return;
+        }
+
         if (isDebug)
         {
             SetInitialCoinsFromFlutter(debugNoorCoinsAmount.ToString());
@@ -216,6 +222,28 @@ public class NoorCoinManager : MonoBehaviour
     /// passing the user's Firebase Noor Coin balance as a string.
     /// </summary>
     public void SetInitialCoinsFromFlutter(string coinCountString)
+    {
+        // Debug mode pins the balance; a real Flutter/Firebase balance arriving later would overwrite it.
+        if (JannahGardenManager.IsDebugMode)
+        {
+            Debug.Log($"[NoorCoinManager] Debug mode on — ignoring Flutter balance '{coinCountString}'.");
+            return;
+        }
+
+        ApplyInitialBalance(coinCountString);
+    }
+
+    /// <summary>
+    /// Sets the balance to <see cref="JannahGardenManager.DebugNoorCoinsAmount"/> (1,000,000).
+    /// Called when <see cref="JannahGardenManager.IsDebugMode"/> is on.
+    /// </summary>
+    public void ApplyDebugBalance()
+    {
+        ApplyInitialBalance(JannahGardenManager.DebugNoorCoinsAmount.ToString());
+        Debug.Log($"[NoorCoinManager] Debug mode — balance set to {JannahGardenManager.DebugNoorCoinsAmount:N0}.");
+    }
+
+    private void ApplyInitialBalance(string coinCountString)
     {
         if (int.TryParse(coinCountString, out int coinCount))
         {

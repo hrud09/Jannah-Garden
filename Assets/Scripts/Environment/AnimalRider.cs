@@ -296,6 +296,7 @@ public class AnimalRider : MonoBehaviour
         StartPhase(Phase.Mounting, transform.position);
 
         GameSfx.PlayAt(SoundEffect.ItemInteract, animal.transform);
+        if (AudioManager.Instance != null) AudioManager.Instance.SetRiding(true, animal.rideMusic);
         RideStateChanged?.Invoke(true);
         return true;
     }
@@ -373,6 +374,7 @@ public class AnimalRider : MonoBehaviour
         animal.EndRide();
         if (_movement != null) _movement.SetMounted(false);
 
+        if (AudioManager.Instance != null) AudioManager.Instance.SetRiding(false, null);
         RideStateChanged?.Invoke(false);
     }
 
@@ -476,6 +478,7 @@ public class AnimalRider : MonoBehaviour
             _phase = Phase.None;
             ResetFlight();
             if (_movement != null) _movement.SetMounted(false);
+            if (AudioManager.Instance != null) AudioManager.Instance.SetRiding(false, null);
             RideStateChanged?.Invoke(false);
             return;
         }
@@ -628,6 +631,9 @@ public class AnimalRider : MonoBehaviour
         // Slopes don't matter in the water (the lake bed is hidden and the animal wades or swims), and
         // going downhill is always allowed so the animal can never be trapped in a hollow.
         bool ignoreSlope = next.y <= from.y || IsWater(from) || IsWater(next);
+        // On the Zikir zone, never walk off the cloud's rim: a step with no cloud under it is refused.
+        if (IgnoreFlightBounds && !_flying && TrySampleCloudGround(from, out _) && !TrySampleCloudGround(next, out _))
+            return false;
         return IsWalkable(next, ignoreSlope) && !IsBlocked(direction, step);
     }
 
@@ -901,7 +907,7 @@ public class AnimalRider : MonoBehaviour
             Collider c = ProbeHits[i].collider;
             if (c == null || c is TerrainCollider) continue; // The ground is handled by the height floor.
             if (c.transform.IsChildOf(transform) || c.transform.IsChildOf(t)) continue;
-            if (IgnoreFlightBounds && IsBoundaryCollider(c)) continue;
+            if (IgnoreFlightBounds && IsBoundaryCollider(c) && (_flying || !IsCloudEdgeWall(c))) continue;
             if (ProbeHits[i].distance <= 0f) continue;
             return true;
         }
@@ -912,7 +918,14 @@ public class AnimalRider : MonoBehaviour
     {
         if (c.CompareTag("Boundary")) return true;
         Transform p = c.transform.parent;
-        return p != null && p.name == "Boundary Colliders";
+        return p != null && (p.name == "Boundary Colliders" || p.name == CloudIslandTravel.EdgeWallsName);
+    }
+
+    /// <summary>The invisible ring round the Zikir zone; only a flying mount may pass it.</summary>
+    private static bool IsCloudEdgeWall(Collider c)
+    {
+        Transform p = c.transform.parent;
+        return p != null && p.name == CloudIslandTravel.EdgeWallsName;
     }
 
     /// <summary>Keeps a flying position inside the boundary walls, <see cref="boundaryMargin"/> in from them.</summary>
@@ -1019,7 +1032,7 @@ public class AnimalRider : MonoBehaviour
 
             // Triggers are zones, not walls — except the play-area boundary, which the player can't
             // walk through either.
-            if (IgnoreFlightBounds && IsBoundaryCollider(c)) continue;
+            if (IgnoreFlightBounds && IsBoundaryCollider(c) && (_flying || !IsCloudEdgeWall(c))) continue;
             if (c.isTrigger && !c.CompareTag("Boundary")) continue;
 
             // Something the body is already standing in (a low branch, a bush) reports distance 0.

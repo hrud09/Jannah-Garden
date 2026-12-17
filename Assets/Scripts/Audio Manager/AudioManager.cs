@@ -211,6 +211,13 @@ public class AudioManager : MonoBehaviour
              "Leave empty to keep the garden music playing there.")]
     public AudioClip[] majlisMusics;
 
+    [Header("Zikir Zone Music")]
+    [Tooltip("Played while the player is on the Zikir experience area (Zikir Experience Zone 1), from " +
+             "landing until they fly back to the garden. Takes priority over majlis and garden music. " +
+             "Placeholder: tilawat recordings until the Zikir audio is added. Left empty, the majlis " +
+             "tracks are used instead.")]
+    public AudioClip[] zikirZoneMusics;
+
     [Tooltip("Seconds to fade between the garden music and the majlis music.")]
     [Range(0f, 5f)]
     public float musicCrossfadeDuration = 1.2f;
@@ -413,6 +420,49 @@ public class AudioManager : MonoBehaviour
     private AudioClip _resumeGardenClip;
     private float _resumeGardenTime;
 
+    /// <summary>True while the player is on the Zikir experience area (see <see cref="SetInZikirZone"/>).</summary>
+    public bool IsInZikirZone { get; private set; }
+
+    /// <summary>True while the player is riding an animal (see <see cref="SetRiding"/>).</summary>
+    public bool IsRiding { get; private set; }
+
+    // The ridden animal's own track as a one-clip playlist (the music loop replays it when it ends).
+    private AudioClip[] _rideMusic;
+
+    /// <summary>
+    /// Switches to the ridden animal's background track while riding (Called by <see cref="AnimalRider"/>
+    /// on mounting and once fully off). While riding, the ambient cues that fire as the player moves
+    /// across the garden (area crossings, orb focus, footsteps) are muted, so a fast ride or flight
+    /// doesn't string them together into a series of SFX: the ride track is the only background audio.
+    /// With no track on the animal the garden music carries on.
+    /// </summary>
+    public void SetRiding(bool riding, AudioClip music)
+    {
+        AudioClip[] next = riding && music != null ? new[] { music } : null;
+        if (IsRiding == riding && (next == null ? _rideMusic == null : _rideMusic != null && _rideMusic[0] == music)) return;
+        AudioClip[] before = ActivePlaylist();
+        IsRiding = riding;
+        _rideMusic = next;
+        SwitchPlaylist(before);
+    }
+
+    private static bool IsMutedWhileRiding(SoundEffect effect)
+    {
+        switch (effect)
+        {
+            case SoundEffect.AreaEnterUnlocked:
+            case SoundEffect.AreaEnterPath:
+            case SoundEffect.AreaFull:
+            case SoundEffect.OrbFocus:
+            case SoundEffect.Walk:
+            case SoundEffect.Run:
+            case SoundEffect.Breathing:
+                return true;
+            default:
+                return false;
+        }
+    }
+
     private static bool HasClips(AudioClip[] clips)
     {
         if (clips == null) return false;
@@ -425,7 +475,26 @@ public class AudioManager : MonoBehaviour
     /// otherwise the garden tracks.</summary>
     private AudioClip[] ActivePlaylist()
     {
+        if (IsInZikirZone)
+        {
+            if (HasClips(zikirZoneMusics)) return zikirZoneMusics;
+            if (HasClips(majlisMusics)) return majlisMusics;
+        }
+        if (IsRiding && HasClips(_rideMusic)) return _rideMusic;
         return IsInMajlis && HasClips(majlisMusics) ? majlisMusics : backgroundMusics;
+    }
+
+    /// <summary>
+    /// Switches to the Zikir zone playlist while the player is on the cloud zone, and back to whatever
+    /// fits afterwards (majlis or garden, resuming the garden track where it left off).
+    /// Called by <see cref="CloudIslandTravel"/> on landing and on leaving.
+    /// </summary>
+    public void SetInZikirZone(bool inZone)
+    {
+        if (IsInZikirZone == inZone) return;
+        AudioClip[] before = ActivePlaylist();
+        IsInZikirZone = inZone;
+        SwitchPlaylist(before);
     }
 
     /// <summary>
@@ -436,25 +505,36 @@ public class AudioManager : MonoBehaviour
     public void SetInMajlis(bool inMajlis)
     {
         if (IsInMajlis == inMajlis) return;
+        AudioClip[] before = ActivePlaylist();
         IsInMajlis = inMajlis;
+        SwitchPlaylist(before);
+    }
 
-        if (!HasClips(majlisMusics)) return;
+    /// <summary>Crossfades to the active playlist if it changed from <paramref name="before"/>.</summary>
+    private void SwitchPlaylist(AudioClip[] before)
+    {
+        AudioClip[] after = ActivePlaylist();
+        if (after == before) return;
 
         EnsureSources();
 
-        if (inMajlis)
+        if (before == backgroundMusics)
         {
-            // Remember where the garden track was so standing up picks it back up mid-song.
+            // Remember where the garden track was so coming back picks it up mid-song.
             _resumeGardenClip = bgmSource.clip;
             _resumeGardenTime = bgmSource.isPlaying ? bgmSource.time : 0f;
-            StartMusicFade(PickRandom(majlisMusics), 0f);
         }
-        else
+
+        if (after == backgroundMusics)
         {
             AudioClip garden = _resumeGardenClip != null ? _resumeGardenClip : PickRandom(backgroundMusics);
             float time = _resumeGardenClip != null ? _resumeGardenTime : 0f;
             _resumeGardenClip = null;
             StartMusicFade(garden, time);
+        }
+        else
+        {
+            StartMusicFade(PickRandom(after), 0f);
         }
     }
 
@@ -534,6 +614,7 @@ public class AudioManager : MonoBehaviour
         }
 
         if (s.ClipCount == 0) return null;
+        if (IsRiding && IsMutedWhileRiding(effect)) return null;
 
         if (s.cooldown > 0f && Time.unscaledTime - s.lastPlayTime < s.cooldown) return null;
         s.lastPlayTime = Time.unscaledTime;

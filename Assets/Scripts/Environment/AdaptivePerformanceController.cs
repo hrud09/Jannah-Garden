@@ -301,6 +301,9 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
             optimizer.SetDistanceScale(t.viewDistanceScale);
             optimizer.minimapRenderInterval = t.minimapInterval;
         }
+
+        // GPU-instanced scenery (Spring Isles dressing) follows the same view-distance tier.
+        InstancedSceneryRenderer.GlobalDistanceScale = t.viewDistanceScale;
     }
 
     private void CaptureOriginals()

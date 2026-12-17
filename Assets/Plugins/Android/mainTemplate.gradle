@@ -9,14 +9,14 @@ dependencies {
     // itself is declared in the manifest by NativePhotoBuildPostProcessor; this is the class behind it.
     implementation 'androidx.core:core:1.13.1'
 // Android Resolver Dependencies Start
-    implementation 'androidx.legacy:legacy-support-v4:1.0.0' // Assets/LevelPlay/Editor/ISInMobiAdapterDependencies.xml:16
-    implementation 'com.google.android.gms:play-services-ads-identifier:18.1.0' // Assets/LevelPlay/Editor/IronSourceSDKDependencies.xml:12
-    implementation 'com.google.android.gms:play-services-appset:16.0.2' // Assets/GameAnalytics/Editor/Android/Dependencies.xml:4
-    implementation 'com.google.android.instantapps:instantapps:1.1.0' // Assets/GameAnalytics/Editor/Android/Dependencies.xml:3
-    implementation 'com.inmobi.monetization:inmobi-ads-kotlin:11.4.1' // Assets/LevelPlay/Editor/ISInMobiAdapterDependencies.xml:9
-    implementation 'com.unity3d.ads-mediation:inmobi-adapter:5.9.0' // Assets/LevelPlay/Editor/ISInMobiAdapterDependencies.xml:5
-    implementation 'com.unity3d.ads-mediation:mediation-sdk:9.8.0' // Assets/LevelPlay/Editor/IronSourceSDKDependencies.xml:5
-    implementation 'com.unity3d.ads-mediation:unityads-adapter:5.17.0' // Assets/LevelPlay/Editor/ISUnityAdsAdapterDependencies.xml:5
+    implementation 'androidx.legacy:legacy-support-v4:1.0.0' // Assets/Packs and Plugins/LevelPlay/Editor/ISInMobiAdapterDependencies.xml:16
+    implementation 'com.google.android.gms:play-services-ads-identifier:18.1.0' // Assets/Packs and Plugins/LevelPlay/Editor/IronSourceSDKDependencies.xml:12
+    implementation 'com.google.android.gms:play-services-appset:16.0.2' // Assets/Packs and Plugins/GameAnalytics/Editor/Android/Dependencies.xml:4
+    implementation 'com.google.android.instantapps:instantapps:1.1.0' // Assets/Packs and Plugins/GameAnalytics/Editor/Android/Dependencies.xml:3
+    implementation 'com.inmobi.monetization:inmobi-ads-kotlin:11.4.1' // Assets/Packs and Plugins/LevelPlay/Editor/ISInMobiAdapterDependencies.xml:9
+    implementation 'com.unity3d.ads-mediation:inmobi-adapter:5.9.0' // Assets/Packs and Plugins/LevelPlay/Editor/ISInMobiAdapterDependencies.xml:5
+    implementation 'com.unity3d.ads-mediation:mediation-sdk:9.8.0' // Assets/Packs and Plugins/LevelPlay/Editor/IronSourceSDKDependencies.xml:5
+    implementation 'com.unity3d.ads-mediation:unityads-adapter:5.17.0' // Assets/Packs and Plugins/LevelPlay/Editor/ISUnityAdsAdapterDependencies.xml:5
 // Android Resolver Dependencies End
 **DEPS**}
 

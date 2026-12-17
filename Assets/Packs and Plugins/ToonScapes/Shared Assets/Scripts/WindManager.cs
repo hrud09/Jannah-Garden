@@ -1,4 +1,6 @@
-using UnityEditor;
+#if UNITY_EDITOR
+using UnityEditor; // guarded: an unguarded UnityEditor import breaks player (Android) builds
+#endif
 using UnityEngine;
 
 namespace ToonScapes.tools

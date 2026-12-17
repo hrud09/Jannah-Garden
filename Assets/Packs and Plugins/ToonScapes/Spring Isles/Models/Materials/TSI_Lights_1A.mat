@@ -8,17 +8,15 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: TSI_Lights_1A
-  m_Shader: {fileID: 4800000, guid: f0c7d565b1092de4a8d25e2984672220, type: 3}
+  m_Shader: {fileID: 4800000, guid: 69ee675e7bc38ea45a391995324ff95c, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
   - _ENABLEEMISSION_ON
-  - _ENABLESPECULARHIGHLIGHTS_ON
-  m_InvalidKeywords:
-  - _COVERAGEON_ON
-  - _EMISSION
+  - _ENABLESECONDARYHIGHLIGHTS_ON
+  m_InvalidKeywords: []
   m_LightmapFlags: 1
-  m_EnableInstancingVariants: 0
+  m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
@@ -137,6 +135,8 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _AdditionalLightFalloff: 1
+    - _AdditionalLightInfluence: 0.5
     - _BlendHeight: 1.1
     - _BlendStartHeight: 80.6
     - _BumpScale: 1
@@ -152,6 +152,7 @@ Material:
     - _EnableColorTint: 0
     - _EnableEmission: 1
     - _EnableRimLighting: 0
+    - _EnableSecondaryHighlights: 1
     - _EnableSpecularHighlights: 1
     - _EnvironmentReflections: 1
     - _FlickerFrequency: 7.12
@@ -194,6 +195,12 @@ Material:
     - _RimScale: 1.1
     - _RimSpread: 0.5
     - _RimSpread1: 0.2
+    - _ScreenSpaceReflections: 1
+    - _ScreenSpaceReflectionsContributeTransparent: 1
+    - _SecondarySmoothness: 0.5
+    - _SecondarySpecularIntensity: 0.5
+    - _SecondarySpecularSize: 0.25
+    - _Smoothness: 0.25
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SpecularInfluence: 0.5
@@ -216,6 +223,7 @@ Material:
     - _EmissionColor: {r: 1, g: 0.444982, b: 0, a: 1}
     - _HighlightsColor: {r: 5.992157, g: 1.0317912, b: 0.117493324, a: 1}
     - _RimLightColor: {r: 0.28773582, g: 0.86642396, b: 1, a: 1}
+    - _SpecularColor: {r: 1, g: 1, b: 1, a: 1}
     - _SpecularTint: {r: 1, g: 0.96515316, b: 0.8537736, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
