@@ -1261,6 +1261,14 @@
             "value": "خزانے کی انوینٹری"
         },
         {
+            "key": "shop.view_amal_rewards",
+            "value": "امل انعامات"
+        },
+        {
+            "key": "shop.amal_rewards_coming_soon",
+            "value": "آپ کے نیک اعمال کے انعامات جلد آ رہے ہیں"
+        },
+        {
             "key": "shop.inventory_owned_count",
             "value": "ملکیت میں: {0}"
         },

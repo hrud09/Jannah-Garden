@@ -1261,6 +1261,14 @@
             "value": "مخزون الكنوز"
         },
         {
+            "key": "shop.view_amal_rewards",
+            "value": "مكافآت أمل"
+        },
+        {
+            "key": "shop.amal_rewards_coming_soon",
+            "value": "مكافآت أعمالك الصالحة قادمة قريبًا"
+        },
+        {
             "key": "shop.inventory_owned_count",
             "value": "المقتنيات: {0}"
         },

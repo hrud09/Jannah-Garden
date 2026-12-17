@@ -3,24 +3,31 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Shared navigation and empty state for the two views inside the Shop panel.</summary>
+/// <summary>Shared navigation and empty states for the views inside the Shop panel.</summary>
 public sealed class ShopPanelViewUI : MonoBehaviour
 {
     private InGameShopManager owner;
     private RectTransform shopRoot;
     private RectTransform treasureRoot;
+    private RectTransform rewardsRoot;
     private RectTransform navigationRoot;
     private RectTransform closeRoot;
     private RectTransform emptyRoot;
     private CanvasGroup shopGroup;
     private CanvasGroup treasureGroup;
+    private CanvasGroup rewardsGroup;
     private Button shopButton;
     private Button treasureButton;
+    private Button rewardsButton;
     private Button closeButton;
     private Image shopButtonImage;
     private Image treasureButtonImage;
+    private Image rewardsButtonImage;
     private TextMeshProUGUI shopLabel;
     private TextMeshProUGUI treasureLabel;
+    private TextMeshProUGUI rewardsLabel;
+    private TextMeshProUGUI rewardsTitle;
+    private TextMeshProUGUI rewardsHint;
     private TextMeshProUGUI ownedLabel;
     private TextMeshProUGUI emptyTitle;
     private TextMeshProUGUI emptyHint;
@@ -28,6 +35,7 @@ public sealed class ShopPanelViewUI : MonoBehaviour
     private Sprite activeButtonSprite;
     private Tween viewTween;
     private ShopPanelView currentView;
+    private ShopPanelView shownView;
     private ShopItemCategory currentTier = ShopItemCategory.Silver;
     private int ownedCount;
     private int tierItemCount;
@@ -38,7 +46,7 @@ public sealed class ShopPanelViewUI : MonoBehaviour
         RectTransform shopView, RectTransform treasureView,
         RectTransform shopCategories, RectTransform treasureCategories,
         TMP_Text oldShopTitle, TMP_Text oldTreasureTitle,
-        Sprite shopIcon, Sprite treasureIcon, Sprite emptySprite,
+        Sprite shopIcon, Sprite treasureIcon, Sprite rewardsIcon, Sprite emptySprite,
         Sprite normalSprite, Sprite selectedSprite)
     {
         if (initialized || panel == null || shopView == null || treasureView == null) return;
@@ -58,8 +66,8 @@ public sealed class ShopPanelViewUI : MonoBehaviour
         ConfigureTreasureTabs();
 
         navigationRoot = NewRect("Shop View Navigation", panel);
-        navigationRoot.anchorMin = new Vector2(0.22f, 1f);
-        navigationRoot.anchorMax = new Vector2(0.78f, 1f);
+        navigationRoot.anchorMin = new Vector2(0.1f, 1f);
+        navigationRoot.anchorMax = new Vector2(0.88f, 1f);
         navigationRoot.pivot = new Vector2(0.5f, 1f);
         navigationRoot.sizeDelta = new Vector2(0f, 88f);
         navigationRoot.anchoredPosition = new Vector2(0f, -32f);
@@ -76,12 +84,16 @@ public sealed class ShopPanelViewUI : MonoBehaviour
             out shopButtonImage, out shopLabel);
         treasureButton = CreateViewButton("Treasure View Button", navigationRoot, treasureIcon, fontSource,
             out treasureButtonImage, out treasureLabel);
+        rewardsButton = CreateViewButton("Amal Rewards View Button", navigationRoot, rewardsIcon, fontSource,
+            out rewardsButtonImage, out rewardsLabel);
         shopButton.onClick.AddListener(owner.ShowShopView);
         treasureButton.onClick.AddListener(owner.ShowTreasureInventoryView);
+        rewardsButton.onClick.AddListener(owner.ShowAmalRewardsView);
 
         CreateCloseButton(panel, fontSource);
         CreateInventorySummary(fontSource);
         CreateEmptyState(emptySprite, fontSource);
+        CreateRewardsView(panel, rewardsIcon, fontSource);
         navigationRoot.SetAsLastSibling();
         LocalizationManager.OnLocaleChanged += RefreshLabels;
         RefreshLabels();
@@ -94,6 +106,7 @@ public sealed class ShopPanelViewUI : MonoBehaviour
         if (owner == null) return;
         if (shopButton != null) shopButton.onClick.RemoveListener(owner.ShowShopView);
         if (treasureButton != null) treasureButton.onClick.RemoveListener(owner.ShowTreasureInventoryView);
+        if (rewardsButton != null) rewardsButton.onClick.RemoveListener(owner.ShowAmalRewardsView);
         if (closeButton != null) closeButton.onClick.RemoveListener(owner.ToggleShop);
     }
 
@@ -102,10 +115,12 @@ public sealed class ShopPanelViewUI : MonoBehaviour
         if (!initialized) return;
         viewTween?.Kill();
         currentView = view;
+        shownView = view;
         navigationRoot.gameObject.SetActive(open);
         if (closeRoot != null) closeRoot.gameObject.SetActive(open);
         SetRoot(shopRoot, shopGroup, open && view == ShopPanelView.Shop);
         SetRoot(treasureRoot, treasureGroup, open && view == ShopPanelView.TreasureInventory);
+        SetRoot(rewardsRoot, rewardsGroup, open && view == ShopPanelView.AmalRewards);
         UpdateNavigation();
     }
 
@@ -117,15 +132,18 @@ public sealed class ShopPanelViewUI : MonoBehaviour
         UpdateNavigation();
         if (!navigationRoot.gameObject.activeSelf) return;
 
-        bool shopActive = view == ShopPanelView.Shop;
-        SetRoot(shopRoot, shopGroup, shopActive);
-        SetRoot(treasureRoot, treasureGroup, !shopActive);
-        CanvasGroup targetGroup = shopActive ? shopGroup : treasureGroup;
-        RectTransform targetRect = shopActive ? shopRoot : treasureRoot;
-        if (!animate || UIMotion.ReduceMotion) return;
+        ShopPanelView previous = shownView;
+        shownView = view;
+        SetRoot(shopRoot, shopGroup, view == ShopPanelView.Shop);
+        SetRoot(treasureRoot, treasureGroup, view == ShopPanelView.TreasureInventory);
+        SetRoot(rewardsRoot, rewardsGroup, view == ShopPanelView.AmalRewards);
+        CanvasGroup targetGroup = GroupFor(view);
+        RectTransform targetRect = RootFor(view);
+        if (!animate || UIMotion.ReduceMotion || targetRect == null || targetGroup == null) return;
 
         Vector2 rest = targetRect.anchoredPosition;
-        float direction = shopActive ? -1f : 1f;
+        // Slide in from the side of the button that was pressed, relative to the previous view.
+        float direction = view < previous ? -1f : 1f;
         if (UIMotion.IsRightToLeft) direction = -direction;
         targetRect.anchoredPosition = rest + new Vector2(direction * 28f, 0f);
         targetGroup.alpha = 0f;
@@ -146,21 +164,41 @@ public sealed class ShopPanelViewUI : MonoBehaviour
         RefreshLabels();
     }
 
+    private RectTransform RootFor(ShopPanelView view)
+    {
+        switch (view)
+        {
+            case ShopPanelView.TreasureInventory: return treasureRoot;
+            case ShopPanelView.AmalRewards: return rewardsRoot;
+            default: return shopRoot;
+        }
+    }
+
+    private CanvasGroup GroupFor(ShopPanelView view)
+    {
+        switch (view)
+        {
+            case ShopPanelView.TreasureInventory: return treasureGroup;
+            case ShopPanelView.AmalRewards: return rewardsGroup;
+            default: return shopGroup;
+        }
+    }
+
     private void UpdateNavigation()
     {
-        bool shopActive = currentView == ShopPanelView.Shop;
-        if (shopButtonImage != null)
+        StyleViewButton(shopButtonImage, shopLabel, currentView == ShopPanelView.Shop);
+        StyleViewButton(treasureButtonImage, treasureLabel, currentView == ShopPanelView.TreasureInventory);
+        StyleViewButton(rewardsButtonImage, rewardsLabel, currentView == ShopPanelView.AmalRewards);
+    }
+
+    private void StyleViewButton(Image background, TMP_Text label, bool active)
+    {
+        if (background != null)
         {
-            shopButtonImage.sprite = shopActive ? activeButtonSprite : normalButtonSprite;
-            shopButtonImage.color = shopActive ? Color.white : new Color(0.79f, 0.86f, 0.83f, 1f);
+            background.sprite = active ? activeButtonSprite : normalButtonSprite;
+            background.color = active ? Color.white : new Color(0.79f, 0.86f, 0.83f, 1f);
         }
-        if (treasureButtonImage != null)
-        {
-            treasureButtonImage.sprite = shopActive ? normalButtonSprite : activeButtonSprite;
-            treasureButtonImage.color = shopActive ? new Color(0.79f, 0.86f, 0.83f, 1f) : Color.white;
-        }
-        if (shopLabel != null) shopLabel.color = shopActive ? new Color(1f, 0.97f, 0.85f) : Color.white;
-        if (treasureLabel != null) treasureLabel.color = shopActive ? Color.white : new Color(1f, 0.97f, 0.85f);
+        if (label != null) label.color = active ? new Color(1f, 0.97f, 0.85f) : Color.white;
     }
 
     private void RefreshLabels()
@@ -168,6 +206,9 @@ public sealed class ShopPanelViewUI : MonoBehaviour
         if (!initialized) return;
         SetText(shopLabel, Localized("shop.tab_shop_label", "Shop"));
         SetText(treasureLabel, Localized("shop.view_treasure_inventory", "Treasure Inventory"));
+        SetText(rewardsLabel, Localized("shop.view_amal_rewards", "Amal Rewards"));
+        SetText(rewardsTitle, Localized("shop.view_amal_rewards", "Amal Rewards"));
+        SetText(rewardsHint, Localized("shop.amal_rewards_coming_soon", "Rewards for your good deeds are coming soon"));
         SetText(ownedLabel, string.Format(Localized("shop.inventory_owned_count", "Owned: {0}"), ownedCount));
         if (hasInventoryData)
         {
@@ -343,6 +384,40 @@ public sealed class ShopPanelViewUI : MonoBehaviour
         SetCenteredRect(emptyTitle.rectTransform, -106f, 840f, 72f);
         emptyHint = CreateLabel("Empty Guidance", emptyRoot, fontSource, 36f);
         SetCenteredRect(emptyHint.rectTransform, -184f, 980f, 58f);
+    }
+
+    private void CreateRewardsView(RectTransform panel, Sprite icon, TMP_Text fontSource)
+    {
+        // Placeholder page: same footprint as the other views, no category tabs or cards yet.
+        rewardsRoot = NewRect("Amal Rewards View", shopRoot.parent != null ? shopRoot.parent : panel);
+        rewardsRoot.anchorMin = shopRoot.anchorMin;
+        rewardsRoot.anchorMax = shopRoot.anchorMax;
+        rewardsRoot.pivot = shopRoot.pivot;
+        rewardsRoot.offsetMin = shopRoot.offsetMin;
+        rewardsRoot.offsetMax = shopRoot.offsetMax;
+        if (treasureRoot.parent == rewardsRoot.parent)
+            rewardsRoot.SetSiblingIndex(treasureRoot.GetSiblingIndex() + 1);
+        rewardsGroup = GetOrAddGroup(rewardsRoot.gameObject);
+
+        RectTransform content = NewRect("Amal Rewards Empty State", rewardsRoot);
+        content.anchorMin = new Vector2(0.1f, 0.1f);
+        content.anchorMax = new Vector2(0.9f, 0.73f);
+        content.offsetMin = Vector2.zero;
+        content.offsetMax = Vector2.zero;
+        if (icon != null)
+        {
+            RectTransform iconRect = NewRect("Amal Rewards Illustration", content);
+            SetCenteredRect(iconRect, 88f, 260f, 230f);
+            Image iconImage = iconRect.gameObject.AddComponent<Image>();
+            iconImage.sprite = icon;
+            iconImage.preserveAspect = true;
+            iconImage.raycastTarget = false;
+        }
+        rewardsTitle = CreateLabel("Amal Rewards Title", content, fontSource, 52f);
+        SetCenteredRect(rewardsTitle.rectTransform, -106f, 840f, 72f);
+        rewardsHint = CreateLabel("Amal Rewards Guidance", content, fontSource, 36f);
+        SetCenteredRect(rewardsHint.rectTransform, -184f, 980f, 58f);
+        rewardsRoot.gameObject.SetActive(false);
     }
 
     private static void SetCenteredRect(RectTransform rect, float y, float width, float height)

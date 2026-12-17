@@ -1261,6 +1261,14 @@
             "value": "ট্রেজার ইনভেন্টরি"
         },
         {
+            "key": "shop.view_amal_rewards",
+            "value": "আমল রিওয়ার্ডস"
+        },
+        {
+            "key": "shop.amal_rewards_coming_soon",
+            "value": "আপনার নেক আমলের পুরস্কার শীঘ্রই আসছে"
+        },
+        {
             "key": "shop.inventory_owned_count",
             "value": "সংগ্রহে: {0}"
         },

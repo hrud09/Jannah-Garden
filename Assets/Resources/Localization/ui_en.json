@@ -617,6 +617,14 @@
             "value": "Treasure Inventory"
         },
         {
+            "key": "shop.view_amal_rewards",
+            "value": "Amal Rewards"
+        },
+        {
+            "key": "shop.amal_rewards_coming_soon",
+            "value": "Rewards for your good deeds are coming soon"
+        },
+        {
             "key": "shop.inventory_owned_count",
             "value": "Owned: {0}"
         },

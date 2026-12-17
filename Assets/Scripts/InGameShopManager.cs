@@ -36,7 +36,8 @@ public class ShopTierVisuals
 public enum ShopPanelView
 {
     Shop,
-    TreasureInventory
+    TreasureInventory,
+    AmalRewards
 }
 
 public class InGameShopManager : MonoBehaviour
@@ -93,6 +94,7 @@ public class InGameShopManager : MonoBehaviour
     [SerializeField] private RectTransform treasureViewRoot;
     [SerializeField] private Sprite shopViewIcon;
     [SerializeField] private Sprite treasureViewIcon;
+    [SerializeField] private Sprite amalRewardsViewIcon;
     [SerializeField] private Sprite emptyTreasureSprite;
     [SerializeField] private Sprite viewButtonSprite;
     [SerializeField] private Sprite selectedViewButtonSprite;
@@ -1079,11 +1081,13 @@ public class InGameShopManager : MonoBehaviour
             treasureViewRoot != null ? treasureViewRoot : inventoryItemPanel,
             shopCategoryTabsParent, inventoryCategoryTabsParent,
             shopText, inventoryText, shopViewIcon, treasureViewIcon,
+            amalRewardsViewIcon != null ? amalRewardsViewIcon : treasureViewIcon,
             emptyTreasureSprite, viewButtonSprite, selectedViewButtonSprite);
     }
 
     public void ShowShopView() => SelectView(ShopPanelView.Shop);
     public void ShowTreasureInventoryView() => SelectView(ShopPanelView.TreasureInventory);
+    public void ShowAmalRewardsView() => SelectView(ShopPanelView.AmalRewards);
 
     public void SelectView(ShopPanelView view)
     {
@@ -1096,11 +1100,15 @@ public class InGameShopManager : MonoBehaviour
 
         GameSfx.Play(SoundEffect.TabSwitch);
         currentView = view;
-        currentCategory = view == ShopPanelView.Shop ? selectedShopCategory : selectedInventoryCategory;
-        lastCategory = currentCategory;
-        hasSelectedCategory = true;
-        ApplyImmediateState(currentCategory);
-        UpdateHeaderTextColors(currentCategory);
+        // Amal Rewards has no category tabs yet: keep the last selection so Shop/Treasure restore it.
+        if (view != ShopPanelView.AmalRewards)
+        {
+            currentCategory = view == ShopPanelView.Shop ? selectedShopCategory : selectedInventoryCategory;
+            lastCategory = currentCategory;
+            hasSelectedCategory = true;
+            ApplyImmediateState(currentCategory);
+            UpdateHeaderTextColors(currentCategory);
+        }
         if (view == ShopPanelView.TreasureInventory) RefreshInventoryCards();
         viewUI?.SetView(currentView, isOpen);
     }
