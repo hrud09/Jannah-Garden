@@ -614,6 +614,9 @@ public class LoadingScreenManager : MonoBehaviour
         bool loadAsAddressable = IsAddressableScene(sceneName);
         AsyncOperationHandle<SceneInstance> newAddressableHandle = default;
 
+        // Health: scene_load runs from here to the reveal (the first frame the player can act on).
+        float loadStartedAt = Time.realtimeSinceStartup;
+
         if (loadAsAddressable)
         {
             newAddressableHandle = Addressables.LoadSceneAsync(sceneName, LoadSceneMode.Single, false);
@@ -623,6 +626,8 @@ public class LoadingScreenManager : MonoBehaviour
                 _targetProgress = Mathf.Clamp01(newAddressableHandle.PercentComplete) * baseWeight;
                 yield return null;
             }
+
+            ReportSceneBundleHealth(sceneName, newAddressableHandle, loadStartedAt);
 
             if (newAddressableHandle.Status != AsyncOperationStatus.Succeeded)
             {
@@ -782,11 +787,39 @@ public class LoadingScreenManager : MonoBehaviour
         yield return new WaitForSecondsRealtime(hideDelay);
 
         // Fade out
+        FlutterIntegration.HealthReporter.SceneLoaded(
+            sceneName, Mathf.RoundToInt((Time.realtimeSinceStartup - loadStartedAt) * 1000f));
         Revealing?.Invoke();
         yield return StartCoroutine(FadeOut());
 
         IsLoading = false;
         _loadRoutine = null;
+    }
+
+    /// <summary>
+    /// Sends an asset_load health event for a remote scene bundle (Outer Garden's is ~150 MB). Reads the
+    /// download status before the caller releases a failed handle. Never throws.
+    /// </summary>
+    private static void ReportSceneBundleHealth(string sceneName, AsyncOperationHandle<SceneInstance> handle, float startedAt)
+    {
+        try
+        {
+            bool ok = handle.Status == AsyncOperationStatus.Succeeded;
+            long bytes = handle.IsValid() ? handle.GetDownloadStatus().TotalBytes : 0;
+
+            FlutterIntegration.HealthReporter.AssetLoaded(
+                FlutterIntegration.HealthReporter.Kind.Bundle,
+                FlutterIntegration.HealthReporter.SceneKey(sceneName),
+                ok,
+                Mathf.RoundToInt((Time.realtimeSinceStartup - startedAt) * 1000f),
+                fromCache: bytes == 0,
+                bytes: bytes,
+                err: ok ? null : (handle.OperationException?.GetType().Name ?? "failed"));
+        }
+        catch (System.Exception)
+        {
+            // Telemetry must never affect loading.
+        }
     }
 
     // ─────────────────────────────────────────────

@@ -141,6 +141,14 @@ namespace FlutterIntegration
         public const string RequestAuthToken = "REQUEST_AUTH_TOKEN";
 
         /// <summary>
+        /// A health event for the app's admin dashboard (App Health → Game): asset and scene load times,
+        /// lag, memory, errors, rewards and cloud-save calls. Payload: one of the event classes in
+        /// <see cref="HealthReporter"/>, discriminated by its <c>t</c> field. Fire-and-forget; app versions
+        /// up to 1.12.8 log it as an unknown command, which is harmless. Sent only by HealthReporter.
+        /// </summary>
+        public const string HealthEvent = "HEALTH_EVENT";
+
+        /// <summary>
         /// The player tapped Share on a photo they took of their garden — open the native share sheet.
         /// Payload: <see cref="PhotoSharePayload"/>.
         ///

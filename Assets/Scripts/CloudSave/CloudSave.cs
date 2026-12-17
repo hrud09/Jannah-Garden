@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using UnityEngine.Networking;
+using FlutterIntegration;
 
 /// <summary>
 /// Keeps chosen game saves in Firestore, against the signed-in player's account, talking to Firestore
@@ -353,7 +354,9 @@ public class CloudSave : MonoBehaviour
             {
                 req.timeout = RequestTimeoutSeconds;
                 req.SetRequestHeader("Authorization", "Bearer " + FirebaseSession.IdToken);
+                float startedAt = Time.realtimeSinceStartup;
                 yield return req.SendWebRequest();
+                ReportBackendHealth(HealthReporter.Op.SaveRead, req, startedAt);
 
                 if (req.result != UnityWebRequest.Result.Success)
                 {
@@ -595,7 +598,9 @@ public class CloudSave : MonoBehaviour
                 req.SetRequestHeader("Content-Type", "application/json");
                 req.SetRequestHeader("Authorization", "Bearer " + FirebaseSession.IdToken);
 
+                float startedAt = Time.realtimeSinceStartup;
                 yield return req.SendWebRequest();
+                ReportBackendHealth(HealthReporter.Op.SaveWrite, req, startedAt);
 
                 if (req.result != UnityWebRequest.Result.Success)
                 {
@@ -647,6 +652,22 @@ public class CloudSave : MonoBehaviour
         + "/databases/(default)/documents/users/" + Uri.EscapeDataString(uid) + "/gameSaves";
 
     private static string DocumentUrl(string uid, string key) => CollectionUrl(uid) + "/" + Uri.EscapeDataString(key);
+
+    /// <summary>Sends a backend health event for one Firestore REST call. Never throws.</summary>
+    private static void ReportBackendHealth(string op, UnityWebRequest req, float startedAt)
+    {
+        try
+        {
+            HealthReporter.BackendCall(
+                op,
+                req.result == UnityWebRequest.Result.Success,
+                Mathf.RoundToInt((Time.realtimeSinceStartup - startedAt) * 1000f),
+                req.responseCode); // 0 when there was no response (offline, timeout)
+        }
+        catch (Exception)
+        {
+        }
+    }
 
     private static string ShortError(UnityWebRequest req)
     {

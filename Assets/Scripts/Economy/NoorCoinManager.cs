@@ -161,7 +161,7 @@ public class NoorCoinManager : MonoBehaviour
         
         // --- FLUTTER COMMUNICATION ---
         // Notify Flutter so it can deduct from Firebase
-        SendCoinUpdateToFlutter(-amount);
+        SendCoinUpdateToFlutter(-amount, out _);
 
         return true;
     }
@@ -195,8 +195,10 @@ public class NoorCoinManager : MonoBehaviour
         Debug.Log($"[NoorCoinManager] Earned {amount} Noor Coins. New balance: {_balance}");
         
         // --- FLUTTER COMMUNICATION ---
-        // Notify Flutter so it can add to Firebase
-        SendCoinUpdateToFlutter(amount);
+        // Notify Flutter so it can add to Firebase. Flutter does not acknowledge this message, so the
+        // health event's `ok` means "handed to Flutter", not "saved in Firebase".
+        bool handedOff = SendCoinUpdateToFlutter(amount, out string sendError);
+        HealthReporter.RewardGranted(source, amount, handedOff, sendError);
     }
 
     /// <summary>
@@ -265,14 +267,28 @@ public class NoorCoinManager : MonoBehaviour
     /// Sends a message back to Flutter indicating a change in the coin balance.
     /// amountChange is positive for earning, negative for spending.
     /// </summary>
-    private void SendCoinUpdateToFlutter(int amountChange)
+    /// <returns>True if the message was handed to the Flutter plugin without an exception.</returns>
+    private bool SendCoinUpdateToFlutter(int amountChange, out string error)
     {
         string message = $"CoinUpdate:{amountChange}";
-        
-        // flutter_embed_unity
-        SendToFlutter.Send(message);
-        
+
+        try
+        {
+            // flutter_embed_unity
+            SendToFlutter.Send(message);
+        }
+        catch (Exception e)
+        {
+            // The local balance has already changed; a native bridge failure must not also abort the
+            // caller (and with it the toast/SFX/analytics that follow).
+            error = "send_" + e.GetType().Name;
+            Debug.LogError($"[NoorCoinManager] Could not send {message} to Flutter: {e.Message}");
+            return false;
+        }
+
+        error = null;
         Debug.Log($"[NoorCoinManager] Sent to Flutter: {message}");
+        return true;
     }
 
     // ─── Internal Helpers ─────────────────────────────────────────────────────

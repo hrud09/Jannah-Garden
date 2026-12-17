@@ -89,14 +89,17 @@ public static class AddressableItemLoader
 
         _waiters[key] = new List<Action<GameObject>> { onLoaded };
 
+        float startedAt = Time.realtimeSinceStartup;
         AsyncOperationHandle<GameObject> handle = Addressables.LoadAssetAsync<GameObject>(key);
         _inFlight[key] = handle;
-        handle.Completed += op => OnLoadCompleted(key, op);
+        handle.Completed += op => OnLoadCompleted(key, op, startedAt);
     }
 
-    private static void OnLoadCompleted(string key, AsyncOperationHandle<GameObject> handle)
+    private static void OnLoadCompleted(string key, AsyncOperationHandle<GameObject> handle, float startedAt)
     {
         GameObject result = handle.Status == AsyncOperationStatus.Succeeded ? handle.Result : null;
+
+        ReportLoadHealth(key, handle, result, startedAt);
 
         _inFlight.Remove(key);
 
@@ -119,6 +122,35 @@ public static class AddressableItemLoader
             {
                 callback?.Invoke(result);
             }
+        }
+    }
+
+    /// <summary>
+    /// Sends an asset_load health event (failures, downloads, and loads over 1 s — HealthReporter
+    /// applies that filter). Must run before a failed handle is released: the download status is read
+    /// from it. Named by the prefab's name, falling back to its GUID — never the bundle URL.
+    /// </summary>
+    private static void ReportLoadHealth(string key, AsyncOperationHandle<GameObject> handle, GameObject result, float startedAt)
+    {
+        try
+        {
+            int ms = Mathf.RoundToInt((Time.realtimeSinceStartup - startedAt) * 1000f);
+
+            // TotalBytes counts only bundles that were not already in the local cache, so 0 = cache hit.
+            long bytes = handle.IsValid() ? handle.GetDownloadStatus().TotalBytes : 0;
+
+            FlutterIntegration.HealthReporter.AssetLoaded(
+                FlutterIntegration.HealthReporter.Kind.Addressable,
+                result != null ? result.name : key,
+                result != null,
+                ms,
+                fromCache: bytes == 0,
+                bytes: bytes,
+                err: result != null ? null : (handle.OperationException?.GetType().Name ?? "failed"));
+        }
+        catch (Exception)
+        {
+            // Telemetry must never affect loading.
         }
     }
 

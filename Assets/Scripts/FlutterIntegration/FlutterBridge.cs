@@ -182,6 +182,7 @@ namespace FlutterIntegration
                 Debug.Log($"[FlutterBridge] Handshake ({reason}) attempt {attempt}/{HandshakeMaxAttempts} — announcing {FlutterCommands.UnityReady} and requesting the Noor Coin balance.");
 
                 SendMessageToFlutterApp(FlutterCommands.UnityReady, new EmptyPayload());
+                HealthReporter.NotifyUnityReadySent();
                 SendMessageToFlutterApp(FlutterCommands.RequestCoinBalance, new EmptyPayload());
 
                 // Asked here as well as from LevelPlayAdService: whichever of the two comes up first gets
@@ -211,6 +212,9 @@ namespace FlutterIntegration
         /// <param name="jsonMessage">A JSON <see cref="FlutterMessage"/> whose `data` is a JSON *string*.</param>
         public void ReceiveMessageFromFlutter(string jsonMessage)
         {
+            // Flutter is listening: queued health events can go now (once UNITY_READY is out too).
+            HealthReporter.NotifyFlutterHeard();
+
             // Login tokens are credentials — keep them out of the device log.
             if (jsonMessage != null && jsonMessage.Contains(FlutterCommands.UpdateAuthToken))
                 Debug.Log($"[FlutterBridge] Received {FlutterCommands.UpdateAuthToken} ({jsonMessage.Length} chars).");

@@ -195,6 +195,12 @@ public class FellowProfileObject : MonoBehaviour
 
             if (request.result != UnityWebRequest.Result.Success)
             {
+                // Health: once per session (HealthReporter throttles), and never with the URL.
+                FlutterIntegration.HealthReporter.Error(
+                    UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
+                    FlutterIntegration.HealthReporter.LoadError.Image,
+                    "FellowProfileObject.DownloadAvatar");
+
                 Debug.LogWarning(
                     $"[FellowProfileObject] Failed to download avatar '{url}': {request.error}. Keeping the default avatar.",
                     this);
