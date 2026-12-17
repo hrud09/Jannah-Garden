@@ -1,0 +1,21 @@
+{
+  "materials": [
+    {
+      "material_name": "Base_low_material_0_0",
+      "fbx_material": "Base_low_material_0_0_Baked",
+      "base_color": "Base_low_material_0_0_BaseColor.png",
+      "normal": "Base_low_material_0_0_Normal.png",
+      "metallic_smoothness": "Base_low_material_0_0_MetallicSmoothness.png",
+      "ao": "Base_low_material_0_0_AO.png",
+      "has_alpha": false,
+      "alpha_cutoff": 0.5,
+      "double_sided": false
+    }
+  ],
+  "version": 2,
+  "name": "Base_low_material_0_0",
+  "fbx": "Base_low_material_0_0.fbx",
+  "fbx_materials": [
+    "Base_low_material_0_0_Baked"
+  ]
+}
