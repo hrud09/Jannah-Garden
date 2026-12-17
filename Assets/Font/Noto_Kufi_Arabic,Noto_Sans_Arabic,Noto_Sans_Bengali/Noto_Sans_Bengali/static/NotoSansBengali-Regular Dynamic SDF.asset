@@ -158016,6 +158016,70 @@ MonoBehaviour:
       m_MarkPositionAdjustment:
         m_XPositionAdjustment: 3.7800002
         m_YPositionAdjustment: 18.990002
+    - m_BaseGlyphID: 89
+      m_BaseGlyphAnchorPoint:
+        m_XCoordinate: 26.640001
+        m_YCoordinate: 55.980003
+      m_MarkGlyphID: 107
+      m_MarkPositionAdjustment:
+        m_XPositionAdjustment: 0
+        m_YPositionAdjustment: 27.990002
+    - m_BaseGlyphID: 89
+      m_BaseGlyphAnchorPoint:
+        m_XCoordinate: 26.640001
+        m_YCoordinate: 55.980003
+      m_MarkGlyphID: 108
+      m_MarkPositionAdjustment:
+        m_XPositionAdjustment: 0
+        m_YPositionAdjustment: 64.26
+    - m_BaseGlyphID: 89
+      m_BaseGlyphAnchorPoint:
+        m_XCoordinate: 26.640001
+        m_YCoordinate: 55.980003
+      m_MarkGlyphID: 109
+      m_MarkPositionAdjustment:
+        m_XPositionAdjustment: 0
+        m_YPositionAdjustment: 29.52
+    - m_BaseGlyphID: 89
+      m_BaseGlyphAnchorPoint:
+        m_XCoordinate: 26.640001
+        m_YCoordinate: 55.980003
+      m_MarkGlyphID: 110
+      m_MarkPositionAdjustment:
+        m_XPositionAdjustment: 0
+        m_YPositionAdjustment: 38.43
+    - m_BaseGlyphID: 89
+      m_BaseGlyphAnchorPoint:
+        m_XCoordinate: 26.640001
+        m_YCoordinate: 55.980003
+      m_MarkGlyphID: 111
+      m_MarkPositionAdjustment:
+        m_XPositionAdjustment: 0
+        m_YPositionAdjustment: 84.420006
+    - m_BaseGlyphID: 89
+      m_BaseGlyphAnchorPoint:
+        m_XCoordinate: 26.640001
+        m_YCoordinate: 55.980003
+      m_MarkGlyphID: 112
+      m_MarkPositionAdjustment:
+        m_XPositionAdjustment: 0.09
+        m_YPositionAdjustment: 82.98
+    - m_BaseGlyphID: 89
+      m_BaseGlyphAnchorPoint:
+        m_XCoordinate: 26.640001
+        m_YCoordinate: 55.980003
+      m_MarkGlyphID: 113
+      m_MarkPositionAdjustment:
+        m_XPositionAdjustment: 0.09
+        m_YPositionAdjustment: 84.420006
+    - m_BaseGlyphID: 89
+      m_BaseGlyphAnchorPoint:
+        m_XCoordinate: 26.640001
+        m_YCoordinate: 55.980003
+      m_MarkGlyphID: 116
+      m_MarkPositionAdjustment:
+        m_XPositionAdjustment: 0.09
+        m_YPositionAdjustment: 84.420006
     m_MarkToMarkAdjustmentRecords:
     - m_BaseMarkGlyphID: 316
       m_BaseMarkGlyphAnchorPoint:
