@@ -38,6 +38,16 @@ Shader "Jannah/Environment/Lake Water"
         _DetailFadeDistance ("Ripple Fade Distance", Float) = 80
         _RefractionStrength ("Lakebed Wobble", Range(0, 0.06)) = 0.018
 
+        [Header(Underwater View)]
+        // How much of what is under the surface (fish, lakebed) shows through the band colour.
+        _Clarity ("Underwater Clarity", Range(0, 1)) = 0.55
+        // Screen-space blur of the refracted view, growing with depth (UV units at deep band).
+        _UnderwaterBlur ("Underwater Blur", Range(0, 0.02)) = 0.006
+        // Extra refraction wobble in deep water, so things below sway as if seen through moving water.
+        _DeepWobble ("Deep Water Wobble", Range(0, 0.06)) = 0.022
+        // How strongly the water absorbs colour from what is under it (deeper = bluer, darker).
+        _Absorption ("Colour Absorption", Range(0, 1)) = 0.7
+
         [Header(Stylised Light)]
         _SkyColor ("Sky Reflection Colour", Color) = (0.75, 0.92, 1, 1)
         // Blend of flat sky colour (0) vs real reflection probe (1).
@@ -126,6 +136,10 @@ Shader "Jannah/Environment/Lake Water"
                 float4 _FlowB;
                 float _DetailFadeDistance;
                 half _RefractionStrength;
+                half _Clarity;
+                half _UnderwaterBlur;
+                half _DeepWobble;
+                half _Absorption;
                 half4 _SkyColor;
                 half _ProbeReflection;
                 half _FresnelPower;
@@ -230,8 +244,19 @@ Shader "Jannah/Environment/Lake Water"
 
                 // ---- See-through lakebed ----------------------------------------------------
                 float2 screenUV = i.screenPos.xy / i.screenPos.w;
-                half wobble = _RefractionStrength * saturate(depth * 2.0) * saturate(1.0 - camDist / 120.0);
-                half3 bed = SampleSceneColor(screenUV + slope * wobble);
+                half distFade = saturate(1.0 - camDist / 120.0);
+                half depth01 = saturate(depth / max(_DeepDepth, 0.01));
+                half wobble = (_RefractionStrength * saturate(depth * 2.0) + _DeepWobble * depth01) * distFade;
+                float2 refrUV = screenUV + slope * wobble;
+                // Soft, slightly out-of-focus view of what is under the surface: a 5-tap blur whose
+                // radius grows with depth and shrinks with camera distance (keeps far water crisp).
+                float blur = _UnderwaterBlur * depth01 * distFade;
+                float2 bo = float2(blur, blur * _ScreenParams.x / _ScreenParams.y);
+                half3 bed = SampleSceneColor(refrUV) * 0.4
+                          + SampleSceneColor(refrUV + float2( bo.x,  bo.y * 0.5)) * 0.15
+                          + SampleSceneColor(refrUV + float2(-bo.x * 0.5,  bo.y)) * 0.15
+                          + SampleSceneColor(refrUV + float2(-bo.x, -bo.y * 0.5)) * 0.15
+                          + SampleSceneColor(refrUV + float2( bo.x * 0.5, -bo.y)) * 0.15;
 
             #if defined(_LAKE_CAUSTICS)
                 // Wobble the caustic lookup by the ripples so the cells shimmer, then fade them
@@ -250,7 +275,11 @@ Shader "Jannah/Environment/Lake Water"
                 band = lerp(band, _DeepColor, toDeep);
                 // Tint what is seen through the water by the band colour, then lay the band's own
                 // colour over it by its opacity.
-                half3 col = lerp(bed * lerp(1.0.xxx, band.rgb, 0.6), band.rgb, band.a);
+                // Water eats colour with depth: desaturate, then absorb towards the band colour.
+                half bedGrey = dot(bed, half3(0.299, 0.587, 0.114));
+                bed = lerp(bed, bedGrey.xxx, 0.35 * depth01);
+                half3 absorbed = bed * lerp(1.0.xxx, band.rgb, lerp(0.4, 0.9, depth01) * _Absorption);
+                half3 col = lerp(absorbed, band.rgb, band.a * (1.0 - _Clarity));
 
                 // ---- Stylised reflection ----------------------------------------------------
                 half NdotV = saturate(dot(N, V));

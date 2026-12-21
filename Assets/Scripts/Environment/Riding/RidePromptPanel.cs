@@ -98,6 +98,7 @@ public class RidePromptPanel : MonoBehaviour
 
         SetText(primaryLabel, primary);
         if (primaryAdIcon != null) primaryAdIcon.SetActive(primaryIsAd);
+        AlignAdIcon(primaryIsAd);
 
         bool hasSecondary = !string.IsNullOrEmpty(secondary);
         if (secondaryButton != null) secondaryButton.gameObject.SetActive(hasSecondary);
@@ -124,6 +125,42 @@ public class RidePromptPanel : MonoBehaviour
         GameSfx.Play(SoundEffect.PanelClose);
         SetVisible(false, animate: true);
         action?.Invoke();
+    }
+
+    private bool _labelRestCaptured;
+    private Vector2 _labelRestMin, _labelRestMax;
+
+    /// <summary>
+    /// With the ad icon showing, the label is centred in the space to the icon's right (not across the
+    /// whole button, where a long label ran into the icon) and the icon sits on the label's centre line.
+    /// </summary>
+    private void AlignAdIcon(bool showIcon)
+    {
+        if (primaryLabel == null) return;
+        RectTransform label = primaryLabel.rectTransform;
+        if (!_labelRestCaptured)
+        {
+            _labelRestMin = label.offsetMin;
+            _labelRestMax = label.offsetMax;
+            _labelRestCaptured = true;
+        }
+
+        if (!showIcon || primaryAdIcon == null)
+        {
+            label.offsetMin = _labelRestMin;
+            label.offsetMax = _labelRestMax;
+            return;
+        }
+
+        var icon = (RectTransform)primaryAdIcon.transform;
+        const float edge = 26f, gap = 10f;
+        float iconW = icon.rect.width;
+        float centreY = (_labelRestMin.y + _labelRestMax.y) * 0.5f;
+        icon.anchorMin = icon.anchorMax = new Vector2(0f, 0.5f);
+        icon.pivot = new Vector2(0.5f, 0.5f);
+        icon.anchoredPosition = new Vector2(edge + iconW * 0.5f, centreY);
+        label.offsetMin = new Vector2(edge + iconW + gap, _labelRestMin.y);
+        label.offsetMax = new Vector2(-edge, _labelRestMax.y);
     }
 
     private static void SetText(TMP_Text text, string value)

@@ -573,9 +573,13 @@ public class TravelHudMode : MonoBehaviour
         bool dhikr = InDhikrZone;
         _bannerMode = dhikr ? 1 : 0;
 
-        string key = dhikr ? "dhikr_zone.banner" : "auto_travel.banner";
-        string text = RideFeatures.Loc(key);
-        if (text == key) text = dhikr ? "Dhikr Zone 1" : "AUTO TRAVELING...";
+        string text;
+        if (dhikr) text = CloudIslandTravel.ZoneName;
+        else
+        {
+            text = RideFeatures.Loc("auto_travel.banner");
+            if (text == "auto_travel.banner") text = "AUTO TRAVELING...";
+        }
 
         // The zone title has no broadcast icon: the label is centred across the plate instead.
         if (_bannerIcon != null) _bannerIcon.gameObject.SetActive(!dhikr);

@@ -1421,6 +1421,38 @@
             "value": "منطقة الذكر 1"
         },
         {
+            "key": "dhikr_zone2.banner",
+            "value": "منطقة الذكر 2"
+        },
+        {
+            "key": "dhikr_zone.choose_title",
+            "value": "مناطق الذكر"
+        },
+        {
+            "key": "dhikr_zone.choose_body",
+            "value": "شاهد إعلانًا لتطير بحصانك المجنّح إلى منطقة ذكر. إلى أين تريد الذهاب؟"
+        },
+        {
+            "key": "dhikr_zone.choose_subtitle",
+            "value": "اختر منطقة. شاهد إعلانًا لتطير بحصانك المجنّح إليها."
+        },
+        {
+            "key": "dhikr_zone.fly_button",
+            "value": "طِر إلى هنا"
+        },
+        {
+            "key": "dhikr_zone.coming_soon",
+            "value": "قريبًا"
+        },
+        {
+            "key": "dhikr_zone.zone1_blurb",
+            "value": "جزر سحابية عائمة بأشجار مزهرة وجسور حبال وشلالات."
+        },
+        {
+            "key": "dhikr_zone.zone2_blurb",
+            "value": "وادٍ خفي من بساتين الرمان والأزهار وجدول متعرّج."
+        },
+        {
             "key": "auto_travel.no_route",
             "value": "لم يتم العثور على طريق من هنا."
         },
@@ -2218,7 +2250,7 @@
         },
         {
             "key": "interaction.cloud_island_button",
-            "value": "منطقة الذكر 1"
+            "value": "مناطق الذكر"
         },
         {
             "key": "treasurebox.card.progress_format",

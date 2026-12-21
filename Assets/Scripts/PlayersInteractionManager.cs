@@ -304,41 +304,31 @@ public class PlayersInteractionManager : MonoBehaviour
             return;
         }
 
-        GrazingAnimal animal = rider.Mount;
-
-        void StartCloudFlight()
+        void StartCloudFlight(CloudIslandTravel.Zone zone)
         {
             if (rider == null || !rider.IsRiding) return;
-            if (cloudTravel.FlyToCloud(rider))
-                RideFeatures.Toast(LocalizationManager.Tr("dhikr_zone.flying_toast", "Flying to {0}!", CloudIslandTravel.ZoneName), ToastTone.Success);
+            string name = CloudIslandTravel.NameOf(zone);
+            if (cloudTravel.FlyToCloud(rider, zone))
+                RideFeatures.Toast(LocalizationManager.Tr("dhikr_zone.flying_toast", "Flying to {0}!", name), ToastTone.Success);
             else
-                RideFeatures.Toast(LocalizationManager.Tr("dhikr_zone.not_found_toast", "Could not find {0}.", CloudIslandTravel.ZoneName), ToastTone.Warning);
+                RideFeatures.Toast(LocalizationManager.Tr("dhikr_zone.not_found_toast", "Could not find {0}.", name), ToastTone.Warning);
         }
 
-        RidePromptPanel panel = RidePromptPanel.Instance;
-        if (panel == null)
+        void WatchAdThenFly(CloudIslandTravel.Zone zone) => RideAdGate.ShowAd(earned =>
         {
-            RideAdGate.ShowAd(earned =>
-            {
-                if (earned) StartCloudFlight();
-                else RideFeatures.Toast(RideFeatures.Loc("ride.ad_failed"), ToastTone.Warning);
-            });
+            if (earned) StartCloudFlight(zone);
+            else RideFeatures.Toast(RideFeatures.Loc("ride.ad_failed"), ToastTone.Warning);
+        });
+
+        // One card per zone (DhikrZoneCatalog); each card's button watches an ad, then flies there.
+        DhikrZonePickerPanel picker = DhikrZonePickerPanel.Instance;
+        if (picker != null)
+        {
+            picker.Show(WatchAdThenFly);
             return;
         }
 
-        panel.Show(
-            CloudIslandTravel.ZoneName,
-            LocalizationManager.Tr("dhikr_zone.ad_prompt_body", "Watch an ad to fly your Pegasus up to {0}!", CloudIslandTravel.ZoneName),
-            LocalizationManager.Tr("dhikr_zone.ad_prompt_note", "Land and walk around freely. Ride your Pegasus to return to Jannah Garden."),
-            RideFeatures.Instance != null ? RideFeatures.Instance.IconFor(animal) : null,
-            RideFeatures.Loc("ride.watch_ad"), true,
-            () => RideAdGate.ShowAd(earned =>
-            {
-                if (earned) StartCloudFlight();
-                else RideFeatures.Toast(RideFeatures.Loc("ride.ad_failed"), ToastTone.Warning);
-            }),
-            null, null,
-            null);
+        WatchAdThenFly(CloudIslandTravel.Zone.Zone1);
     }
 
     // ─── Riding ───────────────────────────────────────────────────────────────

@@ -1,23 +1,14 @@
 // Fish swimming under the lake surface.
 //
-// The lake (Jannah/Environment/Lake Water) is a transparent surface that colours the water by a BAKED
-// depth map, not by what is actually under it: over the deep middle it lays its band colour on at ~78%
-// opacity. An ordinary opaque fish is drawn before the water, ends up in the opaque texture the lake
-// refracts, and gets buried under that band colour, so it is close to invisible.
+// The fish are drawn as ordinary opaque geometry BEFORE the lake (Jannah/Environment/Lake Water), so
+// they end up in the opaque texture the lake refracts. The lake then gives the natural "seen through
+// water" look: a blurred, rippling refraction that loses colour and turns bluer with depth, with the
+// surface's reflection hiding them at low viewing angles.
 //
-// This shader draws the fish just after the lake instead and does the "under water" look itself, from
-// the fish's own depth below the surface:
-//   * the fish loses colour and is tinted towards the water colour, more the deeper it swims;
-//   * it is laid over the already-drawn water with an alpha that drops with depth, and drops further
-//     at low viewing angles where the surface mostly reflects, so the water's ripples, glints and band
-//     colour still read on top of it;
-//   * its outline sways with a slow refraction wobble, as if seen through the moving surface;
-//   * a soft caustic shimmer plays over its back.
-// When the main camera itself is under the water (UnderwaterEffect sets _UnderwaterWeight) the tint and
-// fade are dropped: the water fog the effect swaps in does that job from the inside.
-//
-// No depth texture is used (mobile has none). A depth-only pass runs first so the fish's own fins and body
-// sort correctly against each other despite the alpha blend.
+// This shader only adds a light touch of its own: wrapped lighting, a caustic shimmer on the back,
+// a little desaturation/tint by depth, and a small vertex sway. When the camera is submerged
+// (UnderwaterEffect sets _UnderwaterWeight) the tint and sway are dropped: the underwater fog
+// does that job. The opacity/fresnel properties are kept for material compatibility.
 Shader "Jannah/Environment/Pond Fish"
 {
     Properties
@@ -55,9 +46,10 @@ Shader "Jannah/Environment/Pond Fish"
     {
         Tags
         {
-            "RenderType" = "Transparent"
-            // Lake Water is Transparent-10: draw straight after it.
-            "Queue" = "Transparent-5"
+            "RenderType" = "Opaque"
+            // Drawn with the opaques, BEFORE the lake, so the fish land in the opaque texture and the
+            // Lake Water shader shows them through its blurred, wobbling, depth-tinted refraction.
+            "Queue" = "Geometry+10"
             "RenderPipeline" = "UniversalPipeline"
             "IgnoreProjector" = "True"
         }
@@ -103,45 +95,16 @@ Shader "Jannah/Environment/Pond Fish"
             float t = _Time.y * _WobbleSpeed;
             float2 w = float2(sin(q.y * 1.7 + t) + 0.5 * sin(q.x * 2.9 - t * 1.3),
                               sin(q.x * 1.9 - t * 0.9) + 0.5 * sin(q.y * 2.3 + t * 1.6));
-            positionWS.xz += w * (_WobbleAmount / 1.5) * above;
+            positionWS.xz += w * (_WobbleAmount / 1.5) * above * 0.3;
             return positionWS;
         }
         ENDHLSL
-
-        // Depth only, so the colour pass below keeps just the nearest surface of each fish.
-        Pass
-        {
-            Name "FishDepth"
-            Tags { "LightMode" = "SRPDefaultUnlit" }
-            ZWrite On
-            ZTest LEqual
-            ColorMask 0
-            Cull Back
-
-            HLSLPROGRAM
-            #pragma vertex vertDepth
-            #pragma fragment fragDepth
-
-            struct A { float4 positionOS : POSITION; };
-            struct V { float4 positionCS : SV_POSITION; };
-
-            V vertDepth(A v)
-            {
-                V o;
-                o.positionCS = TransformWorldToHClip(RefractionWobble(TransformObjectToWorld(v.positionOS.xyz)));
-                return o;
-            }
-
-            half4 fragDepth(V i) : SV_Target { return 0; }
-            ENDHLSL
-        }
 
         Pass
         {
             Name "PondFish"
             Tags { "LightMode" = "UniversalForward" }
-            Blend SrcAlpha OneMinusSrcAlpha
-            ZWrite Off
+            ZWrite On
             ZTest LEqual
             Cull Back
 
@@ -199,7 +162,9 @@ Shader "Jannah/Environment/Pond Fish"
                 half3 col = albedo.rgb * light;
 
                 // ---- Water between the fish and the surface --------------------------------------
-                half above = 1.0 - _UnderwaterWeight;
+                // Above water the lake surface now tints, blurs and absorbs the fish itself, so only a
+                // light touch of the water look is baked in here (keeps the fish readable under it).
+                half above = (1.0 - _UnderwaterWeight) * 0.4;
                 half depth01 = saturate((_WaterLevel - i.positionWS.y) / max(_TintDepth, 0.01));
                 // Water swallows colour first: wash the fish out towards its own brightness...
                 half grey = dot(col, half3(0.299, 0.587, 0.114));
@@ -208,16 +173,10 @@ Shader "Jannah/Environment/Pond Fish"
                 half3 water = lerp(_ShallowWater.rgb, _DeepWater.rgb, depth01) * saturate(sun.color + SampleSH(half3(0, 1, 0)));
                 col = lerp(col, water, lerp(_MinTint, _MaxTint, depth01) * above);
 
-                // Opacity: drops with depth, and again at low viewing angles where the surface
-                // mostly reflects the sky.
-                float3 V = normalize(_WorldSpaceCameraPos - i.positionWS);
-                half fresnel = pow(1.0 - saturate(abs(V.y)), _FresnelPower);
-                half alpha = lerp(_SurfaceAlpha, _DeepAlpha, depth01) * (1.0 - fresnel * _FresnelFade);
-                alpha = lerp(1.0, alpha, above) * albedo.a;
 
                 // Under water the fog is the water itself: let it apply in full.
                 col = lerp(col, MixFog(col, i.fogFactor), lerp(_FogInfluence, 1.0, _UnderwaterWeight));
-                return half4(col, alpha);
+                return half4(col, 1.0);
             }
             ENDHLSL
         }

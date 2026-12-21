@@ -1421,6 +1421,38 @@
             "value": "যিকির জোন ১"
         },
         {
+            "key": "dhikr_zone2.banner",
+            "value": "যিকির জোন ২"
+        },
+        {
+            "key": "dhikr_zone.choose_title",
+            "value": "যিকির জোন"
+        },
+        {
+            "key": "dhikr_zone.choose_body",
+            "value": "বিজ্ঞাপন দেখে আপনার পেগাসাসে চড়ে একটি যিকির জোনে উড়ে যান। কোথায় যেতে চান?"
+        },
+        {
+            "key": "dhikr_zone.choose_subtitle",
+            "value": "একটি জোন বেছে নিন। বিজ্ঞাপন দেখে আপনার পেগাসাসে চড়ে সেখানে উড়ে যান।"
+        },
+        {
+            "key": "dhikr_zone.fly_button",
+            "value": "এখানে উড়ুন"
+        },
+        {
+            "key": "dhikr_zone.coming_soon",
+            "value": "শীঘ্রই আসছে"
+        },
+        {
+            "key": "dhikr_zone.zone1_blurb",
+            "value": "ফুলের গাছ, দড়ির সেতু আর ঝর্ণায় ভরা ভাসমান মেঘের দ্বীপ।"
+        },
+        {
+            "key": "dhikr_zone.zone2_blurb",
+            "value": "ডালিম, ফুল আর আঁকাবাঁকা ঝর্ণাধারায় ভরা এক লুকানো বাগানের উপত্যকা।"
+        },
+        {
             "key": "auto_travel.no_route",
             "value": "এখান থেকে কোনো পথ পাওয়া যায়নি।"
         },
@@ -2218,7 +2250,7 @@
         },
         {
             "key": "interaction.cloud_island_button",
-            "value": "যিকির জোন ১"
+            "value": "যিকির জোন"
         },
         {
             "key": "treasurebox.card.progress_format",

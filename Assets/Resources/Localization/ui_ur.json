@@ -1421,6 +1421,38 @@
             "value": "ذکر زون 1"
         },
         {
+            "key": "dhikr_zone2.banner",
+            "value": "ذکر زون 2"
+        },
+        {
+            "key": "dhikr_zone.choose_title",
+            "value": "ذکر زونز"
+        },
+        {
+            "key": "dhikr_zone.choose_body",
+            "value": "اپنے پیگاسس پر ذکر زون تک اڑنے کے لیے اشتہار دیکھیں۔ آپ کہاں جانا چاہیں گے؟"
+        },
+        {
+            "key": "dhikr_zone.choose_subtitle",
+            "value": "ایک زون منتخب کریں۔ اپنے پیگاسس پر وہاں اڑنے کے لیے اشتہار دیکھیں۔"
+        },
+        {
+            "key": "dhikr_zone.fly_button",
+            "value": "یہاں اڑیں"
+        },
+        {
+            "key": "dhikr_zone.coming_soon",
+            "value": "جلد آ رہا ہے"
+        },
+        {
+            "key": "dhikr_zone.zone1_blurb",
+            "value": "پھولدار درختوں، رسی کے پلوں اور آبشاروں والے تیرتے بادلوں کے جزیرے۔"
+        },
+        {
+            "key": "dhikr_zone.zone2_blurb",
+            "value": "انار، پھولوں اور بل کھاتی ندی والی ایک پوشیدہ باغ کی وادی۔"
+        },
+        {
             "key": "auto_travel.no_route",
             "value": "یہاں سے کوئی راستہ نہیں ملا۔"
         },
@@ -2218,7 +2250,7 @@
         },
         {
             "key": "interaction.cloud_island_button",
-            "value": "ذکر زون 1"
+            "value": "ذکر زونز"
         },
         {
             "key": "treasurebox.card.progress_format",

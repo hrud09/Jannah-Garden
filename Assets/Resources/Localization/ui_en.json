@@ -777,6 +777,38 @@
             "value": "Dhikr Zone 1"
         },
         {
+            "key": "dhikr_zone2.banner",
+            "value": "Dhikr Zone 2"
+        },
+        {
+            "key": "dhikr_zone.choose_title",
+            "value": "Dhikr Zones"
+        },
+        {
+            "key": "dhikr_zone.choose_body",
+            "value": "Watch an ad to fly your Pegasus to a Dhikr zone. Where would you like to go?"
+        },
+        {
+            "key": "dhikr_zone.choose_subtitle",
+            "value": "Choose a zone. Watch an ad to fly your Pegasus there."
+        },
+        {
+            "key": "dhikr_zone.fly_button",
+            "value": "Fly here"
+        },
+        {
+            "key": "dhikr_zone.coming_soon",
+            "value": "Coming soon"
+        },
+        {
+            "key": "dhikr_zone.zone1_blurb",
+            "value": "Floating cloud islands with blossom trees, rope bridges and waterfalls."
+        },
+        {
+            "key": "dhikr_zone.zone2_blurb",
+            "value": "A hidden orchard valley of pomegranates, blossoms and a winding stream."
+        },
+        {
             "key": "auto_travel.no_route",
             "value": "No route found from here."
         },
@@ -1506,7 +1538,7 @@
         },
         {
             "key": "interaction.cloud_island_button",
-            "value": "Dhikr Zone 1"
+            "value": "Dhikr Zones"
         },
         {
             "key": "treasurebox.card.progress_format",
