@@ -316,6 +316,12 @@ namespace IdyllicFantasyNature
             float currentSpeed = _movementSpeed + _runMultiplier * runBlend;
             Vector3 totalVelocity = movement * currentSpeed;
 
+            if (_noStandPush.sqrMagnitude > 0.0001f)
+            {
+                totalVelocity += _noStandPush;
+                _noStandPush = Vector3.MoveTowards(_noStandPush, Vector3.zero, NoStandPushSpeed * 4f * Time.deltaTime);
+            }
+
             // gravity affects the controller on the y-axis
             _controllerVelocity.y += _gravity * Time.deltaTime;
             totalVelocity.y = _controllerVelocity.y;
@@ -542,6 +548,9 @@ namespace IdyllicFantasyNature
 
             // The player has to be able to stand on what they land on.
             if (Vector3.Angle(topHit.normal, Vector3.up) > characterController.slopeLimit) return false;
+
+            // Animals are never ledges: climbing used to put the player on a horse's back (QA v1.12.8 #12).
+            if (IsNoStandSurface(faceHit.collider) || IsNoStandSurface(topHit.collider)) return false;
 
             float rise = topHit.point.y - feetY;
             if (rise < minClimbHeight || rise > maxClimbHeight) return false;
@@ -997,8 +1006,40 @@ namespace IdyllicFantasyNature
             }
         }
 
+        /// <summary>Horizontal push-off applied while the player stands on an animal; decays each frame.</summary>
+        private Vector3 _noStandPush;
+
+        private const float NoStandPushSpeed = 3.5f;
+
+        private static readonly System.Collections.Generic.Dictionary<int, bool> NoStandCache =
+            new System.Collections.Generic.Dictionary<int, bool>();
+
+        /// <summary>
+        /// True for colliders the player must not stand on: any animal (wandering, placed or ridden).
+        /// Cached per collider since OnControllerColliderHit fires every frame while touching.
+        /// </summary>
+        private static bool IsNoStandSurface(Collider c)
+        {
+            if (c == null) return false;
+            int id = c.GetInstanceID();
+            if (NoStandCache.TryGetValue(id, out bool v)) return v;
+            v = c.GetComponentInParent<GrazingAnimal>() != null || c.GetComponentInParent<PlacedAnimal>() != null;
+            if (NoStandCache.Count > 4096) NoStandCache.Clear();
+            NoStandCache[id] = v;
+            return v;
+        }
+
         private void OnControllerColliderHit(ControllerColliderHit hit)
         {
+            // Landed on top of an animal (e.g. jumped onto a horse): slide the player off its back.
+            if (hit.normal.y > 0.5f && IsNoStandSurface(hit.collider))
+            {
+                Vector3 away = transform.position - hit.collider.bounds.center;
+                away.y = 0f;
+                if (away.sqrMagnitude < 0.0001f) away = -transform.forward;
+                _noStandPush = away.normalized * NoStandPushSpeed;
+            }
+
             // No boundary checks in Inspector Mode
             if (_isInspectorMode) return;
 

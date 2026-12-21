@@ -70,6 +70,18 @@ namespace IdyllicFantasyNature
             _xRotation = Mathf.Clamp(pitch > 180f ? pitch - 360f : pitch, -90f, 90f);
         }
 
+        /// <summary>
+        /// Ref-counted lock: while above zero the camera ignores look input. Taken by the placement
+        /// rotation slider so dragging it can't turn the view (QA v1.12.8 #9).
+        /// </summary>
+        public static int InputLocks { get; private set; }
+        public static void LockInput() => InputLocks++;
+        public static void UnlockInput() { if (InputLocks > 0) InputLocks--; }
+
+        // Fingers that went down on UI or in the joystick zone. They stay ignored until lifted, even
+        // after sliding off the control (a drag off the thin rotation slider used to turn the camera).
+        private readonly HashSet<int> _uiTouches = new HashSet<int>();
+
         private bool _isDraggingRotation = false;
         private int _activeTouchId = -1;
         private Vector2 _lastTouchPosition;
@@ -144,12 +156,19 @@ namespace IdyllicFantasyNature
                     Vector2 deltaPos = touch.delta.ReadValue();
                     bool isPressed = touch.press.isPressed || touch.isInProgress;
 
+                    if (phase == UnityEngine.InputSystem.TouchPhase.Ended || phase == UnityEngine.InputSystem.TouchPhase.Canceled || !isPressed)
+                        _uiTouches.Remove(fingerId);
+                    else if (phase == UnityEngine.InputSystem.TouchPhase.Began && fingerId != _activeTouchId
+                             && IsTouchOverBlockingUI(fingerId, touchPos))
+                        _uiTouches.Add(fingerId);
+
                     // If no touch is actively driving camera rotation, check if this touch can claim it
                     if (_activeTouchId == -1)
                     {
-                        if (isPressed && (phase == UnityEngine.InputSystem.TouchPhase.Began || phase == UnityEngine.InputSystem.TouchPhase.Moved))
+                        if (isPressed && (phase == UnityEngine.InputSystem.TouchPhase.Began || phase == UnityEngine.InputSystem.TouchPhase.Moved)
+                            && !_uiTouches.Contains(fingerId))
                         {
-                            if (!IsTouchOverBlockingUI(fingerId, touchPos))
+                            if (!IsTouchOverBlockingUI(fingerId, touch.startPosition.ReadValue()) && !IsTouchOverBlockingUI(fingerId, touchPos))
                             {
                                 _activeTouchId = fingerId;
                                 _isDraggingRotation = true;
@@ -236,9 +255,15 @@ namespace IdyllicFantasyNature
                     Touch touch = Input.GetTouch(i);
                     int fingerId = touch.fingerId;
 
+                    if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
+                        _uiTouches.Remove(fingerId);
+                    else if (touch.phase == TouchPhase.Began && fingerId != _activeTouchId
+                             && IsTouchOverBlockingUI(fingerId, touch.position))
+                        _uiTouches.Add(fingerId);
+
                     if (_activeTouchId == -1)
                     {
-                        if (touch.phase == TouchPhase.Began || touch.phase == TouchPhase.Moved)
+                        if ((touch.phase == TouchPhase.Began || touch.phase == TouchPhase.Moved) && !_uiTouches.Contains(fingerId))
                         {
                             if (!IsTouchOverBlockingUI(fingerId, touch.position))
                             {
@@ -306,6 +331,14 @@ namespace IdyllicFantasyNature
                 }
             }
 #endif
+
+            if (InputLocks > 0)
+            {
+                // Drop the drag outright so releasing the lock mid-gesture doesn't jump the view.
+                rotateX = rotateY = 0f;
+                _activeTouchId = -1;
+                _isDraggingRotation = false;
+            }
 
             HasLookInput = rotateX != 0f || rotateY != 0f;
 

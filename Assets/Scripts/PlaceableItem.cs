@@ -220,8 +220,35 @@ public class PlaceableItem : MonoBehaviour
         hasGridArea = true;
     }
 
+    /// <summary>
+    /// Multiplier on placed items' LOD transition heights. Below 1 keeps the detailed mesh until the item
+    /// is smaller on screen. Under the Mobile LOD bias (0.6) the authored 0.25 swapped LOD0 out once an
+    /// item filled less than ~42% of the screen height, so items looked low-poly from a moderate distance
+    /// (QA v1.12.8 #4). Applied per item so terrain and scenery keep the cheaper global bias.
+    /// </summary>
+    public const float LodTransitionScale = 0.4f;
+
+    // Pooled items are reused, so the scale must be applied exactly once per instance.
+    private bool _lodScaled;
+
+    private void ScaleLodTransitions()
+    {
+        if (_lodScaled) return;
+        _lodScaled = true;
+
+        foreach (LODGroup group in GetComponentsInChildren<LODGroup>(true))
+        {
+            LOD[] lods = group.GetLODs();
+            for (int i = 0; i < lods.Length; i++)
+                lods[i].screenRelativeTransitionHeight *= LodTransitionScale;
+            group.SetLODs(lods);
+        }
+    }
+
     private void Awake()
     {
+        ScaleLodTransitions();
+
         // Automatically add collider if not found
         if (GetComponent<Collider>() == null)
         {
@@ -278,6 +305,13 @@ public class PlaceableItem : MonoBehaviour
     {
         // Pooled objects come back with whatever state they left with — never with a stale outline.
         SetHighlight(false);
+
+        // Disabled during the "complete" pause: the coroutine dies with it, so finish the hide now.
+        if (_hideBoardRoutine != null)
+        {
+            _hideBoardRoutine = null;
+            if (!isTracking && timerHolder != null) timerHolder.SetActive(false);
+        }
 
         if (RuntimeEnvironmentGenerator.Instance != null && !RuntimeEnvironmentGenerator.Instance.IsDeactivatedByGenerator(gameObject))
         {
@@ -492,6 +526,14 @@ public class PlaceableItem : MonoBehaviour
                 }
             }
 
+            // Then take the board down, as a reload does for an already-grown item. It used to stay up
+            // with the name on it until the next launch (QA v1.12.8 #11).
+            if (timerHolder != null && timerHolder.activeInHierarchy)
+            {
+                if (_hideBoardRoutine != null) StopCoroutine(_hideBoardRoutine);
+                _hideBoardRoutine = StartCoroutine(HideBoardAfterDelay());
+            }
+
             OnFullyPlaced?.Invoke();
         }
         else
@@ -579,9 +621,30 @@ public class PlaceableItem : MonoBehaviour
     /// <summary>(Re)starts the drop-and-plant animation for <see cref="timerHolder"/>, activating it first
     /// if needed. Called every time tracking begins — a fresh placement or a relocate drop — so the
     /// signboard always slams into the ground rather than just popping into view.</summary>
+    /// <summary>How long a finished item's board shows its name before it is removed.</summary>
+    private const float CompletedBoardSeconds = 3f;
+
+    private Coroutine _hideBoardRoutine;
+
+    private System.Collections.IEnumerator HideBoardAfterDelay()
+    {
+        yield return new WaitForSeconds(CompletedBoardSeconds);
+        _hideBoardRoutine = null;
+        // A relocation or pooled reuse may have restarted the countdown meanwhile.
+        if (isTracking || timerHolder == null) yield break;
+        StopPlantingRoutine();
+        timerHolder.SetActive(false);
+    }
+
     private void PlantTimerHolder()
     {
         if (timerHolder == null) return;
+
+        if (_hideBoardRoutine != null)
+        {
+            StopCoroutine(_hideBoardRoutine);
+            _hideBoardRoutine = null;
+        }
 
         StopPlantingRoutine();
         timerHolder.SetActive(true);

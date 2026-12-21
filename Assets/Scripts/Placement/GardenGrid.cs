@@ -453,6 +453,15 @@ public class GardenGrid : MonoBehaviour
         var result = PlacementValidity.Valid;
 
         if (checkOccupancy && !(occupancyTest != null ? occupancyTest(area) : IsAreaFree(area))) result |= PlacementValidity.Occupied;
+
+        // Fixed structures (house, tents) aren't grid items, so the cell record can't see them (QA #5).
+        if (checkOccupancy && (result & PlacementValidity.Occupied) == 0)
+        {
+            Vector3 c = CellAreaCenter(area.min, area.size);
+            float w = area.width * cellSize, h = area.height * cellSize;
+            if (PlacementBlocker.OverlapsAny(new Rect(c.x - w * 0.5f, c.z - h * 0.5f, w, h)))
+                result |= PlacementValidity.Occupied;
+        }
         if (!IsInsideTerrain(area)) result |= PlacementValidity.OffTerrain;
         if (MaxSlopeOver(area) > maxSlopeDegrees) result |= PlacementValidity.TooSteep;
         if (!IsAreaUnlocked(area, ignoreAreaLocks)) result |= PlacementValidity.AreaLocked;

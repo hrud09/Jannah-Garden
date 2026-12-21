@@ -54,6 +54,13 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
     private const float CooldownSeconds = 4f;     // a render-scale change reallocates targets; let it settle
     private const float HitchSeconds = 0.25f;     // single long frames (GC, loading) are not sustained load
 
+    // 30 FPS cap (QA v1.12.8 #2, "FPS intermittently locked at 30"). It used to engage after 6 s of slow
+    // frames (often just loading / an ad returning / the garden rebuilding) and could only lift with
+    // <10 ms frame times, which the capped phones never reach, so it stuck for the whole session.
+    private const int VerySlowWindowsToCap = 5;   // 10 s of sustained slowness, not a hitch
+    private const float FirstProbeSeconds = 60f;  // then try 60 FPS again...
+    private const float MaxProbeSeconds = 480f;   // ...backing off to at most every 8 min if it keeps failing
+
     public int CurrentTier { get; private set; } = -1;
     public float MeasuredFps { get; private set; }
     public bool CappedTo30 { get; private set; }
@@ -63,6 +70,8 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
     private float warmupUntil;
     private float cooldownUntil;
     private int slowWindows, verySlowWindows, fastWindows;
+    private float probeAt;
+    private float probeInterval = FirstProbeSeconds;
 
     private readonly FrameTiming[] timings = new FrameTiming[1];
     private double gpuMsSum, cpuMsSum;
@@ -109,7 +118,9 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
 #endif
         // Re-probe one tier better than last session's result: a device that was throttling then may be cool now.
         int start = saved < 0 ? device : Mathf.Max(device, saved - 1);
-        CappedTo30 = PlayerPrefs.GetInt(PrefCap30, 0) == 1 && start == Tiers.Length - 1;
+        // The 30 cap is never carried into a new session: last session's thermal state says nothing about now.
+        CappedTo30 = false;
+        PlayerPrefs.DeleteKey(PrefCap30);
 
         SetTier(start, save: false);
         ResetWindow(WarmupSeconds);
@@ -133,6 +144,25 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
     private void OnApplicationPause(bool paused)
     {
         if (!paused) ResetWindow(WarmupSeconds * 0.5f);
+    }
+
+    // Full-screen ads take focus without always pausing the player; their return is a burst of hitches.
+    private void OnApplicationFocus(bool focused)
+    {
+        if (focused) ResetWindow(WarmupSeconds * 0.5f);
+    }
+
+    /// <summary>
+    /// Known heavy moments whose frame rate says nothing about steady gameplay: the loading screen, the
+    /// garden rebuilding from a save, a house ad on screen.
+    /// </summary>
+    private static bool IsTransientLoad()
+    {
+        LoadingScreenManager loading = LoadingScreenManager.Instance;
+        if (loading != null && loading.IsLoading) return true;
+        ItemPlacementManager placement = ItemPlacementManager.Instance;
+        if (placement != null && placement.IsRebuildingGarden) return true;
+        return HouseAdPresenter.IsShowing;
     }
 
     /// <summary>
@@ -170,6 +200,24 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
         if (!AdaptInEditor) return;
 #endif
         float now = Time.unscaledTime;
+
+        // While capped, periodically give 60 another try; EvaluateWindow re-caps if it still can't hold.
+        if (CappedTo30 && now >= probeAt)
+        {
+            Debug.Log($"[AdaptivePerformance] Probing 60 FPS again after {probeInterval:0}s at 30.");
+            probeInterval = Mathf.Min(probeInterval * 2f, MaxProbeSeconds);
+            CappedTo30 = false;
+            ApplyFrameCap();
+            ResetWindow(CooldownSeconds);
+            return;
+        }
+
+        if (IsTransientLoad())
+        {
+            ResetWindow(1f);
+            return;
+        }
+
         if (now < warmupUntil || now < cooldownUntil) return;
 
         float dt = Time.unscaledDeltaTime;
@@ -219,7 +267,12 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
         if (CappedTo30)
         {
             // Stay at the stable 30 cap unless frame timings say 60 is now comfortably reachable.
-            if (fastWindows >= 5) { CappedTo30 = false; ApplyFrameCap(); Save(); fastWindows = 0; cooldownUntil = Time.unscaledTime + CooldownSeconds; }
+            if (fastWindows >= 5)
+            {
+                Debug.Log("[AdaptivePerformance] Headroom measured — lifting the 30 FPS cap.");
+                probeInterval = FirstProbeSeconds;
+                CappedTo30 = false; ApplyFrameCap(); Save(); fastWindows = 0; cooldownUntil = Time.unscaledTime + CooldownSeconds;
+            }
             return;
         }
 
@@ -228,10 +281,12 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
             SetTier(CurrentTier + 1, save: true);
             slowWindows = 0;
         }
-        else if (CurrentTier == Tiers.Length - 1 && verySlowWindows >= 3)
+        else if (CurrentTier == Tiers.Length - 1 && verySlowWindows >= VerySlowWindowsToCap)
         {
             // Even the lowest tier can't get near 60: a locked 30 paces far more evenly than 25-45 jitter.
             CappedTo30 = true;
+            probeAt = Time.unscaledTime + probeInterval;
+            Debug.Log($"[AdaptivePerformance] Sustained {MeasuredFps:0} FPS at the lowest tier — capping to 30 for {probeInterval:0}s.");
             ApplyFrameCap();
             Save();
             verySlowWindows = 0;

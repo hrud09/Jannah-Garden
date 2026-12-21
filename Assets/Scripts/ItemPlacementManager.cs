@@ -1326,6 +1326,9 @@ public class ItemPlacementManager : MonoBehaviour
         if (rotationSlider != null)
         {
             rotationSlider.onValueChanged.AddListener(OnRotationSliderChanged);
+            // Dragging the slider must not also turn the camera (QA v1.12.8 #9).
+            if (rotationSlider.GetComponent<CameraLockWhilePressed>() == null)
+                rotationSlider.gameObject.AddComponent<CameraLockWhilePressed>();
             rotationSlider.gameObject.SetActive(false);
         }
     }
@@ -1447,6 +1450,7 @@ public class ItemPlacementManager : MonoBehaviour
         // Add to tracking list and save state
         activePlacedItems.Add(placeable);
         RegisterGridArea(placeable, confirmedPosition);
+        TerrainFoliageClearer.ClearFor(grid, placeable.uniqueId); // QA #13
         FenceSegment placedFence = realObject.GetComponent<FenceSegment>();
         if (placedFence != null) FenceNetwork.Register(placedFence);
         SavePlacedItems();
@@ -1551,6 +1555,7 @@ public class ItemPlacementManager : MonoBehaviour
 
         activePlacedItems.Add(placeable);
         RestoreRelocatedGridArea(placeable);
+        TerrainFoliageClearer.ClearFor(grid, placeable.uniqueId);
         FenceSegment fence = restored.GetComponent<FenceSegment>();
         if (fence != null) FenceNetwork.Register(fence);
         SavePlacedItems();
@@ -1885,6 +1890,7 @@ public class ItemPlacementManager : MonoBehaviour
         if (fence != null) FenceNetwork.Unregister(fence);
 
         activePlacedItems.Remove(item);
+        TerrainFoliageClearer.RestoreFor(grid, item.uniqueId); // before the grid forgets the area
         if (grid != null) grid.Release(item.uniqueId);
         item.SetHighlight(false);
         DespawnFenceBarrierFor(item.uniqueId);
@@ -2073,6 +2079,7 @@ public class ItemPlacementManager : MonoBehaviour
             Objectpool.Instance.Despawn(existing.gameObject);
         }
         activePlacedItems.Clear();
+        TerrainFoliageClearer.RestoreAll(grid);
         if (grid != null) grid.ClearAll();
 
         int count = state.items.Count;
@@ -2138,6 +2145,7 @@ public class ItemPlacementManager : MonoBehaviour
             placeable.SetSource(itemData.sourceKind, itemData.sourceItemId);
             activePlacedItems.Add(placeable);
             RegisterLoadedGridArea(placeable, prefab, itemData);
+            TerrainFoliageClearer.ClearFor(grid, placeable.uniqueId);
 
             FenceSegment fence = spawned.GetComponent<FenceSegment>();
             if (fence != null) FenceNetwork.Register(fence);
