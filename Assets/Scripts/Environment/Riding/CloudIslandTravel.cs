@@ -506,6 +506,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             }
             if (TryResolveCloudTarget(out Vector3 surface, out _)) _cloudSurfaceY = surface.y;
             EnsureEdgeWalls();
+            if (_rider != null) _rider.ManualFlightArea = ComputeCloudFlightArea();
             SetDhikrAudio(true);
             ShowArrivalInfo();
         }
@@ -684,6 +685,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             {
                 _rider.IgnoreFlightBounds = true;
                 _rider.DismountLocked = false;
+                _rider.ManualFlightArea = ComputeCloudFlightArea();
             }
         }
         else
@@ -694,6 +696,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             {
                 _rider.IgnoreFlightBounds = true;
                 _rider.DismountLocked = false;
+                _rider.ManualFlightArea = ComputeCloudFlightArea();
             }
         }
     }
@@ -789,6 +792,39 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
 
     public const string EdgeWallsName = "Cloud Edge Walls";
 
+    /// <summary>Extra room around the islands' edge walls that manual flight may use.</summary>
+    private const float CloudFlightPadding = 25f;
+
+    /// <summary>
+    /// The XZ area hand-flown flight stays in while in the Cloud Islands zone: every edge wall (baked or
+    /// generated) plus padding, else the cloud ground's bounds. Null if neither can be found.
+    /// </summary>
+    private Bounds? ComputeCloudFlightArea()
+    {
+        bool any = false;
+        Bounds area = default;
+        if (_edgeWalls != null)
+        {
+            foreach (Collider c in _edgeWalls.GetComponentsInChildren<Collider>(true))
+            {
+                if (!any) { area = c.bounds; any = true; }
+                else area.Encapsulate(c.bounds);
+            }
+        }
+        if (!any)
+        {
+            Collider ground = ResolveCloudGroundCollider();
+            if (ground == null)
+            {
+                Debug.LogWarning("[CloudIslandTravel] No cloud edge walls or ground — Cloud Island flight is unbounded.");
+                return null;
+            }
+            area = ground.bounds;
+        }
+        area.Expand(new Vector3(CloudFlightPadding * 2f, 0f, CloudFlightPadding * 2f));
+        return area;
+    }
+
     private void DestroyEdgeWalls()
     {
         if (_edgeWalls == null) return;
@@ -823,6 +859,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             _rider.RideStateChanged -= HandleRideStateChanged;
             if (_rider.Driver == (IRideDriver)this) _rider.Driver = null;
             _rider.IgnoreFlightBounds = false;
+            _rider.ManualFlightArea = null;
             _rider.DismountLocked = false;
         }
         if (_returnRoutine != null) { StopCoroutine(_returnRoutine); _returnRoutine = null; }

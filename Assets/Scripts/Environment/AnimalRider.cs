@@ -153,6 +153,13 @@ public class AnimalRider : MonoBehaviour
     /// <summary>When true, flying ignores the garden's boundary walls and ceiling (used for Cloud Islands).</summary>
     public bool IgnoreFlightBounds { get; set; }
 
+    /// <summary>
+    /// XZ box that player-steered flight stays inside while <see cref="IgnoreFlightBounds"/> is on (the
+    /// Cloud Islands zone). Null = unbounded. Scripted travel (a <see cref="Driver"/>) ignores it so it
+    /// can fly between the garden and the islands (QA v1.12.8 #6).
+    /// </summary>
+    public Bounds? ManualFlightArea { get; set; }
+
     /// <summary>When true, normal dismount requests are blocked (used while visiting Cloud Islands).</summary>
     public bool DismountLocked { get; set; }
 
@@ -849,6 +856,12 @@ public class AnimalRider : MonoBehaviour
         {
             next = ClampToFlightArea(next);
         }
+        else if (Driver == null && ManualFlightArea.HasValue)
+        {
+            Bounds a = ManualFlightArea.Value;
+            next.x = Mathf.Clamp(next.x, a.min.x, a.max.x);
+            next.z = Mathf.Clamp(next.z, a.min.z, a.max.z);
+        }
 
         float floor = RideHeight(next);
         if (!IgnoreFlightBounds)
@@ -978,7 +991,7 @@ public class AnimalRider : MonoBehaviour
         if (found < 2)
         {
             if (_terrain == null) _terrain = Terrain.activeTerrain;
-            if (_terrain != null)
+            if (_terrain == null) { _flightAreaResolved = false; return; } // retry once the terrain exists
             {
                 // Heights kept finite: a Bounds stores centre and extents, so huge limits would swallow the real ones.
                 Vector3 o = _terrain.transform.position, s = _terrain.terrainData.size;
@@ -1004,7 +1017,25 @@ public class AnimalRider : MonoBehaviour
             }
         }
 
-        if (minX == float.MinValue || maxX == float.MaxValue || minZ == float.MinValue || maxZ == float.MaxValue) return;
+        if (minX == float.MinValue || maxX == float.MaxValue || minZ == float.MinValue || maxZ == float.MaxValue)
+        {
+            // Walls don't enclose all four sides. Returning an empty area here used to switch the clamp
+            // off entirely, letting the Pegasus fly off the map (QA v1.12.8 #6). Fill the open sides
+            // from the terrain's extent instead.
+            if (_terrain == null) _terrain = Terrain.activeTerrain;
+            if (_terrain == null)
+            {
+                Debug.LogWarning("[AnimalRider] Boundary walls incomplete and no terrain — flight is unbounded.");
+                _flightAreaResolved = false; // try again next flight, the terrain may not be loaded yet
+                return;
+            }
+            Vector3 o = _terrain.transform.position, sz = _terrain.terrainData.size;
+            if (minX == float.MinValue) minX = o.x;
+            if (maxX == float.MaxValue) maxX = o.x + sz.x;
+            if (minZ == float.MinValue) minZ = o.z;
+            if (maxZ == float.MaxValue) maxZ = o.z + sz.z;
+            Debug.LogWarning("[AnimalRider] Boundary walls don't enclose the garden on every side — open sides use the terrain edge.");
+        }
         _flightArea.SetMinMax(new Vector3(minX, top - 2000f, minZ), new Vector3(maxX, top, maxZ));
     }
 

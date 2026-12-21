@@ -134,6 +134,12 @@ public class CloudSave : MonoBehaviour
     /// </summary>
     public static bool IsCloudReady { get; private set; }
 
+    /// <summary>
+    /// True while a read of the account's saves is in flight (first launch, resume, account change).
+    /// Lets the garden hold the loading screen on a fresh install until the cloud copy is in.
+    /// </summary>
+    public static bool IsSyncing { get; private set; }
+
     // ─── Bootstrap ────────────────────────────────────────────────────────────
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -181,6 +187,7 @@ public class CloudSave : MonoBehaviour
         if (_instance != this) return;
 
         FirebaseSession.OnUserChanged -= HandleUserChanged;
+        IsSyncing = false;
         _instance = null;
     }
 
@@ -287,10 +294,23 @@ public class CloudSave : MonoBehaviour
     private void BeginSync(string reason)
     {
         if (_syncRoutine != null) StopCoroutine(_syncRoutine);
+        IsSyncing = true;
         _syncRoutine = StartCoroutine(SyncRoutine(reason));
     }
 
     private IEnumerator SyncRoutine(string reason)
+    {
+        try
+        {
+            yield return SyncAttempts(reason);
+        }
+        finally
+        {
+            IsSyncing = false;
+        }
+    }
+
+    private IEnumerator SyncAttempts(string reason)
     {
         // A re-read has to be earned again before uploading — otherwise a save made in the first
         // seconds after resuming could go up before we know whose account this is.

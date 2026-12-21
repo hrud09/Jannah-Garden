@@ -249,6 +249,11 @@ public class ItemPlacementManager : MonoBehaviour
     /// <summary>A garden from the cloud that arrived mid-placement, waiting for the player to finish.</summary>
     private SaveStateCollection _deferredCloudState;
 
+    // Ref-counted: while above zero a cloud garden is held back like it is mid-placement. Taken around a
+    // rewarded "move" ad, because the ad backgrounds the app and the resume sync can rebuild the garden
+    // under the item the player paid to move (QA v1.12.8 #3).
+    private int _cloudAdoptHolds;
+
     //Fencing Management
     public FenceBarrier fenceBarrierPrefab;
 
@@ -268,6 +273,28 @@ public class ItemPlacementManager : MonoBehaviour
     /// still downloading (before the ghost even exists).
     /// </summary>
     public bool IsPlacing => currentPlacedObject != null || _isPreparingPlacement;
+
+    /// <summary>True while a save is being rebuilt into the scene; items may be re-pooled under new ids.</summary>
+    public bool IsRebuildingGarden => _isRebuildingGarden;
+
+    /// <summary>Holds any incoming cloud garden until <see cref="ReleaseCloudAdopt"/>.</summary>
+    public void HoldCloudAdopt() => _cloudAdoptHolds++;
+
+    /// <summary>Releases one <see cref="HoldCloudAdopt"/>; adopts a held cloud garden once none remain.</summary>
+    public void ReleaseCloudAdopt()
+    {
+        if (_cloudAdoptHolds > 0) _cloudAdoptHolds--;
+        ApplyDeferredCloudState();
+    }
+
+    /// <summary>The placed item with this id, or null.</summary>
+    public PlaceableItem FindPlacedItem(string uniqueId)
+    {
+        if (string.IsNullOrEmpty(uniqueId)) return null;
+        foreach (var p in activePlacedItems)
+            if (p != null && p.uniqueId == uniqueId) return p;
+        return null;
+    }
 
     /// <summary>
     /// True only for the download half of <see cref="IsPlacing"/> — a placement's prefabs are on the wire
@@ -339,13 +366,56 @@ public class ItemPlacementManager : MonoBehaviour
         // Before loading, so a cloud copy that lands from here on is handed to us rather than missed.
         CloudSave.Register(SAVE_KEY, HandleCloudGarden);
 
+        // Checked before loading: a fresh install / new device has no local garden yet.
+        bool hasLocalGarden = SaveSystem.Exists(SAVE_KEY);
+
         // Load previously placed items on startup
         LoadPlacedItems();
+
+        HoldLoadingScreenUntilGardenReady(hasLocalGarden);
+    }
+
+    /// <summary>Longest the garden keeps the loading screen up waiting on the cloud / rebuild.</summary>
+    private const float GardenReadyHoldSeconds = 20f;
+
+    /// <summary>
+    /// Keeps the loading screen up until the placed items are in the scene. After a reinstall there is no
+    /// local save, so the garden used to appear empty and items popped in seconds later once the cloud
+    /// copy arrived and its bundles downloaded (QA v1.12.8 #8). With a local save only the local rebuild
+    /// is waited on, so a normal launch doesn't wait on the network.
+    /// </summary>
+    private void HoldLoadingScreenUntilGardenReady(bool hasLocalGarden)
+    {
+        LoadingScreenManager screen = LoadingScreenManager.Instance;
+        if (screen == null || !screen.IsLoading) return;
+        if (hasLocalGarden && !_isRebuildingGarden) return;
+
+        screen.AddLoadHold(this);
+        StartCoroutine(ReleaseLoadHoldWhenGardenReady(screen, hasLocalGarden));
+    }
+
+    private IEnumerator ReleaseLoadHoldWhenGardenReady(LoadingScreenManager screen, bool hasLocalGarden)
+    {
+        float until = Time.realtimeSinceStartup + GardenReadyHoldSeconds;
+        // A frame first so CloudSave's own Start has begun its sync if it runs after us.
+        yield return null;
+
+        while (Time.realtimeSinceStartup < until &&
+               (_isRebuildingGarden || (!hasLocalGarden && CloudSave.IsSyncing)))
+        {
+            yield return null;
+        }
+
+        if (Time.realtimeSinceStartup >= until)
+            Debug.LogWarning("[ItemPlacementManager] Garden not ready in time — revealing it anyway; items will finish loading in place.");
+
+        if (screen != null) screen.RemoveLoadHold(this);
     }
 
     private void OnDestroy()
     {
         if (Instance == this) CloudSave.Unregister(SAVE_KEY, HandleCloudGarden);
+        if (LoadingScreenManager.Instance != null) LoadingScreenManager.Instance.RemoveLoadHold(this);
 
         if (placeButton != null) placeButton.onClick.RemoveListener(HandlePlaceButtonClick);
         if (cancelPlacementButton != null) cancelPlacementButton.onClick.RemoveListener(CancelPlacement);
@@ -2167,9 +2237,9 @@ public class ItemPlacementManager : MonoBehaviour
 
         // Rebuilding mid-placement would yank the preview out from under the player. Hold it until they
         // have finished putting the current item down.
-        if (IsPlacing)
+        if (IsPlacing || _cloudAdoptHolds > 0)
         {
-            Debug.Log("[ItemPlacementManager] Cloud garden held back until the current placement finishes.");
+            Debug.Log("[ItemPlacementManager] Cloud garden held back until the current placement / move ad finishes.");
             _deferredCloudState = state;
             return;
         }
@@ -2196,7 +2266,7 @@ public class ItemPlacementManager : MonoBehaviour
     /// </summary>
     private void ApplyDeferredCloudState()
     {
-        if (_deferredCloudState == null || IsPlacing) return;
+        if (_deferredCloudState == null || IsPlacing || _cloudAdoptHolds > 0) return;
 
         SaveStateCollection state = _deferredCloudState;
         _deferredCloudState = null;

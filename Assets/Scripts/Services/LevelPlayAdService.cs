@@ -477,9 +477,20 @@ public class LevelPlayAdService : IAdService
         _coroutineRunner.StartCoroutine(SettleNextFrame());
     }
 
+    /// <summary>
+    /// How long after close a late reward event still counts. Some mediated networks deliver
+    /// OnAdRewarded a few frames after OnAdClosed once the app returns to the foreground; one frame was
+    /// too short and settled a fully watched ad as skipped (QA v1.12.8 #3, move cancelled after ad).
+    /// </summary>
+    private const float RewardGraceSeconds = 1.0f;
+
     private IEnumerator SettleNextFrame()
     {
         yield return null;
+        // Realtime: the caller may have paused the game for the ad.
+        float until = Time.realtimeSinceStartup + RewardGraceSeconds;
+        while (_pendingCallback != null && !_rewardEarned && Time.realtimeSinceStartup < until)
+            yield return null;
         if (_pendingCallback == null) yield break;
 
         // Still pending a frame after close means no reward arrived: the player closed the ad early.

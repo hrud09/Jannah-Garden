@@ -226,20 +226,42 @@ public class PlacedItemActionsUI : MonoBehaviour
         GameEvents.AdRequested(GameEvents.AdPlacement.RelocateItem);
         string uniqueId = item.uniqueId;
 
+        // The ad backgrounds the app; the resume sync could rebuild the garden from the cloud and re-pool
+        // this item under another id, silently dropping the move the player just paid for (QA #3).
+        // Hold cloud adoption until the move has started.
+        ItemPlacementManager holder = ItemPlacementManager.Instance;
+        if (holder != null) holder.HoldCloudAdopt();
+
         ads.ShowRewardedAd(earned =>
         {
-            if (!earned)
+            ItemPlacementManager placement = ItemPlacementManager.Instance;
+            try
             {
-                Toast("placement.move_ad_not_finished");
-                return;
+                if (!earned)
+                {
+                    Toast("placement.move_ad_not_finished");
+                    return;
+                }
+
+                if (placement == null) return;
+
+                // Re-resolve by id rather than trusting the held reference: pooled objects can be reused.
+                PlaceableItem target = (item != null && item.uniqueId == uniqueId) ? item : placement.FindPlacedItem(uniqueId);
+                if (target == null)
+                {
+                    Debug.LogWarning($"[PlacedItemActionsUI] Item {uniqueId} gone after move ad — move skipped.");
+                    return;
+                }
+
+                GameSfx.PlayAt(SoundEffect.ItemPickUp, target.transform);
+                if (!placement.BeginRelocate(target))
+                    Debug.LogWarning($"[PlacedItemActionsUI] BeginRelocate refused for {uniqueId} after move ad.");
             }
-
-            // The world may have moved on while the ad played: the item returned to the store, the
-            // garden rebuilt from the cloud (pooled objects reused under a new id), or a placement begun.
-            if (item == null || item.uniqueId != uniqueId || ItemPlacementManager.Instance == null) return;
-
-            GameSfx.PlayAt(SoundEffect.ItemPickUp, item.transform);
-            ItemPlacementManager.Instance.BeginRelocate(item);
+            finally
+            {
+                // After BeginRelocate, so IsPlacing keeps any held cloud garden back until the move ends.
+                if (holder != null) holder.ReleaseCloudAdopt();
+            }
         });
     }
 
