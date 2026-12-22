@@ -1441,6 +1441,30 @@
             "value": "طِر إلى هنا"
         },
         {
+            "key": "dhikr_zone.zones_button",
+            "value": "مناطق الذكر"
+        },
+        {
+            "key": "dhikr_zone.choose_subtitle_in_zone",
+            "value": "طِر إلى منطقة أخرى، أو عُد إلى حديقة الجنة."
+        },
+        {
+            "key": "dhikr_zone.you_are_here",
+            "value": "أنت هنا"
+        },
+        {
+            "key": "dhikr_zone.return_card_name",
+            "value": "حديقة الجنة"
+        },
+        {
+            "key": "dhikr_zone.return_card_blurb",
+            "value": "طِر بالبيغاسوس عائدًا إلى حديقتك."
+        },
+        {
+            "key": "dhikr_zone.return_button",
+            "value": "العودة إلى الحديقة"
+        },
+        {
             "key": "dhikr_zone.coming_soon",
             "value": "قريبًا"
         },
@@ -1986,7 +2010,7 @@
         },
         {
             "key": "dhikr_zone.arrival_body",
-            "value": "يمكنك النزول عن البيغاسوس والتجول بحرية. اضغط على الخروج من وضع الذكر في أي وقت للعودة إلى البيغاسوس من أي مكان والطيران إلى البيت."
+            "value": "يمكنك النزول عن البيغاسوس والتجول بحرية. اضغط على مناطق الذكر في أي وقت للطيران إلى منطقة أخرى أو العودة إلى حديقة الجنة."
         },
         {
             "key": "dhikr_zone.arrival_note",

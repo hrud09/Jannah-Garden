@@ -1441,6 +1441,30 @@
             "value": "یہاں اڑیں"
         },
         {
+            "key": "dhikr_zone.zones_button",
+            "value": "ذکر زونز"
+        },
+        {
+            "key": "dhikr_zone.choose_subtitle_in_zone",
+            "value": "کسی اور زون میں اڑیں، یا جنت گارڈن واپس جائیں۔"
+        },
+        {
+            "key": "dhikr_zone.you_are_here",
+            "value": "آپ یہاں ہیں"
+        },
+        {
+            "key": "dhikr_zone.return_card_name",
+            "value": "جنت گارڈن"
+        },
+        {
+            "key": "dhikr_zone.return_card_blurb",
+            "value": "اپنے پیگاسس پر اپنے باغ واپس اڑیں۔"
+        },
+        {
+            "key": "dhikr_zone.return_button",
+            "value": "باغ واپس جائیں"
+        },
+        {
             "key": "dhikr_zone.coming_soon",
             "value": "جلد آ رہا ہے"
         },
@@ -1986,7 +2010,7 @@
         },
         {
             "key": "dhikr_zone.arrival_body",
-            "value": "آپ اپنے پیگاسس سے اتر کر آزادی سے گھوم سکتے ہیں۔ کہیں سے بھی پیگاسس کے پاس واپس جا کر گھر اڑنے کے لیے کسی بھی وقت ذکر موڈ سے باہر نکلیں دبائیں۔"
+            "value": "آپ اپنے پیگاسس سے اتر کر آزادی سے گھوم سکتے ہیں۔ کسی اور زون میں جانے یا جنت گارڈن واپس جانے کے لیے کسی بھی وقت ذکر زونز دبائیں۔"
         },
         {
             "key": "dhikr_zone.arrival_note",

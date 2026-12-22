@@ -84,15 +84,8 @@ public class PlayersInteractionManager : MonoBehaviour
 
     private static string CloudZoneLabel => CloudIslandTravel.ZoneName.ToLowerInvariant();
 
-    /// <summary>The cloud-travel button's label on the Dhikr zone, where it takes the player home.</summary>
-    private static string ExitDhikrLabel
-    {
-        get
-        {
-            string text = RideFeatures.Loc("dhikr_zone.exit_button");
-            return string.IsNullOrEmpty(text) || text == "dhikr_zone.exit_button" ? "exit dhikr mode" : text;
-        }
-    }
+    /// <summary>The cloud-travel button's label on the Dhikr zone, where it opens the zone picker (other zones + Return to Garden).</summary>
+    private static string ExitDhikrLabel => LocalizationManager.Tr("dhikr_zone.zones_button", "dhikr zones");
 
     [Tooltip("Gap between the riding buttons in their row (canvas units).")]
     public float rideButtonSpacing = 24f;
@@ -282,13 +275,35 @@ public class PlayersInteractionManager : MonoBehaviour
     {
         if (rider == null || rider.IsTransitioning) return;
 
-        // On the Dhikr zone the button reads "exit dhikr mode" and works from anywhere: walking, it brings the
-        // player back to the parked Pegasus, climbs on, and flies home.
+        // On a Dhikr zone the button opens the same picker, with the zone the player is in locked and a
+        // Return to Garden card. Both work from anywhere: walking, the player is brought back to the parked
+        // Pegasus and climbs on first.
         CloudIslandTravel zoneTravel = rider.GetComponent<CloudIslandTravel>();
         if (zoneTravel != null && zoneTravel.IsOnCloud)
         {
-            if (!zoneTravel.ReturnToGardenFromAnywhere(rider))
+            void ReachFailed() =>
                 RideFeatures.Toast(LocalizationManager.Tr("dhikr_zone.reach_pegasus_failed", "Could not reach your Pegasus. Try again."), ToastTone.Warning);
+
+            void ReturnHome()
+            {
+                if (rider == null || !zoneTravel.IsOnCloud) return;
+                if (!zoneTravel.ReturnToGardenFromAnywhere(rider)) ReachFailed();
+            }
+
+            void WatchAdThenSwitch(CloudIslandTravel.Zone zone) => RideAdGate.ShowAd(earned =>
+            {
+                if (!earned) { RideFeatures.Toast(RideFeatures.Loc("ride.ad_failed"), ToastTone.Warning); return; }
+                if (rider == null || !zoneTravel.IsOnCloud) return;
+                string name = CloudIslandTravel.NameOf(zone);
+                if (zoneTravel.TravelFromZone(rider, zone))
+                    RideFeatures.Toast(LocalizationManager.Tr("dhikr_zone.flying_toast", "Flying to {0}!", name), ToastTone.Success);
+                else
+                    ReachFailed();
+            });
+
+            DhikrZonePickerPanel zonePicker = DhikrZonePickerPanel.Instance;
+            if (zonePicker != null) zonePicker.Show(WatchAdThenSwitch, null, CloudIslandTravel.ActiveZone, ReturnHome);
+            else ReturnHome();
             return;
         }
 

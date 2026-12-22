@@ -1441,6 +1441,30 @@
             "value": "এখানে উড়ুন"
         },
         {
+            "key": "dhikr_zone.zones_button",
+            "value": "যিকির জোন"
+        },
+        {
+            "key": "dhikr_zone.choose_subtitle_in_zone",
+            "value": "অন্য জোনে উড়ে যাও, অথবা জান্নাহ গার্ডেনে ফিরে যাও।"
+        },
+        {
+            "key": "dhikr_zone.you_are_here",
+            "value": "তুমি এখানে আছ"
+        },
+        {
+            "key": "dhikr_zone.return_card_name",
+            "value": "জান্নাহ গার্ডেন"
+        },
+        {
+            "key": "dhikr_zone.return_card_blurb",
+            "value": "তোমার পেগাসাসে চড়ে বাগানে ফিরে যাও।"
+        },
+        {
+            "key": "dhikr_zone.return_button",
+            "value": "বাগানে ফিরে যাও"
+        },
+        {
             "key": "dhikr_zone.coming_soon",
             "value": "শীঘ্রই আসছে"
         },
@@ -1986,7 +2010,7 @@
         },
         {
             "key": "dhikr_zone.arrival_body",
-            "value": "তুমি পেগাসাস থেকে নেমে স্বাধীনভাবে ঘুরে বেড়াতে পারো। যেকোনো জায়গা থেকে পেগাসাসের কাছে ফিরে বাড়ি উড়ে যেতে যেকোনো সময় যিকির মোড থেকে বের হও চাপো।"
+            "value": "তুমি পেগাসাস থেকে নেমে স্বাধীনভাবে ঘুরে বেড়াতে পারো। অন্য জোনে যেতে বা জান্নাহ গার্ডেনে ফিরতে যেকোনো সময় যিকির জোন চাপো।"
         },
         {
             "key": "dhikr_zone.arrival_note",

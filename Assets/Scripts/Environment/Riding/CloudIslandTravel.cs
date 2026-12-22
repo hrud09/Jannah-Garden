@@ -205,6 +205,63 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     }
 
     /// <summary>
+    /// From one Dhikr zone straight to another: climbs out of the current zone, jumps to a staging point
+    /// beside the new one, and flies in. The old zone is hidden at the jump. The garden take-off spot is kept,
+    /// so Return to Garden still lands where the player first left.
+    /// </summary>
+    public bool FlyToOtherZone(AnimalRider rider, Zone zone)
+    {
+        if (rider == null || !rider.IsRiding || rider.IsTransitioning) return false;
+        if (rider.Mount == null || !rider.Mount.canFly) return false;
+        if (State != TravelState.OnCloud || zone == ActiveZone) return false;
+
+        // Show the new zone alongside the old one so its landing spot can be found (Zone 1's lookup only
+        // sees active objects); the old one stays up until the jump so the Pegasus doesn't lose its ground.
+        GameObject newRoot = DhikrZoneVisibility.RootOf(zone);
+        if (newRoot == null) return false;
+        Zone previous = ActiveZone;
+        bool wasActive = newRoot.activeSelf;
+        newRoot.SetActive(true);
+        ActiveZone = zone;
+        if (!TryResolveCloudTarget(out Vector3 cloudPos, out float cloudRadius))
+        {
+            ActiveZone = previous;
+            if (!wasActive) newRoot.SetActive(false);
+            return false;
+        }
+
+        AttachRider(rider);
+        DestroyEdgeWalls();
+        rider.ManualFlightArea = null;
+
+        Vector3 startPos = rider.Mount.transform.position;
+        Vector3 dirIn = FlatDir(startPos, cloudPos);
+        _targetPosition = cloudPos;
+        _pathPoints = BuildClimbOutPath(startPos, dirIn, 35f);
+        _warpFacing = dirIn;
+        if (zone == Zone.Zone2)
+        {
+            _warpTo = cloudPos - dirIn * (cloudRadius + 60f) + Vector3.up * 45f;
+            _warpPath = BuildValleyApproachPath(_warpTo, cloudPos, cloudRadius);
+        }
+        else
+        {
+            _warpTo = cloudPos - dirIn * (cloudRadius + 60f) + Vector3.up * 25f;
+            _warpPath = BuildCloudApproachPath(_warpTo, dirIn, cloudPos, cloudRadius);
+        }
+        _warpPending = true;
+
+        if (_cloudMount != null) _cloudMount.HeldInPlace = false;
+        BeginFlightState(rider.IsFlying);
+        State = TravelState.FlyingToCloud;
+
+        rider.IgnoreFlightBounds = true;
+        rider.DismountLocked = true;
+        rider.Driver = this;
+        return true;
+    }
+
+    /// <summary>
     /// Takes control of the mounted Pegasus and flies it back to where it took off from in Jannah Garden.
     /// </summary>
     public bool FlyToGarden(AnimalRider rider)
@@ -548,6 +605,8 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
 
         // The zone is left behind on the way home: hide it as soon as we are over the garden again.
         if (State == TravelState.FlyingToGarden) DhikrZoneVisibility.SetVisible(false);
+        // Zone to zone: the old zone is left behind here; only the one being flown to stays.
+        else DhikrZoneVisibility.SetVisible(true);
     }
 
     private static Vector3[] SampleCubicBezier(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, int count)
@@ -629,6 +688,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
                 _rider.IgnoreFlightBounds = true;
                 _rider.DismountLocked = false;
             }
+            DhikrZoneVisibility.SetVisible(true); // only the zone landed on
             if (TryResolveCloudTarget(out Vector3 surface, out _)) _cloudSurfaceY = surface.y;
             EnsureEdgeWalls();
             if (_rider != null) _rider.ManualFlightArea = ComputeCloudFlightArea();
@@ -684,10 +744,17 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     /// The Jannah Garden button while on the zone. Riding: flies home. Walking: puts the player beside the
     /// parked Pegasus, climbs on, and flies home once seated.
     /// </summary>
-    public bool ReturnToGardenFromAnywhere(AnimalRider rider)
+    public bool ReturnToGardenFromAnywhere(AnimalRider rider) => TravelFromZone(rider, null);
+
+    /// <summary>
+    /// From the zone, riding or walking: to another zone, or home to Jannah Garden when <paramref name="zone"/>
+    /// is null. Walking, the player is put beside the parked Pegasus and climbs on first.
+    /// </summary>
+    public bool TravelFromZone(AnimalRider rider, Zone? zone)
     {
         if (rider == null || State != TravelState.OnCloud || rider.IsTransitioning) return false;
-        if (rider.IsRiding) return FlyToGarden(rider);
+        if (zone.HasValue && (zone.Value == ActiveZone || DhikrZoneVisibility.RootOf(zone.Value) == null)) return false;
+        if (rider.IsRiding) return zone.HasValue ? FlyToOtherZone(rider, zone.Value) : FlyToGarden(rider);
 
         GrazingAnimal mount = _cloudMount;
         if (mount == null || !mount.CanBeRidden) return false;
@@ -708,13 +775,13 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         if (cc != null) cc.enabled = true;
 
         if (!rider.TryMount(mount)) return false;
-        _returnRoutine = StartCoroutine(FlyHomeOnceSeated(rider));
+        _returnRoutine = StartCoroutine(FlyOnceSeated(rider, zone));
         return true;
     }
 
     private Coroutine _returnRoutine;
 
-    private System.Collections.IEnumerator FlyHomeOnceSeated(AnimalRider rider)
+    private System.Collections.IEnumerator FlyOnceSeated(AnimalRider rider, Zone? zone)
     {
         float timeout = 5f;
         while (rider != null && rider.IsRiding && rider.IsTransitioning && timeout > 0f)
@@ -724,7 +791,10 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         }
         _returnRoutine = null;
         if (rider != null && rider.IsRiding && !rider.IsTransitioning && State == TravelState.OnCloud)
-            FlyToGarden(rider);
+        {
+            if (zone.HasValue) FlyToOtherZone(rider, zone.Value);
+            else FlyToGarden(rider);
+        }
     }
 
     private bool TryResolveCloudTarget(out Vector3 position, out float cloudRadius)

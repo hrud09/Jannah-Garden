@@ -165,6 +165,9 @@ public class TravelHudMode : MonoBehaviour
         if (ToastMessageManager.Instance != null) Add(ToastMessageManager.Instance);
         // Its root stays active (only the visuals toggle), so it must be kept or the Dhikr arrival info is hidden.
         if (RidePromptPanel.Instance != null) Add(RidePromptPanel.Instance);
+        // The zone picker opens from inside the zone too (other zones + Return to Garden). Looked up without
+        // creating it; one made later is never hidden, since it did not exist when this mode started.
+        Add(FindFirstObjectByType<DhikrZonePickerPanel>(FindObjectsInactive.Include));
         Add(_banner);
         Add(_muteButton);
         Add(_frame);

@@ -797,6 +797,30 @@
             "value": "Fly here"
         },
         {
+            "key": "dhikr_zone.zones_button",
+            "value": "Dhikr Zones"
+        },
+        {
+            "key": "dhikr_zone.choose_subtitle_in_zone",
+            "value": "Fly to another zone, or return to Jannah Garden."
+        },
+        {
+            "key": "dhikr_zone.you_are_here",
+            "value": "You are here"
+        },
+        {
+            "key": "dhikr_zone.return_card_name",
+            "value": "Jannah Garden"
+        },
+        {
+            "key": "dhikr_zone.return_card_blurb",
+            "value": "Fly your Pegasus back home to your garden."
+        },
+        {
+            "key": "dhikr_zone.return_button",
+            "value": "Return to Garden"
+        },
+        {
             "key": "dhikr_zone.coming_soon",
             "value": "Coming soon"
         },
@@ -1418,7 +1442,7 @@
         },
         {
             "key": "dhikr_zone.arrival_body",
-            "value": "You can get off your Pegasus and walk around freely. Tap Exit Dhikr Mode at any time to go back to your Pegasus from anywhere and fly home."
+            "value": "You can get off your Pegasus and walk around freely. Tap Dhikr Zones at any time to fly to another zone or return to Jannah Garden."
         },
         {
             "key": "dhikr_zone.arrival_note",

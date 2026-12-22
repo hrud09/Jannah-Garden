@@ -55,18 +55,29 @@ public class DhikrZonePickerPanel : MonoBehaviour
 
     private Action<CloudIslandTravel.Zone> _onPick;
     private Action _onClose;
+    private Action _onReturnHome;
+    private CloudIslandTravel.Zone? _currentZone;
 
     // ─── Public API ───────────────────────────────────────────────────────────
 
-    /// <summary>Opens the picker. Pressing a card's button closes it and passes that card's zone to <paramref name="onPick"/>.</summary>
-    public void Show(Action<CloudIslandTravel.Zone> onPick, Action onClose = null)
+    /// <summary>
+    /// Opens the picker. Pressing a card's button closes it and passes that card's zone to <paramref name="onPick"/>.
+    /// Opened from inside a Dhikr zone, pass that zone as <paramref name="currentZone"/> (its card shows but
+    /// can't be picked) and <paramref name="onReturnHome"/>, which adds a Return to Garden card first in the row.
+    /// </summary>
+    public void Show(Action<CloudIslandTravel.Zone> onPick, Action onClose = null,
+                     CloudIslandTravel.Zone? currentZone = null, Action onReturnHome = null)
     {
         _onPick = onPick;
         _onClose = onClose;
+        _currentZone = currentZone;
+        _onReturnHome = onReturnHome;
         transform.SetAsLastSibling();
 
         SetText(_title, LocalizationManager.Tr("dhikr_zone.choose_title", "Dhikr Zones"));
-        SetText(_subtitle, LocalizationManager.Tr("dhikr_zone.choose_subtitle", "Choose a zone. Watch an ad to fly your Pegasus there."));
+        SetText(_subtitle, currentZone.HasValue
+            ? LocalizationManager.Tr("dhikr_zone.choose_subtitle_in_zone", "Fly to another zone, or return to Jannah Garden.")
+            : LocalizationManager.Tr("dhikr_zone.choose_subtitle", "Choose a zone. Watch an ad to fly your Pegasus there."));
 
         Vector2 cardSize = FitWindow();
         BuildCards(cardSize);
@@ -80,6 +91,7 @@ public class DhikrZonePickerPanel : MonoBehaviour
     {
         _onPick = null;
         _onClose = null;
+        _onReturnHome = null;
         if (IsOpen) SetVisible(false, animate: true);
     }
 
@@ -243,15 +255,56 @@ public class DhikrZonePickerPanel : MonoBehaviour
     {
         foreach (GameObject c in _cards) Destroy(c);
         _cards.Clear();
+        if (_onReturnHome != null) _cards.Add(BuildReturnCard(size));
         foreach (DhikrZoneCatalog.Entry entry in DhikrZoneCatalog.All) _cards.Add(BuildCard(entry, size));
+    }
+
+    private const string GardenPreview = DhikrZoneCatalog.PreviewFolder + "/Garden";
+
+    /// <summary>The Return to Garden card: same shape as a zone card, no ad (going home is free).</summary>
+    private GameObject BuildReturnCard(Vector2 size)
+    {
+        return BuildCardShell("Card Return To Garden", size,
+            Resources.Load<Sprite>(GardenPreview), dimPreview: false,
+            LocalizationManager.Tr("dhikr_zone.return_card_name", "Jannah Garden"),
+            LocalizationManager.Tr("dhikr_zone.return_card_blurb", "Fly your Pegasus back home to your garden."),
+            LocalizationManager.Tr("dhikr_zone.return_button", "Return to Garden"),
+            interactable: true, showAdIcon: false, onClick: ChooseReturnHome);
     }
 
     private GameObject BuildCard(DhikrZoneCatalog.Entry entry, Vector2 size)
     {
-        bool available = entry.IsAvailable;
+        bool current = _currentZone.HasValue && _currentZone.Value == entry.Zone;
+        bool available = entry.IsAvailable && !current;
+        CloudIslandTravel.Zone zone = entry.Zone;
+        string buttonText = current
+            ? LocalizationManager.Tr("dhikr_zone.you_are_here", "You are here")
+            : entry.IsAvailable
+                ? LocalizationManager.Tr("dhikr_zone.fly_button", "Fly here")
+                : LocalizationManager.Tr("dhikr_zone.coming_soon", "Coming soon");
+        GameObject card = BuildCardShell("Card " + entry.Zone, size,
+            Resources.Load<Sprite>(entry.Preview), dimPreview: !entry.IsAvailable,
+            entry.Name, entry.Blurb, buttonText,
+            interactable: available, showAdIcon: available, onClick: () => Choose(zone));
+
+        // The zone the player is in: shown, but greyed and untouchable.
+        if (current)
+        {
+            var group = card.AddComponent<CanvasGroup>();
+            group.alpha = 0.55f;
+            group.interactable = false;
+        }
+        return card;
+    }
+
+    private GameObject BuildCardShell(string cardName, Vector2 size, Sprite preview, bool dimPreview,
+                                      string title, string blurbText, string buttonText,
+                                      bool interactable, bool showAdIcon, Action onClick)
+    {
+        bool available = interactable;
         const float pad = 18f;
 
-        GameObject card = NewUI("Card " + entry.Zone, _content);
+        GameObject card = NewUI(cardName, _content);
         var rt = (RectTransform)card.transform;
         rt.sizeDelta = size;
         AddImage(card, _insetSprite, Color.white);
@@ -274,16 +327,15 @@ public class DhikrZonePickerPanel : MonoBehaviour
         var fill = pic.AddComponent<AspectRatioFitter>();
         fill.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
         fill.aspectRatio = 4f / 3f;
-        Sprite preview = Resources.Load<Sprite>(entry.Preview);
         picImage.sprite = preview;
-        picImage.color = preview == null ? new Color(0.55f, 0.72f, 0.62f) : available ? Color.white : new Color(0.55f, 0.55f, 0.55f);
+        picImage.color = preview == null ? new Color(0.55f, 0.72f, 0.62f) : dimPreview ? new Color(0.55f, 0.55f, 0.55f) : Color.white;
         picImage.raycastTarget = false;
 
         // Name and blurb.
         float textTop = pad + previewH + 12f;
         TMP_Text name = AddText(rt, "Name", 40f, LightText, FontStyles.Bold);
         PinTop((RectTransform)name.transform, textTop, 52f, pad + 6f);
-        SetText(name, entry.Name);
+        SetText(name, title);
 
         TMP_Text blurb = AddText(rt, "Blurb", 26f, GoldText, FontStyles.Normal);
         blurb.enableWordWrapping = true;
@@ -293,7 +345,7 @@ public class DhikrZonePickerPanel : MonoBehaviour
         br.anchorMax = Vector2.one;
         br.offsetMin = new Vector2(pad + 6f, pad + ButtonH + 14f);
         br.offsetMax = new Vector2(-(pad + 6f), -(textTop + 58f));
-        SetText(blurb, entry.Blurb);
+        SetText(blurb, blurbText);
 
         // Button: ad icon and label laid out as one centred group, so they always line up.
         GameObject buttonGo = NewUI("Fly Button", rt);
@@ -307,8 +359,7 @@ public class DhikrZonePickerPanel : MonoBehaviour
         var button = buttonGo.AddComponent<Button>();
         button.targetGraphic = bImage;
         button.interactable = available;
-        CloudIslandTravel.Zone zone = entry.Zone;
-        if (available) button.onClick.AddListener(() => Choose(zone));
+        if (available && onClick != null) button.onClick.AddListener(() => onClick());
 
         var group = buttonGo.AddComponent<HorizontalLayoutGroup>();
         group.childAlignment = TextAnchor.MiddleCenter;
@@ -317,7 +368,7 @@ public class DhikrZonePickerPanel : MonoBehaviour
         group.childControlWidth = group.childControlHeight = true;
         group.childForceExpandWidth = group.childForceExpandHeight = false;
 
-        if (available && _adIcon != null)
+        if (showAdIcon && _adIcon != null)
         {
             GameObject icon = NewUI("Ad Icon", bRt);
             var iconImage = AddImage(icon, _adIcon, Color.white);
@@ -336,14 +387,23 @@ public class DhikrZonePickerPanel : MonoBehaviour
         var labelLe = label.gameObject.AddComponent<LayoutElement>();
         labelLe.flexibleWidth = 0f;
         labelLe.preferredHeight = AdIconSize;
-        SetText(label, available
-            ? LocalizationManager.Tr("dhikr_zone.fly_button", "Fly here")
-            : LocalizationManager.Tr("dhikr_zone.coming_soon", "Coming soon"));
+        SetText(label, buttonText);
 
         return card;
     }
 
     // ─── Showing and hiding ───────────────────────────────────────────────────
+
+    private void ChooseReturnHome()
+    {
+        Action home = _onReturnHome;
+        _onPick = null;
+        _onClose = null;
+        _onReturnHome = null;
+        GameSfx.Play(SoundEffect.PanelClose);
+        SetVisible(false, animate: true);
+        home?.Invoke();
+    }
 
     private void Choose(CloudIslandTravel.Zone? zone)
     {
@@ -351,6 +411,7 @@ public class DhikrZonePickerPanel : MonoBehaviour
         Action close = _onClose;
         _onPick = null;
         _onClose = null;
+        _onReturnHome = null;
         GameSfx.Play(SoundEffect.PanelClose);
         SetVisible(false, animate: true);
         if (zone.HasValue) pick?.Invoke(zone.Value);
