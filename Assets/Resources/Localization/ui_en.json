@@ -797,6 +797,26 @@
             "value": "Fly here"
         },
         {
+            "key": "dhikr_zone.welcome_title",
+            "value": "Welcome to {0}"
+        },
+        {
+            "key": "dhikr_zone.zone1_arrival_body",
+            "value": "Floating cloud islands joined by rope bridges, with blossom trees and waterfalls. Use the Dhikr panel to count your dhikr as you go. You can get off your Pegasus and walk across the islands freely. Tap Dhikr Zones at any time to fly to Dhikr Zone 2 or return to Jannah Garden."
+        },
+        {
+            "key": "dhikr_zone.zone2_arrival_body",
+            "value": "A quiet orchard valley of pomegranate trees and blossoms beside a winding stream. Use the Dhikr panel to count your dhikr as you go. You can get off your Pegasus and walk the valley freely. Tap Dhikr Zones at any time to fly to Dhikr Zone 1 or return to Jannah Garden."
+        },
+        {
+            "key": "dhikr_zone.audio_reminder",
+            "value": "Please turn on your audio for the full experience."
+        },
+        {
+            "key": "dhikr_zone.turn_on_sound",
+            "value": "Turn on sound"
+        },
+        {
             "key": "dhikr_zone.zones_button",
             "value": "Dhikr Zones"
         },

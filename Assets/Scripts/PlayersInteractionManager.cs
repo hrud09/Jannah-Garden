@@ -82,7 +82,8 @@ public class PlayersInteractionManager : MonoBehaviour
              "so it doesn't block the view (canvas units). 0 or less = one button height.")]
     public float cloudReturnButtonDrop = 0f;
 
-    private static string CloudZoneLabel => CloudIslandTravel.ZoneName.ToLowerInvariant();
+    /// <summary>The cloud-travel button opens the zone picker everywhere, so it reads "Dhikr Zones" in the garden too.</summary>
+    private static string CloudZoneLabel => ExitDhikrLabel;
 
     /// <summary>The cloud-travel button's label on the Dhikr zone, where it opens the zone picker (other zones + Return to Garden).</summary>
     private static string ExitDhikrLabel => LocalizationManager.Tr("dhikr_zone.zones_button", "dhikr zones");
@@ -435,10 +436,31 @@ public class PlayersInteractionManager : MonoBehaviour
             }
             Transform adIcon = cloudTravelButton.transform.Find("Ad Icon");
             _cloudTravelAdIcon = adIcon != null ? adIcon.gameObject : null;
+            AddZoneBadge(cloudTravelButton);
         }
 
         _rideRowBaseY = ((RectTransform)dismountButton.transform).anchoredPosition.y;
         _rideRowBaseX = ((RectTransform)template.transform).anchoredPosition.x;
+    }
+
+    /// <summary>A small cloud badge on the button's top-left corner, clear of its label and ad icon.</summary>
+    private static void AddZoneBadge(Button button)
+    {
+        Sprite cloud = Resources.Load<Sprite>("TravelHud/jg_icon_cloud");
+        if (cloud == null || button.transform.Find("Zone Badge") != null) return;
+        var rt = new GameObject("Zone Badge", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+        rt.SetParent(button.transform, false);
+        float h = ((RectTransform)button.transform).rect.height;
+        if (h <= 1f) h = ((RectTransform)button.transform).sizeDelta.y;
+        float size = Mathf.Max(24f, h * 0.55f);
+        rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(size, size);
+        rt.anchoredPosition = new Vector2(size * 0.25f, -size * 0.2f);
+        Image img = rt.GetComponent<Image>();
+        img.sprite = cloud;
+        img.preserveAspect = true;
+        img.raycastTarget = false;
     }
 
     private LocalizedText _dismountLabel;

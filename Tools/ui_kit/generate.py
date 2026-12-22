@@ -1034,6 +1034,27 @@ def icon_broadcast():
     return _line_icon_finish(img)
 
 
+def icon_cloud():
+    """Puffy cloud with a small sparkle: the Dhikr Zones button badge."""
+    img = _line_icon_canvas()
+    d = ImageDraw.Draw(img)
+    s = ICON * SS
+    def puff(cx, cy, r, col):
+        d.ellipse([cx - r * s, cy - r * s, cx + r * s, cy + r * s], fill=col)
+    base = WHITE + (255,)
+    puff(0.32 * s, 0.60 * s, 0.17, base)
+    puff(0.50 * s, 0.46 * s, 0.23, base)
+    puff(0.70 * s, 0.58 * s, 0.17, base)
+    d.rounded_rectangle([0.18 * s, 0.58 * s, 0.84 * s, 0.77 * s], radius=0.09 * s, fill=base)
+    # Soft shade along the underside so it reads as a puff, not a flat blob.
+    d.rounded_rectangle([0.22 * s, 0.70 * s, 0.80 * s, 0.77 * s], radius=0.04 * s, fill=(214, 222, 220, 255))
+    # Four-point sparkle, top right.
+    cx, cy, R, w = 0.80 * s, 0.22 * s, 0.11 * s, 0.03 * s
+    d.polygon([(cx, cy - R), (cx + w, cy - w), (cx + R, cy), (cx + w, cy + w),
+               (cx, cy + R), (cx - w, cy + w), (cx - R, cy), (cx - w, cy - w)], fill=(240, 222, 170, 255))
+    return _line_icon_finish(img)
+
+
 # Loaded at runtime by TravelHudMode (Resources.Load), so they live in a
 # Resources folder rather than the kit folder, with their import settings
 # written here once (Sprite, PPU 200, no mips, 9-slice border).
@@ -1234,6 +1255,7 @@ def travel_hud():
     matte, mb = travel_matte()
     travel_sprite("jg_travel_matte", matte, mb)
     travel_sprite("jg_icon_broadcast", icon_broadcast())
+    travel_sprite("jg_icon_cloud", icon_cloud())
     travel_sprite("jg_travel_mute_off", travel_mute_button(True))
     travel_sprite("jg_travel_mute_on", travel_mute_button(False))
 

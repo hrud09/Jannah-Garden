@@ -59,6 +59,7 @@ public static class BlossomOrchardBuilder
         BuildFlowers();
         BuildGlade(cloudIslands);
         BuildPetals();
+        BuildButterflies();
 
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(scene);
@@ -252,6 +253,104 @@ public static class BlossomOrchardBuilder
         var arrival = new GameObject("Arrival Point").transform;
         arrival.SetParent(_root, false);
         arrival.position = Origin + new Vector3(0f, Height(0f, -14f) + 0.5f, -14f);
+    }
+
+    /// <summary>
+    /// Adds (or replaces) just the butterflies on the Blossom Orchard already in the scene, without
+    /// rebuilding the rest of the valley.
+    /// </summary>
+    [MenuItem("Tools/Environment/Blossom Orchard/Add Butterflies")]
+    public static void AddButterflies()
+    {
+        GameObject root = null;
+        foreach (GameObject g in SceneManager.GetActiveScene().GetRootGameObjects())
+            if (g.name == RootName) { root = g; break; }
+        if (root == null) { Debug.LogWarning("[BlossomOrchardBuilder] No " + RootName + " in the open scene."); return; }
+
+        Transform old = root.transform.Find("Butterflies");
+        if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+        _root = root.transform;
+        BuildButterflies();
+        EditorSceneManager.MarkSceneDirty(root.scene);
+        Debug.Log("[BlossomOrchardBuilder] Added butterflies to " + RootName + ".");
+    }
+
+    /// <summary>
+    /// Butterflies fluttering over the valley meadows and around the dhikr glade: the same single-mesh
+    /// flock as Zone 1 (<see cref="Butterflies"/>), sharing its wing material.
+    /// </summary>
+    private static void BuildButterflies()
+    {
+        var mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Cloud Garden/Materials/CG_Butterfly.mat");
+        if (mat == null)
+        {
+            Debug.LogWarning("[BlossomOrchardBuilder] CG_Butterfly.mat not found: build Zone 1 (Cloud Garden) first. No butterflies added.");
+            return;
+        }
+
+        // Own generator, so adding butterflies never shifts the rest of the valley's random layout.
+        var rng = new System.Random(91);
+        System.Func<float, float, float> U = (lo, hi) => lo + (float)rng.NextDouble() * (hi - lo);
+        const int grid = 7;
+        const float radius = 5f;
+        var flyers = new List<Butterflies.Flyer>();
+        var homes = new List<Vector2>();
+
+        // A few around the glade, where players sit for dhikr; the rest spread over the meadows.
+        for (int k = 0; k < 4; k++)
+        {
+            float a = k / 4f * Mathf.PI * 2f + 0.4f;
+            homes.Add(new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (GladeRadius + 2.5f));
+        }
+        for (int tries = 0; homes.Count < 14 && tries < 400; tries++)
+        {
+            Vector2 p = new Vector2(U(-1f, 1f), U(-1f, 1f)) * Radius * 0.6f;
+            if (p.magnitude > Radius * 0.6f || p.magnitude < GladeRadius + 4f || NearStream(p.x, p.y, 4f)) continue;
+            bool clear = true;
+            foreach (Vector2 h in homes) if ((h - p).sqrMagnitude < 14f * 14f) { clear = false; break; }
+            if (clear) homes.Add(p);
+        }
+
+        int variant = 0;
+        foreach (Vector2 h in homes)
+        {
+            Vector3 home = Origin + new Vector3(h.x, Height(h.x, h.y), h.y);
+            var f = new Butterflies.Flyer
+            {
+                home = home,
+                radius = radius,
+                wingspan = U(0.38f, 0.52f),
+                variant = variant++ % 4,
+                tint = Color.Lerp(Color.white, new Color(1f, 0.92f, 0.95f), U(0f, 1f)),
+                ground = new float[grid * grid],
+            };
+            float ext = radius + Butterflies.GridMargin;
+            for (int gz = 0; gz < grid; gz++)
+            for (int gx = 0; gx < grid; gx++)
+            {
+                float x = h.x - ext + 2f * ext * gx / (grid - 1);
+                float z = h.y - ext + 2f * ext * gz / (grid - 1);
+                f.ground[gz * grid + gx] = Origin.y + Height(x, z);
+            }
+            flyers.Add(f);
+        }
+
+        var go = new GameObject("Butterflies");
+        go.SetActive(false);
+        go.transform.SetParent(_root, false);
+        go.transform.position = Origin + new Vector3(0f, Height(0f, 0f), 0f);
+        go.AddComponent<MeshFilter>();
+        var mr = go.AddComponent<MeshRenderer>();
+        mr.sharedMaterial = mat;
+        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        mr.receiveShadows = false;
+        mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+        mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+        var flock = go.AddComponent<Butterflies>();
+        flock.flyers = flyers.ToArray();
+        flock.gridSize = grid;
+        go.SetActive(true);
+        Undo.RegisterCreatedObjectUndo(go, "Add Butterflies");
     }
 
     private static void BuildPetals()

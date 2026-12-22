@@ -729,15 +729,44 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         }
 
         GrazingAnimal mount = _rider != null ? _rider.Mount : _cloudMount;
+        bool zone2 = ActiveZone == Zone.Zone2;
+        string body = zone2
+            ? LocalizationManager.Tr("dhikr_zone.zone2_arrival_body",
+                "A quiet orchard valley of pomegranate trees and blossoms beside a winding stream. Use the Dhikr panel to count your dhikr as you go. You can get off your Pegasus and walk the valley freely. Tap Dhikr Zones at any time to fly to Dhikr Zone 1 or return to Jannah Garden.")
+            : LocalizationManager.Tr("dhikr_zone.zone1_arrival_body",
+                "Floating cloud islands joined by rope bridges, with blossom trees and waterfalls. Use the Dhikr panel to count your dhikr as you go. You can get off your Pegasus and walk across the islands freely. Tap Dhikr Zones at any time to fly to Dhikr Zone 2 or return to Jannah Garden.");
+
+        // The audio reminder rides in the note line; muted players also get a one-tap way to turn sound on.
+        string note = LocalizationManager.Tr("dhikr_zone.audio_reminder", "Please turn on your audio for the full experience.");
+        AudioManager audio = AudioManager.Instance;
+        bool muted = audio != null && (audio.IsMusicMuted || audio.IsSfxMuted);
+
         panel.Show(
-            ZoneName,
-            LocOr("dhikr_zone.arrival_body",
-                  "You can get off your Pegasus and walk around freely. Tap Exit Dhikr Mode at any time to go back to your Pegasus from anywhere and fly home."),
-            LocOr("dhikr_zone.arrival_note",
-                  "To return to Jannah Garden you need to be riding your Pegasus."),
+            LocalizationManager.Tr("dhikr_zone.welcome_title", "Welcome to {0}", ZoneName),
+            body,
+            note,
             RideFeatures.Instance != null ? RideFeatures.Instance.IconFor(mount) : null,
             LocOr("onboarding.got_it_button", "Got it!"), false,
-            null, null, null, null);
+            null,
+            muted ? LocalizationManager.Tr("dhikr_zone.turn_on_sound", "Turn on sound") : null,
+            muted ? (System.Action)TurnSoundOn : null,
+            null);
+    }
+
+    private static void TurnSoundOn()
+    {
+        GameSettingsManager settings = FindFirstObjectByType<GameSettingsManager>();
+        if (settings != null)
+        {
+            // Through Settings so its toggles stay in step.
+            settings.SetMusic(true);
+            settings.SetSFX(true);
+        }
+        else if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.IsMusicMuted = false;
+            AudioManager.Instance.IsSfxMuted = false;
+        }
     }
 
     /// <summary>
