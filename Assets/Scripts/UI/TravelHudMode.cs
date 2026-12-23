@@ -98,6 +98,7 @@ public class TravelHudMode : MonoBehaviour
         else if (!want && IsActive) Exit();
 
         if (!IsActive) return;
+        if (dhikr) HoldZoneButtonsHidden();
 
         bool showBanner = autoFlown || dhikr;
         if (_banner != null && _banner.gameObject.activeSelf != showBanner) _banner.gameObject.SetActive(showBanner);
@@ -236,12 +237,39 @@ public class TravelHudMode : MonoBehaviour
         _hidden.Add(e);
     }
 
+    /// <summary>
+    /// The shop, Outer Garden and drawer handle buttons are never available in a Dhikr zone. Onboarding can
+    /// switch them on after this mode started (HideOthers skips inactive objects), so they are held hidden.
+    /// </summary>
+    private void HoldZoneButtonsHidden()
+    {
+        if (InGameShopManager.Instance != null) HoldHidden(InGameShopManager.Instance.openCloseButton);
+        GameOnboardingManager onboarding = GameOnboardingManager.Instance;
+        if (onboarding == null) return;
+        HoldHidden(onboarding.outerGardenButton);
+        HoldHidden(onboarding.drawerToggleButton);
+    }
+
+    private void HoldHidden(Button button)
+    {
+        if (button == null || !button.gameObject.activeInHierarchy) return;
+        foreach (HiddenEntry e in _hidden)
+        {
+            if (e.group == null || !button.transform.IsChildOf(e.group.transform)) continue;
+            e.group.alpha = 0f; e.group.interactable = false; e.group.blocksRaycasts = false;
+            return;
+        }
+        Hide(button.gameObject);
+    }
+
     private void Restore()
     {
         foreach (HiddenEntry e in _hidden)
         {
             if (e.group == null) continue;
-            if (e.added) { Destroy(e.group); continue; }
+            // Immediate: with a deferred Destroy, switching layouts (flight -> Dhikr zone) re-hides objects in
+            // the same frame through the dying group, and they pop back on screen when it goes.
+            if (e.added) { DestroyImmediate(e.group); continue; }
             e.group.alpha = e.alpha; e.group.interactable = e.interactable; e.group.blocksRaycasts = e.blocks;
         }
         _hidden.Clear();
