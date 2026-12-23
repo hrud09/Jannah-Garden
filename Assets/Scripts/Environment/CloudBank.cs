@@ -137,6 +137,11 @@ public class CloudBank : MonoBehaviour
              "for fill rate; the ring geometry and seal are preserved, just sparser.")]
     [Range(0.25f, 1f)] public float qualityScale = 1f;
 
+    [Tooltip("Optional keep-out circles in WORLD space (x, z, radius). Puffs whose card would reach " +
+             "into one are skipped, so a ring around one floating island doesn't cut through a " +
+             "neighbouring island's rock. Empty by default (no effect).")]
+    public List<Vector3> keepOut = new List<Vector3>();
+
     [Header("Layers")]
     public List<Layer> layers = new List<Layer>
     {
@@ -328,6 +333,22 @@ public class CloudBank : MonoBehaviour
         List<PuffData> puffs = layer.placement == Placement.Ring
             ? GenerateRingPuffs(layer)
             : GenerateDiscPuffs(layer);
+
+        if (keepOut != null && keepOut.Count > 0)
+        {
+            puffs.RemoveAll(puff =>
+            {
+                Vector3 w = transform.TransformPoint(puff.centre);
+                foreach (Vector3 k in keepOut)
+                {
+                    float dx = w.x - k.x, dz = w.z - k.y;
+                    float reach = k.z + puff.halfWidth * 0.75f;
+                    if (dx * dx + dz * dz < reach * reach) return true;
+                }
+
+                return false;
+            });
+        }
 
         if (puffs.Count == 0)
         {

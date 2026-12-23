@@ -71,7 +71,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     public enum Zone
     {
         Zone1, // Cloud Islands
-        Zone2  // Blossom Orchard
+        Zone2  // Dhikr Area 2 (floating islands)
     }
 
     /// <summary>The zone the player is flying to, on, or last visited.</summary>
@@ -110,6 +110,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     private int _pathIndex;
     private float _flightTime;
     private bool _hasLiftedOff;
+    private bool _spiral; // on the long climb to, or descent from, the zone above the garden
 
     // Smoothed control outputs so turns, climbs, and speed changes feel organic instead of robotic.
     private float _smoothTurn;
@@ -174,21 +175,10 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         }
         else if (zone == Zone.Zone2)
         {
+            // The zone floats right above the garden: spiral up round it, through the clouds.
             _targetPosition = cloudPos;
-            Vector3 dirIn = FlatDir(startPos, cloudPos);
-            if (FlatDistance(startPos, cloudPos) > warpDistance)
-            {
-                // Climb out of the garden, jump the gap, then sweep in over the valley rim.
-                _pathPoints = BuildClimbOutPath(startPos, dirIn, 35f);
-                _warpTo = cloudPos - dirIn * (cloudRadius + 60f) + Vector3.up * 45f;
-                _warpFacing = dirIn;
-                _warpPath = BuildValleyApproachPath(_warpTo, cloudPos, cloudRadius);
-                _warpPending = true;
-            }
-            else
-            {
-                _pathPoints = BuildValleyApproachPath(startPos, cloudPos, cloudRadius);
-            }
+            _pathPoints = CloudSpiralPath.Up(startPos, rider.Mount.transform.forward,
+                                             DhikrZoneVisibility.RootOf(Zone.Zone2).transform.position, cloudPos);
         }
         else
         {
@@ -196,6 +186,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             _pathPoints = BuildCloudApproachPath(startPos, rider.Mount.transform.forward, cloudPos, cloudRadius);
         }
         BeginFlightState(rider.IsFlying);
+        _spiral = zone == Zone.Zone2;
         State = TravelState.FlyingToCloud;
 
         rider.IgnoreFlightBounds = true;
@@ -229,10 +220,13 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             if (!wasActive) newRoot.SetActive(false);
             return false;
         }
+        // Both zones hang over the garden, so the new one stays hidden until the jump.
+        newRoot.SetActive(false);
 
         AttachRider(rider);
         DestroyEdgeWalls();
         rider.ManualFlightArea = null;
+        rider.ManualFlightHeights = null;
 
         Vector3 startPos = rider.Mount.transform.position;
         Vector3 dirIn = FlatDir(startPos, cloudPos);
@@ -242,7 +236,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         if (zone == Zone.Zone2)
         {
             _warpTo = cloudPos - dirIn * (cloudRadius + 60f) + Vector3.up * 45f;
-            _warpPath = BuildValleyApproachPath(_warpTo, cloudPos, cloudRadius);
+            _warpPath = BuildIslandsApproachPath(_warpTo, cloudPos, cloudRadius);
         }
         else
         {
@@ -279,6 +273,11 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         {
             _pathPoints = flightPath.BuildToGardenSamples(startPos, _returnPosition);
         }
+        else if (ActiveZone == Zone.Zone2)
+        {
+            _pathPoints = CloudSpiralPath.Down(startPos, rider.Mount.transform.forward,
+                                               DhikrZoneVisibility.RootOf(Zone.Zone2).transform.position, _returnPosition);
+        }
         else if (FlatDistance(startPos, _returnPosition) > warpDistance)
         {
             // Climb up over the rim, jump the gap, then glide down to where the Pegasus took off.
@@ -294,6 +293,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             _pathPoints = BuildGardenReturnPath(startPos, rider.Mount.transform.forward, _returnPosition);
         }
         BeginFlightState(rider.IsFlying);
+        _spiral = ActiveZone == Zone.Zone2;
         State = TravelState.FlyingToGarden;
         SetDhikrAudio(false);
 
@@ -312,6 +312,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
 
     private void BeginFlightState(bool alreadyFlying)
     {
+        _spiral = false;
         _pathIndex = 0;
         _flightTime = 0f;
         _hasLiftedOff = alreadyFlying;
@@ -462,7 +463,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         }
 
         // Smooth vertical glide toward the aim point's altitude.
-        float desiredVertical = Mathf.Clamp((aimPoint.y - pos.y) / 6.5f, -0.75f, 1f);
+        float desiredVertical = Mathf.Clamp((aimPoint.y - pos.y) / 6.5f, _spiral ? -1.3f : -0.75f, _spiral ? 1.7f : 1f);
         if (State == TravelState.FlyingToCloud && progress > 0.9f && flatDistToFinal <= arrivalRadius * 1.25f)
         {
             // Gentle touchdown flare onto the cloud surface.
@@ -570,17 +571,17 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     }
 
     /// <summary>
-    /// Sweeps from outside the Blossom Orchard over its hill rim and glides down into the valley, staying
-    /// above the rim's crest until well inside it.
+    /// Sweeps in from outside Zone 2 and glides down onto its centre island, staying above the outer islands'
+    /// trees until well inside them.
     /// </summary>
-    private Vector3[] BuildValleyApproachPath(Vector3 startPos, Vector3 target, float valleyRadius)
+    private Vector3[] BuildIslandsApproachPath(Vector3 startPos, Vector3 target, float zoneRadius)
     {
         Vector3 dirIn = FlatDir(startPos, target);
-        const float rimClearance = 32f; // the rim crest is ~22 m above the valley floor
+        const float treeClearance = 32f; // the tallest trees and the mountain are ~18 m above the landing spot
         Vector3 p0 = startPos + Vector3.up * 2.5f;
-        Vector3 p1 = target - dirIn * (valleyRadius * 0.95f);
-        p1.y = Mathf.Max(target.y + rimClearance, startPos.y);
-        Vector3 p2 = target - dirIn * (valleyRadius * 0.35f) + Vector3.up * 12f;
+        Vector3 p1 = target - dirIn * (zoneRadius * 0.95f);
+        p1.y = Mathf.Max(target.y + treeClearance, startPos.y);
+        Vector3 p2 = target - dirIn * (zoneRadius * 0.35f) + Vector3.up * 12f;
         return SampleCubicBezier(p0, p1, p2, target, PathSampleCount);
     }
 
@@ -691,7 +692,11 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             DhikrZoneVisibility.SetVisible(true); // only the zone landed on
             if (TryResolveCloudTarget(out Vector3 surface, out _)) _cloudSurfaceY = surface.y;
             EnsureEdgeWalls();
-            if (_rider != null) _rider.ManualFlightArea = ComputeCloudFlightArea();
+            if (_rider != null)
+            {
+                _rider.ManualFlightArea = ComputeCloudFlightArea();
+                _rider.ManualFlightHeights = CloudFlightHeights();
+            }
             SetDhikrAudio(true);
             ShowArrivalInfo();
         }
@@ -701,6 +706,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             if (_rider != null)
             {
                 _rider.IgnoreFlightBounds = false;
+                _rider.ManualFlightHeights = null;
                 _rider.DismountLocked = false;
             }
             DestroyEdgeWalls();
@@ -732,7 +738,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         bool zone2 = ActiveZone == Zone.Zone2;
         string body = zone2
             ? LocalizationManager.Tr("dhikr_zone.zone2_arrival_body",
-                "A quiet orchard valley of pomegranate trees and blossoms beside a winding stream. Use the Dhikr panel to count your dhikr as you go. You can get off your Pegasus and walk the valley freely. Tap Dhikr Zones at any time to fly to Dhikr Zone 1 or return to Jannah Garden.")
+                "Floating islands of glowing trees, joined by rope bridges around a waterfall and a clear lake. Use the Dhikr panel to count your dhikr as you go. You can get off your Pegasus and walk across the islands freely. Tap Dhikr Zones at any time to fly to Dhikr Zone 1 or return to Jannah Garden.")
             : LocalizationManager.Tr("dhikr_zone.zone1_arrival_body",
                 "Floating cloud islands joined by rope bridges, with blossom trees and waterfalls. Use the Dhikr panel to count your dhikr as you go. You can get off your Pegasus and walk across the islands freely. Tap Dhikr Zones at any time to fly to Dhikr Zone 2 or return to Jannah Garden.");
 
@@ -832,12 +838,12 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
 
         if (ActiveZone == Zone.Zone2)
         {
-            cloudRadius = 60f; // inner valley, inside the hill rim
-            GameObject orchard = DhikrZoneVisibility.RootOf(Zone.Zone2);
-            if (orchard == null) { position = Vector3.zero; return false; }
-            Transform arrival = orchard.transform.Find("Arrival Point");
+            cloudRadius = 60f; // reaches out to the side islands
+            GameObject zoneRoot = DhikrZoneVisibility.RootOf(Zone.Zone2);
+            if (zoneRoot == null) { position = Vector3.zero; return false; }
+            Transform arrival = zoneRoot.transform.Find("Arrival Point");
             Collider ground = ResolveCloudGroundCollider();
-            Vector3 spot = arrival != null ? arrival.position : orchard.transform.position;
+            Vector3 spot = arrival != null ? arrival.position : zoneRoot.transform.position;
             if (ground != null &&
                 ground.Raycast(new Ray(spot + Vector3.up * 60f, Vector3.down), out RaycastHit h, 120f))
                 spot = h.point;
@@ -1064,6 +1070,15 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         return area;
     }
 
+    /// <summary>Zone 2 is above the garden: hand-flown flight stays between its cloud layer and a little over its trees.</summary>
+    private static Vector2? CloudFlightHeights()
+    {
+        if (ActiveZone != Zone.Zone2) return null;
+        GameObject root = DhikrZoneVisibility.RootOf(Zone.Zone2);
+        if (root == null || !root.TryGetComponent(out OverheadZoneClouds clouds)) return null;
+        return new Vector2(clouds.LowestFlight, root.transform.position.y + 78f);
+    }
+
     private void DestroyEdgeWalls()
     {
         if (_edgeWalls == null) return;
@@ -1084,8 +1099,8 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     {
         if (ActiveZone == Zone.Zone2)
         {
-            GameObject orchard = DhikrZoneVisibility.RootOf(Zone.Zone2);
-            Transform g = orchard != null ? orchard.transform.Find("Ground") : null;
+            GameObject zoneRoot = DhikrZoneVisibility.RootOf(Zone.Zone2);
+            Transform g = zoneRoot != null ? zoneRoot.transform.Find("Floating Islands/Centre Island/Grass Top") : null;
             return g != null ? g.GetComponent<Collider>() : null;
         }
         if (cloudTargetOverride != null)
@@ -1108,6 +1123,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             if (_rider.Driver == (IRideDriver)this) _rider.Driver = null;
             _rider.IgnoreFlightBounds = false;
             _rider.ManualFlightArea = null;
+            _rider.ManualFlightHeights = null;
             _rider.DismountLocked = false;
         }
         if (_returnRoutine != null) { StopCoroutine(_returnRoutine); _returnRoutine = null; }

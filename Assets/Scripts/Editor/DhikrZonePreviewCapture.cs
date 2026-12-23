@@ -19,14 +19,14 @@ public static class DhikrZonePreviewCapture
     private static readonly string[] IgnoreForFraming = { "Distant Islets" };
 
     /// <summary>
-    /// Per-zone framing: the child to frame instead of the whole root, and the camera's pitch. Zone 2 is a
-    /// valley, so it is framed on its orchard from a steeper angle, which keeps the outer hillside out of shot.
+    /// Per-zone framing: the child to frame instead of the whole root, and the camera's pitch. Zone 2 is
+    /// framed on its centre island, leaving out the falls below it, the distant islands and the kilometre-wide cloud banks.
     /// </summary>
     private static readonly System.Collections.Generic.Dictionary<string, (string focusChild, float pitch)> Framing =
         new System.Collections.Generic.Dictionary<string, (string, float)>
         {
             { DhikrZoneVisibility.RootName, (null, 30f) },
-            { DhikrZoneVisibility.Zone2RootName, ("Orchard Rows", 38f) },
+            { DhikrZoneVisibility.Zone2RootName, ("Floating Islands/Centre Island/Grass Top", 22f) },
         };
 
     [MenuItem("Tools/Environment/Dhikr Zones/Capture Previews")]

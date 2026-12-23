@@ -46,7 +46,7 @@ public static class DhikrZoneCatalog
                   PreviewFolder + "/Zone1", DhikrZoneVisibility.RootName),
         new Entry(CloudIslandTravel.Zone.Zone2,
                   "dhikr_zone2.banner", "Dhikr Zone 2",
-                  "dhikr_zone.zone2_blurb", "A hidden orchard valley of pomegranates, blossoms and a winding stream.",
+                  "dhikr_zone.zone2_blurb", "Glowing trees on floating islands, with a waterfall, a lake and rope bridges.",
                   PreviewFolder + "/Zone2", DhikrZoneVisibility.Zone2RootName),
     };
 }

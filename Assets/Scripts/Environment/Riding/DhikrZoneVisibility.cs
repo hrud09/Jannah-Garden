@@ -13,8 +13,8 @@ public static class DhikrZoneVisibility
     /// <summary>Root of Dhikr Zone 1 (the floating Cloud Islands).</summary>
     public const string RootName = "Cloud Islands";
 
-    /// <summary>Root of Dhikr Zone 2 (the Blossom Orchard valley, built by BlossomOrchardBuilder).</summary>
-    public const string Zone2RootName = "Blossom Orchard";
+    /// <summary>Root of Dhikr Zone 2 (Zaman's floating islands, placed by DhikrArea2Importer).</summary>
+    public const string Zone2RootName = "Dhikr Area 2";
 
     private static GameObject _root;
     private static GameObject _root2;

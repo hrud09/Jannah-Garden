@@ -160,6 +160,12 @@ public class AnimalRider : MonoBehaviour
     /// </summary>
     public Bounds? ManualFlightArea { get; set; }
 
+    /// <summary>
+    /// Height range for player-steered flight while <see cref="IgnoreFlightBounds"/> is on: x = lowest, y = highest.
+    /// Null = only the default ceiling. Keeps a visit to a zone above the garden from sinking back into the garden.
+    /// </summary>
+    public Vector2? ManualFlightHeights { get; set; }
+
     /// <summary>When true, normal dismount requests are blocked (used while visiting Cloud Islands).</summary>
     public bool DismountLocked { get; set; }
 
@@ -872,9 +878,19 @@ public class AnimalRider : MonoBehaviour
         }
         else
         {
-            const float cloudCeiling = 160f;
+            // Scripted travel follows its own path, so only the player is held to a height.
+            float cloudCeiling = Driver != null ? float.MaxValue : ManualFlightHeights?.y ?? 160f;
             next.y = Mathf.Min(next.y, Mathf.Max(cloudCeiling, floor));
             if (next.y >= cloudCeiling - 0.05f && _climbRate > 0f) _climbRate = 0f;
+
+            if (Driver == null && ManualFlightHeights.HasValue && next.y < ManualFlightHeights.Value.x)
+            {
+                // Open sky below: hover here, and drop a landing request that has nothing to land on.
+                next.y = Mathf.Max(next.y, Mathf.Min(from.y, ManualFlightHeights.Value.x));
+                _climbRate = Mathf.Max(0f, _climbRate);
+                _landingRequested = false;
+                _landingToDismount = false;
+            }
         }
 
         if (next.y <= floor + 0.02f && _climbRate <= 0.01f)
@@ -1204,7 +1220,8 @@ public class AnimalRider : MonoBehaviour
         while (t != null)
         {
             if (t.name.StartsWith("Cloud_", System.StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(t.name, "Cloud Islands", System.StringComparison.OrdinalIgnoreCase))
+                string.Equals(t.name, DhikrZoneVisibility.RootName, System.StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(t.name, DhikrZoneVisibility.Zone2RootName, System.StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }

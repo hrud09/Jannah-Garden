@@ -47,6 +47,9 @@ public static class InstancedSceneryBaker
         /// <summary>Objects at least this size class (4 = 4 m and up) get a cell of their own.</summary>
         public int OwnCellClass = 4;
 
+        /// <summary>Grid cell size (m) for objects that share cells. Bigger = fewer cells (e.g. a far wall of tree cards).</summary>
+        public float CellSize = 8f;
+
         /// <summary>
         /// For LODGroups with 4+ levels (e.g. trees with an appended billboard impostor) the middle slot uses the
         /// second-to-last level instead of LOD1, so: LOD0 near, the lightest mesh LOD mid-range, impostor far.
@@ -174,8 +177,8 @@ public static class InstancedSceneryBaker
 
         public InstancedSceneryData BuildData(string path)
         {
-            // Group entries into 8 m cells keyed by (size class, grid x, grid z), or (class, owner) for big objects.
-            const float cs = 8f;
+            // Group entries into CellSize (8 m) cells keyed by (size class, grid x, grid z), or (class, owner) for big objects.
+            float cs = CellSize;
             var cellMap = new Dictionary<(int, int, int), List<Entry>>();
             foreach (var e in entries)
             {

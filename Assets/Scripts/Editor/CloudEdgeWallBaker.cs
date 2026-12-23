@@ -43,7 +43,16 @@ public static class CloudEdgeWallBaker
 
         var bridgeColliders = new HashSet<Collider>();
         List<Collider> ground = CollectGround(root.transform, bridgeColliders);
-        if (ground.Count == 0) return "FAILED: no cloud island or bridge colliders under 'Cloud Islands'.";
+        return Bake(root, ground, bridgeColliders, MeshPath);
+    }
+
+    /// <summary>
+    /// Bakes the walls round any zone: <paramref name="ground"/> is everything a player can walk on,
+    /// <paramref name="bridgeColliders"/> the part of it that is bridges.
+    /// </summary>
+    public static string Bake(GameObject root, List<Collider> ground, HashSet<Collider> bridgeColliders, string meshPath)
+    {
+        if (ground.Count == 0) return $"FAILED: no island or bridge colliders under '{root.name}'.";
 
         // Colliders under an inactive root still raycast in the editor only if enabled and active;
         // the root may be saved inactive, so turn it on for the bake.
@@ -258,16 +267,16 @@ public static class CloudEdgeWallBaker
         for (int i = 0; i < verts.Count; i++) verts[i] = rt.InverseTransformPoint(verts[i]);
 
         // Always write a fresh asset: a MeshCollider refused to take back a mesh asset edited in place.
-        var mesh = new Mesh { name = "CloudEdgeWalls" };
+        var mesh = new Mesh { name = Path.GetFileNameWithoutExtension(meshPath) };
         mesh.indexFormat = verts.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
         mesh.SetVertices(verts);
         mesh.SetTriangles(tris, 0);
         mesh.RecalculateBounds();
-        if (AssetDatabase.LoadAssetAtPath<Mesh>(MeshPath) != null) AssetDatabase.DeleteAsset(MeshPath);
-        Directory.CreateDirectory(Path.GetDirectoryName(MeshPath));
-        AssetDatabase.CreateAsset(mesh, MeshPath);
+        if (AssetDatabase.LoadAssetAtPath<Mesh>(meshPath) != null) AssetDatabase.DeleteAsset(meshPath);
+        Directory.CreateDirectory(Path.GetDirectoryName(meshPath));
+        AssetDatabase.CreateAsset(mesh, meshPath);
         AssetDatabase.SaveAssets();
-        mesh = AssetDatabase.LoadAssetAtPath<Mesh>(MeshPath);
+        mesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
 
         Transform walls = rt.Find(CloudIslandTravel.EdgeWallsName);
         if (walls == null)
@@ -306,7 +315,7 @@ public static class CloudEdgeWallBaker
         EditorSceneManager.MarkSceneDirty(root.scene);
 
         return $"Baked {segments} wall pieces ({tris.Count / 3} tris) from {ground.Count} ground colliders on a " +
-               $"{nx}x{nz} grid; filled {filled} interior steep cells. Mesh: {MeshPath}";
+               $"{nx}x{nz} grid; filled {filled} interior steep cells. Mesh: {meshPath}";
     }
 
     private static GameObject FindRoot()

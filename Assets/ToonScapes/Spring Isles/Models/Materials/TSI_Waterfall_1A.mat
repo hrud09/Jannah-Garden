@@ -213,6 +213,8 @@ Material:
     - _RefractionIntensity: 0
     - _RefractionScale: 0.2
     - _RefractionScrollSpeed: -1
+    - _ScreenSpaceReflections: 1
+    - _ScreenSpaceReflectionsContributeTransparent: 1
     - _ShallowColorDepth: 4.6
     - _Smoothness: 1
     - _Smoothness1: 1
