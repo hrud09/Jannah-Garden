@@ -3,7 +3,7 @@ using UnityEngine.Rendering;
 
 /// <summary>
 /// Lets the main camera see further while this object is active. The garden's far plane is kept short for
-/// phones (MobileEnvironmentOptimizer), but Dhikr Zone 2 is an open sky: its islands span ~180 m and its cloud
+/// phones (MobileEnvironmentOptimizer), but a Dhikr zone is an open sky: its islands span ~180 m and its cloud
 /// horizon stands ~1 km away.
 ///
 /// It also hides the garden's Skyline Mountains there: that ring is ~12 km wide, so it would poke out above the

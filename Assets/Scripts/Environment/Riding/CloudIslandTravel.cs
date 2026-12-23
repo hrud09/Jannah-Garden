@@ -95,6 +95,9 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     private Vector3 _warpFacing;
     private Vector3[] _warpPath;
 
+    [Tooltip("Flying from zone to zone, how far below the clear edge of the clouds the Pegasus dips (metres).")]
+    public float underCloudDepth = 20f;
+
     [Tooltip("Height of the invisible walls around the cloud's edge that keep a walking player from falling (metres).")]
     public float edgeWallHeight = 4f;
 
@@ -110,7 +113,8 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     private int _pathIndex;
     private float _flightTime;
     private bool _hasLiftedOff;
-    private bool _spiral; // on the long climb to, or descent from, the zone above the garden
+    private bool _spiral; // on the long climb to, or descent from, a zone above the garden
+    private OverheadZoneClouds _leaving; // zone to zone: the old zone's clouds, until the camera is in them
 
     // Smoothed control outputs so turns, climbs, and speed changes feel organic instead of robotic.
     private float _smoothTurn;
@@ -167,18 +171,18 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         _returnPosition.y = Mathf.Max(_returnPosition.y, RideRoutes.GroundHeight(_returnPosition) + gardenArrivalHeight);
 
         _warpPending = false;
-        CloudFlightPath flightPath = zone == Zone.Zone1 ? ResolveFlightPath() : null; // the scene's path is Zone 1's
+        OverheadZoneClouds clouds = CloudsOf(zone);
+        CloudFlightPath flightPath = clouds == null && zone == Zone.Zone1 ? ResolveFlightPath() : null; // the scene's path is Zone 1's
         if (flightPath != null && flightPath.HasValidPath)
         {
             _targetPosition = flightPath.GetWorldWaypoint(flightPath.waypoints.Count - 1);
             _pathPoints = flightPath.BuildToCloudSamples(startPos);
         }
-        else if (zone == Zone.Zone2)
+        else if (clouds != null)
         {
-            // The zone floats right above the garden: spiral up round it, through the clouds.
+            // The zone floats above the garden: spiral up round it, through the clouds.
             _targetPosition = cloudPos;
-            _pathPoints = CloudSpiralPath.Up(startPos, rider.Mount.transform.forward,
-                                             DhikrZoneVisibility.RootOf(Zone.Zone2).transform.position, cloudPos);
+            _pathPoints = CloudSpiralPath.Up(startPos, rider.Mount.transform.forward, clouds.Centre, cloudPos);
         }
         else
         {
@@ -186,7 +190,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             _pathPoints = BuildCloudApproachPath(startPos, rider.Mount.transform.forward, cloudPos, cloudRadius);
         }
         BeginFlightState(rider.IsFlying);
-        _spiral = zone == Zone.Zone2;
+        _spiral = clouds != null;
         State = TravelState.FlyingToCloud;
 
         rider.IgnoreFlightBounds = true;
@@ -196,9 +200,10 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     }
 
     /// <summary>
-    /// From one Dhikr zone straight to another: climbs out of the current zone, jumps to a staging point
-    /// beside the new one, and flies in. The old zone is hidden at the jump. The garden take-off spot is kept,
-    /// so Return to Garden still lands where the player first left.
+    /// From one Dhikr zone to another: down through the current zone's clouds, along below them over the garden,
+    /// then up through the clouds to the new zone. The zones are swapped inside the clouds on the way down, where
+    /// the haze hides it. The garden take-off spot is kept, so Return to Garden still lands where the player
+    /// first left. (Without a cloud layer on both zones it jumps to a staging point beside the new one instead.)
     /// </summary>
     public bool FlyToOtherZone(AnimalRider rider, Zone zone)
     {
@@ -220,7 +225,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             if (!wasActive) newRoot.SetActive(false);
             return false;
         }
-        // Both zones hang over the garden, so the new one stays hidden until the jump.
+        // Both zones hang over the garden, so the new one stays hidden until the swap.
         newRoot.SetActive(false);
 
         AttachRider(rider);
@@ -231,9 +236,21 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         Vector3 startPos = rider.Mount.transform.position;
         Vector3 dirIn = FlatDir(startPos, cloudPos);
         _targetPosition = cloudPos;
-        _pathPoints = BuildClimbOutPath(startPos, dirIn, 35f);
+        OverheadZoneClouds cloudsOut = CloudsOf(previous), cloudsIn = CloudsOf(zone);
+        bool underClouds = cloudsOut != null && cloudsIn != null;
+        _warpPending = !underClouds;
         _warpFacing = dirIn;
-        if (zone == Zone.Zone2)
+        if (underClouds)
+        {
+            Terrain terrain = Terrain.activeTerrain;
+            Vector3 garden = terrain != null
+                ? terrain.transform.position + terrain.terrainData.size * 0.5f
+                : _returnPosition;
+            float lowY = Mathf.Min(cloudsOut.ClearBelow, cloudsIn.ClearBelow) - underCloudDepth;
+            _pathPoints = CloudSpiralPath.Between(startPos, rider.Mount.transform.forward, cloudsOut.Centre,
+                                                  cloudsIn.Centre, cloudPos, garden, lowY);
+        }
+        else if (zone == Zone.Zone2)
         {
             _warpTo = cloudPos - dirIn * (cloudRadius + 60f) + Vector3.up * 45f;
             _warpPath = BuildIslandsApproachPath(_warpTo, cloudPos, cloudRadius);
@@ -243,10 +260,12 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             _warpTo = cloudPos - dirIn * (cloudRadius + 60f) + Vector3.up * 25f;
             _warpPath = BuildCloudApproachPath(_warpTo, dirIn, cloudPos, cloudRadius);
         }
-        _warpPending = true;
+        if (!underClouds) _pathPoints = BuildClimbOutPath(startPos, dirIn, 35f);
 
         if (_cloudMount != null) _cloudMount.HeldInPlace = false;
         BeginFlightState(rider.IsFlying);
+        _spiral = underClouds;
+        _leaving = underClouds ? cloudsOut : null;
         State = TravelState.FlyingToCloud;
 
         rider.IgnoreFlightBounds = true;
@@ -268,15 +287,15 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         Vector3 startPos = rider.Mount.transform.position;
         _targetPosition = _returnPosition;
         _warpPending = false;
-        CloudFlightPath flightPath = ActiveZone == Zone.Zone1 ? ResolveFlightPath() : null;
+        OverheadZoneClouds clouds = CloudsOf(ActiveZone);
+        CloudFlightPath flightPath = clouds == null && ActiveZone == Zone.Zone1 ? ResolveFlightPath() : null;
         if (flightPath != null && flightPath.HasValidPath && flightPath.useForReturnTrip)
         {
             _pathPoints = flightPath.BuildToGardenSamples(startPos, _returnPosition);
         }
-        else if (ActiveZone == Zone.Zone2)
+        else if (clouds != null)
         {
-            _pathPoints = CloudSpiralPath.Down(startPos, rider.Mount.transform.forward,
-                                               DhikrZoneVisibility.RootOf(Zone.Zone2).transform.position, _returnPosition);
+            _pathPoints = CloudSpiralPath.Down(startPos, rider.Mount.transform.forward, clouds.Centre, _returnPosition);
         }
         else if (FlatDistance(startPos, _returnPosition) > warpDistance)
         {
@@ -293,7 +312,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             _pathPoints = BuildGardenReturnPath(startPos, rider.Mount.transform.forward, _returnPosition);
         }
         BeginFlightState(rider.IsFlying);
-        _spiral = ActiveZone == Zone.Zone2;
+        _spiral = clouds != null;
         State = TravelState.FlyingToGarden;
         SetDhikrAudio(false);
 
@@ -301,6 +320,13 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         rider.DismountLocked = true;
         rider.Driver = this;
         return true;
+    }
+
+    /// <summary>The cloud layer below a zone, or null if it has none.</summary>
+    private static OverheadZoneClouds CloudsOf(Zone zone)
+    {
+        GameObject root = DhikrZoneVisibility.RootOf(zone);
+        return root != null ? root.GetComponent<OverheadZoneClouds>() : null;
     }
 
     private CloudFlightPath ResolveFlightPath()
@@ -313,6 +339,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     private void BeginFlightState(bool alreadyFlying)
     {
         _spiral = false;
+        _leaving = null;
         _pathIndex = 0;
         _flightTime = 0f;
         _hasLiftedOff = alreadyFlying;
@@ -335,6 +362,15 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
 
         Transform t = rider.Mount.transform;
         Vector3 pos = t.position;
+
+        // Zone to zone: the camera has sunk into the middle of the clouds, so nothing but haze is on screen.
+        if (_leaving != null && !_leaving.IsAbove)
+        {
+            _leaving = null;
+            DhikrZoneVisibility.SetVisible(true); // only the new zone
+            OverheadZoneClouds arriving = CloudsOf(ActiveZone);
+            if (arriving != null) arriving.Refresh(); // its haze takes over within this frame
+        }
 
         // Track progress along the smooth spline.
         AdvancePathIndex(pos);
@@ -453,7 +489,8 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
 
             // Smoothly ease speed on tight turns and during the final landing flare.
             float turnEase = Mathf.Lerp(1f, 0.35f, Mathf.InverseLerp(30f, 95f, absYaw));
-            float landingEase = Mathf.Lerp(1f, 0.25f, Mathf.InverseLerp(arrivalRadius * 4.5f, arrivalRadius * 0.6f, flatDistToFinal));
+            // (A spiral can pass right under its landing spot long before it lands.)
+            float landingEase = _spiral && progress < 0.75f ? 1f : Mathf.Lerp(1f, 0.25f, Mathf.InverseLerp(arrivalRadius * 4.5f, arrivalRadius * 0.6f, flatDistToFinal));
             desiredForward = flightPace * turnEase * landingEase;
         }
         else if (State == TravelState.FlyingToCloud && progress > 0.85f)
@@ -1070,13 +1107,12 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         return area;
     }
 
-    /// <summary>Zone 2 is above the garden: hand-flown flight stays between its cloud layer and a little over its trees.</summary>
+    /// <summary>The zones are above the garden: hand-flown flight stays between the zone's cloud layer and a little over its trees.</summary>
     private static Vector2? CloudFlightHeights()
     {
-        if (ActiveZone != Zone.Zone2) return null;
-        GameObject root = DhikrZoneVisibility.RootOf(Zone.Zone2);
-        if (root == null || !root.TryGetComponent(out OverheadZoneClouds clouds)) return null;
-        return new Vector2(clouds.LowestFlight, root.transform.position.y + 78f);
+        OverheadZoneClouds clouds = CloudsOf(ActiveZone);
+        if (clouds == null) return null;
+        return new Vector2(clouds.LowestFlight, clouds.transform.position.y + 78f);
     }
 
     private void DestroyEdgeWalls()
@@ -1129,6 +1165,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         if (_returnRoutine != null) { StopCoroutine(_returnRoutine); _returnRoutine = null; }
         _warpPending = false;
         _warpPath = null;
+        _leaving = null;
         if (_cloudMount != null) _cloudMount.HeldInPlace = false;
         _cloudMount = null;
         DestroyEdgeWalls();

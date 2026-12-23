@@ -22,6 +22,15 @@ public class OverheadZoneClouds : MonoBehaviour
     [Tooltip("Fully white within this distance of the middle, which hides the swap (metres).")]
     public float solidDepth = 3f;
 
+    [Tooltip("Middle of the zone's islands, relative to this root (metres). Flights spiral round it.")]
+    public Vector3 centreOffset;
+
+    /// <summary>Middle of the zone's islands, in world space.</summary>
+    public Vector3 Centre => transform.position + centreOffset;
+
+    /// <summary>Height at which the haze below the layer has fully cleared.</summary>
+    public float ClearBelow => LayerY - hazeDepth;
+
     public Color hazeColor = new Color(0.95f, 0.97f, 1f, 1f);
 
     [Tooltip("The zone's opaque floor of cloud. Shown only from above the layer.")]
@@ -43,8 +52,9 @@ public class OverheadZoneClouds : MonoBehaviour
 
     private void OnEnable()
     {
-        Camera cam = Camera.main;
-        IsAbove = cam != null && cam.transform.position.y > LayerY;
+        // The garden is only hidden from Refresh on, so a zone switched on and straight off again (to look up its
+        // landing spot) never touches what the zone being left has hidden.
+        IsAbove = false;
         Apply();
     }
 
@@ -55,7 +65,10 @@ public class OverheadZoneClouds : MonoBehaviour
         if (_hazeCanvas != null) _hazeCanvas.enabled = false;
     }
 
-    private void LateUpdate()
+    private void LateUpdate() => Refresh();
+
+    /// <summary>Matches the haze, floor and garden to where the camera is now.</summary>
+    public void Refresh()
     {
         Camera cam = Camera.main;
         if (cam == null) return;

@@ -23786,6 +23786,88 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TreeImpostorMarker
   originalLastThreshold: 0.02
   originalFadeMode: 1
+--- !u!1 &514784102
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 514784103}
+  - component: {fileID: 514784104}
+  m_Layer: 0
+  m_Name: Cumulus Ring
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &514784103
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 514784102}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2025444861}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &514784104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 514784102}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c6e59c3c74a1f040b3670d01648f92a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CloudBank
+  cloudMaterial: {fileID: 2100000, guid: 1a628b7c64c336f4fb80b2b7aa822375, type: 2}
+  renderLayer: Culling Layer
+  sectors: 16
+  terrain: {fileID: 0}
+  seed: 4244
+  qualityScale: 1
+  keepOut:
+  - {x: -37.21146, y: 448.97302, z: 15.054585}
+  - {x: 314.16672, y: 507.53476, z: 16.821262}
+  - {x: 45.80473, y: 619.59814, z: 13.042793}
+  - {x: 436.57983, y: 403.22186, z: 14.752796}
+  - {x: -157.2552, y: 343.6645, z: 11.23889}
+  - {x: 217.45438, y: 717.5764, z: 16.900148}
+  - {x: -269.05603, y: 575.257, z: 13.65556}
+  layers:
+  - name: Cumulus Ring
+    enabled: 1
+    placement: 0
+    material: {fileID: 0}
+    radius: 320
+    radiusJitter: 80
+    baseHeight: -55
+    topHeight: 0
+    rows: 2
+    innerRadius: 0
+    discCount: 140
+    followTerrain: 1
+    groundClearance: 5
+    heightJitter: 6
+    minWidth: 90
+    maxWidth: 150
+    heightRatio: 0.75
+    angularSpacing: 0.9
+    opacity: 1
+    innerDensity: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    tintVariation: 0.06
+    opacityVariation: 0.1
 --- !u!1 &515554378
 GameObject:
   m_ObjectHideFlags: 0
@@ -27106,7 +27188,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6155909144145541424, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 82.6
+      value: 160
       objectReference: {fileID: 0}
     - target: {fileID: 6155909144145541424, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
       propertyPath: m_LocalPosition.z
@@ -27512,6 +27594,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Cloud Islands
       objectReference: {fileID: 0}
+    - target: {fileID: 9060794251888568614, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 9100630417325953532, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 22
@@ -27526,7 +27612,16 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6155909144145541424, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 256075156}
-    m_AddedComponents: []
+    - targetCorrespondingSourceObject: {fileID: 6155909144145541424, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2025444861}
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9060794251888568614, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 915240545}
+    - targetCorrespondingSourceObject: {fileID: 9060794251888568614, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 915240544}
   m_SourcePrefab: {fileID: 100100000, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
 --- !u!1 &579394831
 GameObject:
@@ -31996,6 +32091,104 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 817526055909912024, guid: 44616610751b01b47bc32e329c7f6c2a, type: 3}
   m_PrefabInstance: {fileID: 672315288}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &673639228
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 673639229}
+  - component: {fileID: 673639230}
+  m_Layer: 0
+  m_Name: Centre Island Clouds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &673639229
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 673639228}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2025444861}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &673639230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 673639228}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c6e59c3c74a1f040b3670d01648f92a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CloudBank
+  cloudMaterial: {fileID: 2100000, guid: 1a628b7c64c336f4fb80b2b7aa822375, type: 2}
+  renderLayer: Culling Layer
+  sectors: 16
+  terrain: {fileID: 0}
+  seed: 4243
+  qualityScale: 1
+  keepOut: []
+  layers:
+  - name: Island Bed
+    enabled: 1
+    placement: 1
+    material: {fileID: 0}
+    radius: 80
+    radiusJitter: 18
+    baseHeight: -54
+    topHeight: -44
+    rows: 3
+    innerRadius: 0
+    discCount: 34
+    followTerrain: 0
+    groundClearance: 5
+    heightJitter: 6
+    minWidth: 44
+    maxWidth: 62
+    heightRatio: 0.5
+    angularSpacing: 0.35
+    opacity: 1
+    innerDensity: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    tintVariation: 0.06
+    opacityVariation: 0.1
+  - name: Island Wisps
+    enabled: 1
+    placement: 1
+    material: {fileID: 2100000, guid: 89cacf525d3393c4daa1548f29b14bf6, type: 2}
+    radius: 200
+    radiusJitter: 18
+    baseHeight: -24
+    topHeight: 6
+    rows: 3
+    innerRadius: 110
+    discCount: 40
+    followTerrain: 0
+    groundClearance: 5
+    heightJitter: 6
+    minWidth: 24
+    maxWidth: 44
+    heightRatio: 0.45
+    angularSpacing: 0.35
+    opacity: 0.6
+    innerDensity: 0.7
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    tintVariation: 0.05
+    opacityVariation: 0.4
 --- !u!1 &673919305
 GameObject:
   m_ObjectHideFlags: 0
@@ -46767,6 +46960,43 @@ Transform:
   - {fileID: 6538937931101321320}
   m_Father: {fileID: 178116008}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &915240543 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9060794251888568614, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
+  m_PrefabInstance: {fileID: 579251626}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &915240544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 915240543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5042663cc98c443059a8aae77bca3d10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DhikrZoneViewDistance
+  farClip: 2000
+  range: 1500
+--- !u!114 &915240545
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 915240543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51c32872580f54f41905b0b7735616c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OverheadZoneClouds
+  layerHeight: -57
+  hazeDepth: 13
+  solidDepth: 3
+  centreOffset: {x: 21.911667, y: 0, z: 64.83371}
+  hazeColor: {r: 0.95, g: 0.97, b: 1, a: 1}
+  cloudFloor: {fileID: 1828583370}
 --- !u!1 &918230774
 GameObject:
   m_ObjectHideFlags: 0
@@ -100554,6 +100784,96 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1827936064}
   m_CullTransparentMesh: 1
+--- !u!1 &1828583369
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1828583372}
+  - component: {fileID: 1828583371}
+  - component: {fileID: 1828583370}
+  m_Layer: 0
+  m_Name: Cloud Floor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!23 &1828583370
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1828583369}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 62627cd4c686c7f418a5696356a7ccc4, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1828583371
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1828583369}
+  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &1828583372
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1828583369}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -115, z: 0}
+  m_LocalScale: {x: 400, y: 1, z: 400}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2025444861}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1830743154
 GameObject:
   m_ObjectHideFlags: 0
@@ -103254,6 +103574,7 @@ MonoBehaviour:
   layerHeight: -57
   hazeDepth: 13
   solidDepth: 3
+  centreOffset: {x: 0, y: 0, z: 0}
   hazeColor: {r: 0.95, g: 0.97, b: 1, a: 1}
   cloudFloor: {fileID: 1505695302}
 --- !u!1001 &1882680593
@@ -109223,6 +109544,41 @@ Transform:
   - {fileID: 1094219721640075013}
   m_Father: {fileID: 1028166950}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2025444860
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2025444861}
+  m_Layer: 0
+  m_Name: Zone Clouds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2025444861
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2025444860}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 14.607779, y: 0, z: 43.222473}
+  m_LocalScale: {x: 0.6666667, y: 0.6666667, z: 0.6666667}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1828583372}
+  - {fileID: 2071541478}
+  - {fileID: 514784103}
+  - {fileID: 673639229}
+  m_Father: {fileID: 736999010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2025824526
 GameObject:
   m_ObjectHideFlags: 0
@@ -111798,6 +112154,150 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TreeImpostorMarker
   originalLastThreshold: 0.02
   originalFadeMode: 1
+--- !u!1 &2071541477
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2071541478}
+  - component: {fileID: 2071541479}
+  m_Layer: 0
+  m_Name: Cloud Bank
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2071541478
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2071541477}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2025444861}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2071541479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2071541477}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c6e59c3c74a1f040b3670d01648f92a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CloudBank
+  cloudMaterial: {fileID: 2100000, guid: 1a628b7c64c336f4fb80b2b7aa822375, type: 2}
+  renderLayer: Culling Layer
+  sectors: 16
+  terrain: {fileID: 0}
+  seed: 4242
+  qualityScale: 1
+  keepOut: []
+  layers:
+  - name: Cloud Sea
+    enabled: 1
+    placement: 1
+    material: {fileID: 0}
+    radius: 700
+    radiusJitter: 18
+    baseHeight: -64
+    topHeight: -50
+    rows: 3
+    innerRadius: 95
+    discCount: 320
+    followTerrain: 0
+    groundClearance: 5
+    heightJitter: 6
+    minWidth: 70
+    maxWidth: 130
+    heightRatio: 0.5
+    angularSpacing: 0.35
+    opacity: 1
+    innerDensity: 1
+    tint: {r: 0.85, g: 0.9, b: 0.97, a: 1}
+    tintVariation: 0.08
+    opacityVariation: 0.15
+  - name: Horizon Wall
+    enabled: 1
+    placement: 0
+    material: {fileID: 0}
+    radius: 650
+    radiusJitter: 60
+    baseHeight: -70
+    topHeight: 20
+    rows: 4
+    innerRadius: 0
+    discCount: 140
+    followTerrain: 1
+    groundClearance: 5
+    heightJitter: 6
+    minWidth: 120
+    maxWidth: 200
+    heightRatio: 0.6
+    angularSpacing: 0.3
+    opacity: 1
+    innerDensity: 0.8
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    tintVariation: 0.07
+    opacityVariation: 0.15
+  - name: Far Towers
+    enabled: 1
+    placement: 0
+    material: {fileID: 0}
+    radius: 820
+    radiusJitter: 60
+    baseHeight: -30
+    topHeight: 90
+    rows: 3
+    innerRadius: 0
+    discCount: 140
+    followTerrain: 1
+    groundClearance: 5
+    heightJitter: 6
+    minWidth: 160
+    maxWidth: 260
+    heightRatio: 0.85
+    angularSpacing: 0.45
+    opacity: 0.9
+    innerDensity: 1
+    tint: {r: 1, g: 0.99, b: 0.97, a: 1}
+    tintVariation: 0.1
+    opacityVariation: 0.2
+  - name: Drifting Puffs
+    enabled: 1
+    placement: 1
+    material: {fileID: 0}
+    radius: 280
+    radiusJitter: 18
+    baseHeight: -35
+    topHeight: 25
+    rows: 3
+    innerRadius: 125
+    discCount: 40
+    followTerrain: 0
+    groundClearance: 5
+    heightJitter: 6
+    minWidth: 30
+    maxWidth: 60
+    heightRatio: 0.6
+    angularSpacing: 0.35
+    opacity: 0.9
+    innerDensity: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    tintVariation: 0.06
+    opacityVariation: 0.3
 --- !u!1 &2072230627
 GameObject:
   m_ObjectHideFlags: 0

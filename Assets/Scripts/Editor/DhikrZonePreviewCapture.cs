@@ -15,8 +15,8 @@ public static class DhikrZonePreviewCapture
     private const int Width = 1024, Height = 768; // 4:3, the card's preview frame
     private const string ResourcesDir = "Assets/Resources";
 
-    /// <summary>Children left out of the framing (far-off scenery around Zone 1).</summary>
-    private static readonly string[] IgnoreForFraming = { "Distant Islets" };
+    /// <summary>Children left out of the framing (far-off scenery and the kilometre-wide clouds around Zone 1).</summary>
+    private static readonly string[] IgnoreForFraming = { "Distant Islets", DhikrZone1Clouds.CloudsName };
 
     /// <summary>
     /// Per-zone framing: the child to frame instead of the whole root, and the camera's pitch. Zone 2 is
@@ -40,7 +40,21 @@ public static class DhikrZonePreviewCapture
                 Debug.LogWarning($"[DhikrZonePreviewCapture] {entry.RootName} is not in the open scene; skipped {entry.Zone}.");
                 continue;
             }
-            Capture(entry, root);
+            // The zones float near each other above the garden: keep the others and the garden, which the game
+            // does not draw from up there, out of the picture.
+            var hidden = new System.Collections.Generic.List<GameObject>();
+            var others = new System.Collections.Generic.List<string> { "Environment" };
+            foreach (DhikrZoneCatalog.Entry other in DhikrZoneCatalog.All)
+                if (other != entry) others.Add(other.RootName);
+            foreach (string name in others)
+            {
+                GameObject otherRoot = FindRoot(name);
+                if (otherRoot == null || !otherRoot.activeSelf) continue;
+                otherRoot.SetActive(false);
+                hidden.Add(otherRoot);
+            }
+            try { Capture(entry, root); }
+            finally { foreach (GameObject g in hidden) g.SetActive(true); }
         }
         AssetDatabase.Refresh();
     }

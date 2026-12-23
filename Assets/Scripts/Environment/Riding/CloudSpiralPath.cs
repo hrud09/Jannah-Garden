@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Flight paths between Jannah Garden and a zone floating directly above it (Dhikr Zone 2). A straight line up
+/// Flight paths between Jannah Garden and the zones floating above it, and from one zone to another. A straight line up
 /// would run into the islands' undersides, so the Pegasus circles out from under them, spirals up through the
 /// clouds beside them, and glides in from above. The way home is the same in reverse.
 /// </summary>
@@ -70,6 +70,45 @@ public static class CloudSpiralPath
             points.Add(At(centre, r, a0 + sweep * t, Mathf.Lerp(top, end.y, t)));
         }
         return points.ToArray();
+    }
+
+    /// <summary>
+    /// From one zone to another: out over the edge, down through the clouds to <paramref name="lowY"/>, a level
+    /// stretch in the open below them, then up through the clouds again and down onto <paramref name="landing"/>.
+    /// The low stretch is placed where the whole flight is short and smooth, and near <paramref name="garden"/>
+    /// so there is something to see below.
+    /// </summary>
+    public static Vector3[] Between(Vector3 start, Vector3 forward, Vector3 fromCentre, Vector3 toCentre,
+                                    Vector3 landing, Vector3 garden, float lowY)
+    {
+        const float level = 35f;
+        List<Vector3> best = null;
+        float bestCost = float.MaxValue;
+        for (int angle = 0; angle < 360; angle += 15)
+        {
+            Vector3 low = At(fromCentre, Radius, angle, lowY);
+            Vector3[] down = Down(start, forward, fromCentre, low);
+            Vector3 heading = Flat(low - down[down.Length - 2]).normalized;
+            Vector3 climbFrom = low + heading * level;
+            Vector3[] up = Up(climbFrom - Vector3.up * 2.5f, heading, toCentre, landing);
+
+            float cost = Length(down) + Length(up)
+                       + 2f * Vector3.Angle(heading, Flat(up[1] - up[0]))
+                       + 3f * Mathf.Max(0f, Flat(low - garden).magnitude - 90f);
+            if (cost >= bestCost) continue;
+            bestCost = cost;
+            best = new List<Vector3>(down);
+            for (int i = 1; i < 6; i++) best.Add(Vector3.Lerp(low, climbFrom, i / 6f));
+            best.AddRange(up);
+        }
+        return best.ToArray();
+    }
+
+    private static float Length(Vector3[] points)
+    {
+        float length = 0f;
+        for (int i = 1; i < points.Length; i++) length += Vector3.Distance(points[i - 1], points[i]);
+        return length;
     }
 
     // At most half a turn is ever required: one of the two ways round always offers that much.
