@@ -161,7 +161,7 @@ public class TravelHudMode : MonoBehaviour
         // The quick-action drawer (inspector, return home, return to unlocked zone) is hidden here.
 
         PlayersInteractionManager pim = PlayersInteractionManager.Instance;
-        if (pim != null) { Add(pim.dismountButton); Add(pim.autoTravelButton); Add(pim.cloudTravelButton); }
+        if (pim != null) { Add(pim.dismountButton); Add(pim.autoTravelButton); Add(pim.cloudTravelButton); Add(pim.gardenReturnButton); Add(pim.rideInteractButton); }
 
         if (ToastMessageManager.Instance != null) Add(ToastMessageManager.Instance);
         // Its root stays active (only the visuals toggle), so it must be kept or the Dhikr arrival info is hidden.
@@ -450,7 +450,7 @@ public class TravelHudMode : MonoBehaviour
         // Everything else that stays on screen: just keep it inside.
         var others = new List<Component>();
         PlayersInteractionManager pim = PlayersInteractionManager.Instance;
-        if (pim != null) { others.Add(pim.dismountButton); others.Add(pim.autoTravelButton); others.Add(pim.cloudTravelButton); }
+        if (pim != null) { others.Add(pim.dismountButton); others.Add(pim.autoTravelButton); others.Add(pim.cloudTravelButton); others.Add(pim.gardenReturnButton); }
         if (dhikr) foreach (var j in FindObjectsOfType<Joystick>()) others.Add(j);
         if (dhikr) { RideFeatures f = FindObjectOfType<RideFeatures>(); if (f != null) others.Add(f.altitudeStick); }
         foreach (Component comp in others)

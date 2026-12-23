@@ -78,6 +78,10 @@ public class PlayersInteractionManager : MonoBehaviour
              "then tap again to return to Jannah Garden. Left empty, copied from the ad template button.")]
     public Button cloudTravelButton;
 
+    [Tooltip("Shown beside Dhikr Zones while on a Dhikr zone. Walks the player to the Pegasus, climbs on and flies " +
+             "home. Left empty, one is copied from the other interaction buttons at start.")]
+    public Button gardenReturnButton;
+
     [Tooltip("How far the riding row (Dismount + Jannah Garden) drops while on the cloud zone, " +
              "so it doesn't block the view (canvas units). 0 or less = one button height.")]
     public float cloudReturnButtonDrop = 0f;
@@ -146,6 +150,7 @@ public class PlayersInteractionManager : MonoBehaviour
         RegisterButton(dismountButton, OnLandOrDismountButtonClicked);
         RegisterButton(autoTravelButton, OnAutoTravelButtonClicked);
         RegisterButton(cloudTravelButton, OnCloudTravelButtonClicked);
+        RegisterButton(gardenReturnButton, ReturnToGarden);
 
         EnsurePlacedItemActionsUI();
         LocalizationManager.OnLocaleChanged += OnLocaleChangedRefreshLabels;
@@ -162,6 +167,7 @@ public class PlayersInteractionManager : MonoBehaviour
         UnregisterButton(dismountButton, OnLandOrDismountButtonClicked);
         UnregisterButton(autoTravelButton, OnAutoTravelButtonClicked);
         UnregisterButton(cloudTravelButton, OnCloudTravelButtonClicked);
+        UnregisterButton(gardenReturnButton, ReturnToGarden);
 
         if (Instance == this) Instance = null;
     }
@@ -272,6 +278,17 @@ public class PlayersInteractionManager : MonoBehaviour
             null);
     }
 
+    private static void ToastPegasusOutOfReach() =>
+        RideFeatures.Toast(LocalizationManager.Tr("dhikr_zone.reach_pegasus_failed", "Could not reach your Pegasus. Try again."), ToastTone.Warning);
+
+    /// <summary>From a Dhikr zone back to Jannah Garden: on foot, the player walks to the Pegasus and climbs on first.</summary>
+    private void ReturnToGarden()
+    {
+        CloudIslandTravel travel = rider != null ? rider.GetComponent<CloudIslandTravel>() : null;
+        if (travel == null || !travel.IsOnCloud || travel.IsWalkingToPegasus) return;
+        if (!travel.ReturnToGardenFromAnywhere(rider)) ToastPegasusOutOfReach();
+    }
+
     private void OnCloudTravelButtonClicked()
     {
         if (rider == null || rider.IsTransitioning) return;
@@ -282,15 +299,6 @@ public class PlayersInteractionManager : MonoBehaviour
         CloudIslandTravel zoneTravel = rider.GetComponent<CloudIslandTravel>();
         if (zoneTravel != null && zoneTravel.IsOnCloud)
         {
-            void ReachFailed() =>
-                RideFeatures.Toast(LocalizationManager.Tr("dhikr_zone.reach_pegasus_failed", "Could not reach your Pegasus. Try again."), ToastTone.Warning);
-
-            void ReturnHome()
-            {
-                if (rider == null || !zoneTravel.IsOnCloud) return;
-                if (!zoneTravel.ReturnToGardenFromAnywhere(rider)) ReachFailed();
-            }
-
             void WatchAdThenSwitch(CloudIslandTravel.Zone zone) => RideAdGate.ShowAd(earned =>
             {
                 if (!earned) { RideFeatures.Toast(RideFeatures.Loc("ride.ad_failed"), ToastTone.Warning); return; }
@@ -299,12 +307,12 @@ public class PlayersInteractionManager : MonoBehaviour
                 if (zoneTravel.TravelFromZone(rider, zone))
                     RideFeatures.Toast(LocalizationManager.Tr("dhikr_zone.flying_toast", "Flying to {0}!", name), ToastTone.Success);
                 else
-                    ReachFailed();
+                    ToastPegasusOutOfReach();
             });
 
             DhikrZonePickerPanel zonePicker = DhikrZonePickerPanel.Instance;
-            if (zonePicker != null) zonePicker.Show(WatchAdThenSwitch, null, CloudIslandTravel.ActiveZone, ReturnHome);
-            else ReturnHome();
+            if (zonePicker != null) zonePicker.Show(WatchAdThenSwitch, null, CloudIslandTravel.ActiveZone, ReturnToGarden);
+            else ReturnToGarden();
             return;
         }
 
@@ -439,6 +447,22 @@ public class PlayersInteractionManager : MonoBehaviour
             AddZoneBadge(cloudTravelButton);
         }
 
+        if (gardenReturnButton == null)
+        {
+            gardenReturnButton = CopyButton(template, "Garden Return Button", "dhikr_zone.return_card_name",
+                                            "Jannah Garden", step * 1.2f);
+            // Two words: shrink onto one line rather than wrap.
+            TMPro.TMP_Text label = gardenReturnButton.GetComponentInChildren<TMPro.TMP_Text>(true);
+            if (label != null)
+            {
+                label.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+                label.fontSizeMax = Mathf.Max(label.fontSize, 12f);
+                label.fontSizeMin = 12f;
+                label.enableAutoSizing = true;
+            }
+        }
+        if (rideInteractButton != null) _rideButtonHome = ((RectTransform)rideInteractButton.transform).anchoredPosition;
+
         _rideRowBaseY = ((RectTransform)dismountButton.transform).anchoredPosition.y;
         _rideRowBaseX = ((RectTransform)template.transform).anchoredPosition.x;
     }
@@ -510,18 +534,35 @@ public class PlayersInteractionManager : MonoBehaviour
     private TextRectLayout _cloudTravelCenteredTextLayout;
     private bool _hasCloudTravelCenteredLayout;
     private float _rideRowBaseX, _rideRowBaseY;
+    private Vector2 _rideButtonHome;
+    private bool _rideButtonInRow;
     private readonly System.Collections.Generic.List<Button> _rideRow = new System.Collections.Generic.List<Button>(4);
 
     /// <summary>
-    /// Lines up whichever riding buttons are showing (Dismount, Auto Travel, Cloud Travel) side by side,
-    /// centred where Dismount sits, so none overlaps whatever else is on screen.
+    /// Lines up whichever riding buttons are showing (Dismount, Auto Travel, Cloud Travel, Jannah Garden) side by
+    /// side, centred where Dismount sits, so none overlaps whatever else is on screen. On a Dhikr zone the row
+    /// drops to the Ride button's own spot, so Ride joins the row there instead of being covered by it.
     /// </summary>
     private void LayoutRideRow()
     {
         _rideRow.Clear();
+        if (rideInteractButton != null)
+        {
+            if (_cloudTravelShowsGarden)
+            {
+                _rideButtonInRow = true;
+                if (rideInteractButton.gameObject.activeSelf) _rideRow.Add(rideInteractButton);
+            }
+            else if (_rideButtonInRow)
+            {
+                _rideButtonInRow = false;
+                ((RectTransform)rideInteractButton.transform).anchoredPosition = _rideButtonHome;
+            }
+        }
         if (dismountButton != null && dismountButton.gameObject.activeSelf) _rideRow.Add(dismountButton);
         if (autoTravelButton != null && autoTravelButton.gameObject.activeSelf) _rideRow.Add(autoTravelButton);
         if (cloudTravelButton != null && cloudTravelButton.gameObject.activeSelf) _rideRow.Add(cloudTravelButton);
+        if (gardenReturnButton != null && gardenReturnButton.gameObject.activeSelf) _rideRow.Add(gardenReturnButton);
         if (_rideRow.Count == 0) return;
 
         float total = -rideButtonSpacing;
@@ -639,7 +680,13 @@ public class PlayersInteractionManager : MonoBehaviour
         if (ItemPlacementManager.Instance != null && ItemPlacementManager.Instance.IsPlacing) return null;
 
         AnimalRider r = ResolveRider();
-        return r != null ? r.FindMountable() : null;
+        if (r == null) return null;
+
+        // On a Dhikr zone the parked Pegasus is the only way home, so being near it is enough: the player
+        // gets off beside it facing past it, and would otherwise have to turn round to be offered the ride.
+        CloudIslandTravel zoneTravel = r.GetComponent<CloudIslandTravel>();
+        GrazingAnimal parked = zoneTravel != null ? zoneTravel.ParkedPegasusInReach(r) : null;
+        return parked != null ? parked : r.FindMountable();
     }
 
     /// <summary>
@@ -885,9 +932,13 @@ public class PlayersInteractionManager : MonoBehaviour
 
         // Shown while riding a Pegasus, hidden in transit. On the cloud zone it reads "exit dhikr mode", sits
         // lower, and stays up while walking too: pressing it takes the player back to the Pegasus and home.
-        bool showCloudButton = !cloudInTransit && rider != null && !rider.IsTransitioning &&
+        // Both zone buttons step aside while the player is being walked to the Pegasus.
+        bool walkingBack = cloudTravel != null && cloudTravel.IsWalkingToPegasus;
+        if (walkingBack) ShowOnly(rideInteractButton, null);
+        bool showCloudButton = !cloudInTransit && !walkingBack && rider != null && !rider.IsTransitioning &&
                                (isPegasus || (onCloud && !riding));
         ShowOnly(cloudTravelButton, showCloudButton ? cloudTravelButton : null);
+        ShowOnly(gardenReturnButton, showCloudButton && onCloud ? gardenReturnButton : null);
         UpdateCloudTravelLabel(onCloud);
 
         LayoutRideRow();

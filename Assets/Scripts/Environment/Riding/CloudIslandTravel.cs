@@ -813,10 +813,115 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     }
 
     /// <summary>
-    /// The Jannah Garden button while on the zone. Riding: flies home. Walking: puts the player beside the
-    /// parked Pegasus, climbs on, and flies home once seated.
+    /// The Jannah Garden button while on the zone. Riding: flies home. On foot: walks the player back to the
+    /// parked Pegasus, climbs on, and flies home once seated. Moving the stick on the way calls it off.
     /// </summary>
-    public bool ReturnToGardenFromAnywhere(AnimalRider rider) => TravelFromZone(rider, null);
+    public bool ReturnToGardenFromAnywhere(AnimalRider rider)
+    {
+        if (rider == null || State != TravelState.OnCloud || rider.IsTransitioning) return false;
+        if (rider.IsRiding) return FlyToGarden(rider);
+        if (_cloudMount == null || !_cloudMount.CanBeRidden || _returnRoutine != null) return false;
+
+        AttachRider(rider);
+        _returnRoutine = StartCoroutine(WalkToPegasusThenFly(rider));
+        return true;
+    }
+
+    [Tooltip("On foot on a zone: how close (metres, flat) to the parked Pegasus's seat the Ride button appears. " +
+             "Getting off sets the player down about 5 m away, clear of its wings.")]
+    public float parkedRideRange = 7f;
+
+    /// <summary>The Pegasus waiting on the zone, when the player is on foot and close enough to climb on; else null.</summary>
+    public GrazingAnimal ParkedPegasusInReach(AnimalRider rider)
+    {
+        if (State != TravelState.OnCloud || rider.IsRiding || _cloudMount == null || !_cloudMount.CanBeRidden) return null;
+        Vector3 pos = rider.transform.position, seat = _cloudMount.SeatPosition;
+        return FlatDistance(pos, seat) <= parkedRideRange && Mathf.Abs(pos.y - seat.y) < 4f ? _cloudMount : null;
+    }
+
+    /// <summary>True while the player is being walked back to the Pegasus.</summary>
+    public bool IsWalkingToPegasus { get; private set; }
+
+    [Tooltip("Walking back to the Pegasus: how close (metres, flat) counts as beside it.")]
+    public float boardDistance = 2.2f;
+
+    [Tooltip("Walking back to the Pegasus: seconds without getting closer before the player is put beside it instead.")]
+    public float walkStuckTime = 3f;
+
+    // Where the player has walked since getting off, i.e. the way back.
+    private DhikrZoneTrail _trail;
+
+    private System.Collections.IEnumerator WalkToPegasusThenFly(AnimalRider rider)
+    {
+        var movement = rider.GetComponent<IdyllicFantasyNature.PlayerMovement>();
+        var look = rider.GetComponentInChildren<IdyllicFantasyNature.CameraMovement>();
+        PlayerAutoWalker walker = rider.GetComponent<PlayerAutoWalker>();
+        if (walker != null) walker.Cancel();
+
+        var route = _trail != null ? _trail.RouteBack(rider.transform.position) : null;
+        bool arrived = false;
+        if (movement != null)
+        {
+            IsWalkingToPegasus = true;
+            int index = 0;
+            float best = float.MaxValue, stuck = 0f;
+            while (State == TravelState.OnCloud && _cloudMount != null && !rider.IsRiding)
+            {
+                if (movement.HasManualMoveInput || movement.IsInspectorMode)
+                {
+                    StopWalkToPegasus();
+                    _returnRoutine = null;
+                    yield break;
+                }
+
+                Vector3 pos = rider.transform.position;
+                Vector3 mountPos = _cloudMount.transform.position;
+                if (FlatDistance(pos, mountPos) <= boardDistance && Mathf.Abs(pos.y - mountPos.y) < 3f) { arrived = true; break; }
+                if (route == null) break;
+
+                bool last = index >= route.Count - 1;
+                float distance = FlatDistance(pos, route[index]);
+                if (distance <= 0.5f)
+                {
+                    if (last) { arrived = true; break; }
+                    index++;
+                    best = float.MaxValue;
+                    stuck = 0f;
+                    continue;
+                }
+
+                if (distance < best - 0.2f) { best = distance; stuck = 0f; }
+                else if ((stuck += Time.deltaTime) > walkStuckTime) break;
+
+                Vector3 dir = FlatDir(pos, route[index]);
+                movement.SetAutoMove(dir * (last ? Mathf.Clamp(distance / 1.5f, 0.35f, 1f) : 1f), !last || distance > 3f);
+                if (look != null && !look.HasLookInput)
+                {
+                    float turn = 180f * Time.deltaTime;
+                    look.SetLookAngles(Mathf.MoveTowardsAngle(look.Yaw, Quaternion.LookRotation(dir).eulerAngles.y, turn),
+                                       Mathf.MoveTowards(look.Pitch, 8f, turn * 0.5f));
+                }
+                yield return null;
+            }
+            StopWalkToPegasus();
+        }
+
+        _returnRoutine = null;
+        if (rider == null || State != TravelState.OnCloud) yield break;
+
+        if (rider.IsRiding || (arrived && rider.TryMount(_cloudMount)))
+            _returnRoutine = StartCoroutine(FlyOnceSeated(rider, null));
+        else if (!TravelFromZone(rider, null)) // No way back on foot: put the player beside the Pegasus.
+            RideFeatures.Toast(LocalizationManager.Tr("dhikr_zone.reach_pegasus_failed", "Could not reach your Pegasus. Try again."), ToastTone.Warning);
+    }
+
+    private void StopWalkToPegasus()
+    {
+        if (!IsWalkingToPegasus) return;
+        IsWalkingToPegasus = false;
+        var movement = _rider != null ? _rider.GetComponent<IdyllicFantasyNature.PlayerMovement>() : null;
+        if (movement != null) movement.ClearAutoMove();
+    }
 
     /// <summary>
     /// From the zone, riding or walking: to another zone, or home to Jannah Garden when <paramref name="zone"/>
@@ -963,6 +1068,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             // around and climb back on to fly home. The rider stays in cloud mode so ground checks
             // (dismount/remount spots) keep seeing the cloud surface.
             if (_cloudMount != null) _cloudMount.HeldInPlace = true;
+            if (_trail != null) _trail.Clear(); // The way back starts from here.
             if (_rider != null)
             {
                 _rider.IgnoreFlightBounds = true;
@@ -987,6 +1093,12 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     {
         if (_rider == null || State == TravelState.InGarden) return;
         if (_rider.IsRiding && _rider.Mount != null) _cloudMount = _rider.Mount;
+
+        if (State == TravelState.OnCloud && !_rider.IsRiding)
+        {
+            if (_trail == null) _trail = new DhikrZoneTrail(_rider.GetComponent<CharacterController>());
+            _trail.Record(_rider.transform.position);
+        }
 
         // Safety net: a walking player who somehow slips off the cloud is put back beside the Pegasus.
         if (State == TravelState.OnCloud && !_rider.IsRiding &&
@@ -1153,6 +1265,8 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
 
     private void ResetState()
     {
+        StopWalkToPegasus();
+        _trail = null;
         if (_rider != null)
         {
             _rider.RideStateChanged -= HandleRideStateChanged;
