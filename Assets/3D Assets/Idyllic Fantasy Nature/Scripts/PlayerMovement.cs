@@ -657,6 +657,7 @@ namespace IdyllicFantasyNature
         /// </summary>
         public void ToggleInspectorMode()
         {
+            if (!enabled) return; // HoverLocomotion owns the movement: there is no flight to toggle.
             if (_isTransitioning) return; // Don't toggle during transition
             if (IsInspectorModeLocked) return; // This scene is flight-only — there is nothing to toggle.
 

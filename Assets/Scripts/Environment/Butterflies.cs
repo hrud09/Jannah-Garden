@@ -8,6 +8,8 @@ using UnityEngine;
 /// Each butterfly wanders between random points within <see cref="Flyer.radius"/> of its home,
 /// flies with erratic, bobbing flaps and the odd short glide, and keeps above the ground using a
 /// small height grid baked by the scene builder.
+///
+/// Homes and ground heights are relative to this object, so moving it (or its parent) moves the flock.
 /// </summary>
 [ExecuteAlways]
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
@@ -34,6 +36,8 @@ public class Butterflies : MonoBehaviour
     public float minHeight = 0.6f;
     public float maxHeight = 2.0f;
     public float speed = 1.2f;
+    [Tooltip("Makes every butterfly bigger or smaller.")]
+    [Range(0.2f, 3f)] public float size = 1f;
     public int seed = 7;
 
     private struct State
@@ -62,7 +66,7 @@ public class Butterflies : MonoBehaviour
         var uvs = new Vector2[n * 8];
         var tris = new int[n * 12];
 
-        var bounds = new Bounds(transform.position, Vector3.zero);
+        var bounds = new Bounds(n > 0 ? flyers[0].home : Vector3.zero, Vector3.zero);
         for (int i = 0; i < n; i++)
         {
             Flyer f = flyers[i];
@@ -116,10 +120,17 @@ public class Butterflies : MonoBehaviour
         mesh.colors32 = cols;
         mesh.uv = uvs;
         mesh.triangles = tris;
-        // Bounds are in local space; the flock never leaves its homes' neighbourhoods.
-        bounds.center = transform.InverseTransformPoint(bounds.center);
+        // The flock never leaves its homes' neighbourhoods.
         mesh.bounds = bounds;
         GetComponent<MeshFilter>().sharedMesh = mesh;
+    }
+
+    // Show a new size at once in edit mode, where Update doesn't run.
+    private void OnValidate()
+    {
+        if (Application.isPlaying || mesh == null || state == null || state.Length != flyers.Length) return;
+        WriteWings(0f);
+        mesh.vertices = verts;
     }
 
     private void OnDisable()
@@ -216,9 +227,9 @@ public class Butterflies : MonoBehaviour
             up = Vector3.Cross(fwd, right);
 
             // Each downstroke lifts the body a little: the bobbing flight of a butterfly.
-            Vector3 c = s.Pos + up * (0.045f * Mathf.Sin(s.Phase - 0.6f)) - transform.position;
-            float half = f.wingspan * 0.5f;
-            float chord = f.wingspan * 0.42f;
+            Vector3 c = s.Pos + up * (0.045f * Mathf.Sin(s.Phase - 0.6f));
+            float half = f.wingspan * size * 0.5f;
+            float chord = f.wingspan * size * 0.42f;
             float cos = Mathf.Cos(s.Angle), sin = Mathf.Sin(s.Angle);
 
             int b = i * 8;

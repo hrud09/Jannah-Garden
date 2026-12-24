@@ -1,0 +1,158 @@
+// Editor-only. Renders one volumetric cumulus into a tile of the cloud atlas used by
+// "Jannah/Environment/Baked Cloud Card" (see JikrArea1CloudBuilder). All the expensive work - the
+// density field, the ray march, the shadow marches - happens here, once, on the artist's machine.
+#pragma kernel Density
+#pragma kernel Render
+
+#define VX 512
+#define VY 512
+#define VZ 256
+
+float4 _Balls[96];      // xyz centre, w radius, in the tile's -1..1 box
+int _BallCount;
+int _SliceStart;        // first z slice (Density) or first pixel row (Render) of this dispatch
+float _Seed;
+float _BaseY;           // flat cloud base
+float _Wispy;           // 0 = firm cauliflower, 1 = torn vapour
+
+RWTexture3D<float> _Volume;
+Texture3D<float> _VolumeRead;
+SamplerState sampler_LinearClamp;
+RWTexture2D<float4> _Tile;
+
+// Integer hash (pcg3d): exact, so neighbouring noise cells always agree on their shared corner.
+float3 Hash3(float3 p)
+{
+    uint3 v = uint3(int3(floor(p)) + 32768);
+    v = v * 1664525u + 1013904223u;
+    v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+    v ^= v >> 16u;
+    v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+    return float3(v & 0xFFFFFFu) / 16777216.0;
+}
+
+float ValueNoise(float3 p)
+{
+    float3 i = floor(p), f = frac(p);
+    f = f * f * (3 - 2 * f);
+    float r = 0;
+    for (int k = 0; k < 8; k++)
+    {
+        float3 o = float3(k & 1, (k >> 1) & 1, (k >> 2) & 1);
+        float3 w = lerp(1 - f, f, o);
+        r += Hash3(i + o).x * w.x * w.y * w.z;
+    }
+    return r;
+}
+
+// Round lobes with creases between them: 1 at a cell's centre, 0 in the crease.
+float Billow(float3 p)
+{
+    float3 i = floor(p), f = frac(p);
+    float d = 9;
+    for (int z = -1; z <= 1; z++)
+    for (int y = -1; y <= 1; y++)
+    for (int x = -1; x <= 1; x++)
+    {
+        float3 o = float3(x, y, z);
+        float3 v = o + Hash3(i + o) - f;
+        d = min(d, dot(v, v));
+    }
+    return saturate(1 - sqrt(d));
+}
+
+[numthreads(8, 8, 1)]
+void Density(uint3 id : SV_DispatchThreadID)
+{
+    uint3 c = uint3(id.xy, id.z + _SliceStart);
+    float3 p = (float3(c) + 0.5) / float3(VX, VY, VZ) * 2 - 1;
+
+    float3 q = p + _Seed;
+    // Bend space a little so the balls never read as balls.
+    float3 warp = float3(ValueNoise(q * 3), ValueNoise(q * 3 + 17), ValueNoise(q * 3 + 41)) - 0.5;
+    float3 s = p + warp * 0.14;
+
+    float d = 9;
+    for (int b = 0; b < _BallCount; b++)
+    {
+        float db = length(s - _Balls[b].xyz) - _Balls[b].w;
+        float h = saturate(0.5 + 0.5 * (d - db) / 0.05);
+        d = lerp(d, db, h) - 0.05 * h * (1 - h);
+    }
+
+    if (d > 0.22)
+    {
+        _Volume[c] = 0;
+        return;
+    }
+
+    float lobes = Billow(q * 6 + warp * 2) * 0.6 + Billow(q * 13 + warp * 3) * 0.3 + Billow(q * 27) * 0.1;
+    float fine = ValueNoise(q * 22) * 0.6 + ValueNoise(q * 47) * 0.4;
+    // Toward the base the cloud is torn vapour rather than firm lobes.
+    float low = saturate(1 - (p.y - _BaseY) / 0.35);
+    float torn = saturate(_Wispy + low * 0.6);
+
+    d -= (lobes - 0.3) * lerp(0.2, 0.12, torn);
+    d += (fine - 0.35) * lerp(0.03, 0.22, torn);
+    d = max(d, (_BaseY - p.y) + (fine - 0.5) * 0.16);
+
+    float density = smoothstep(0, lerp(0.035, 0.16, torn), -d);
+    // Nothing may touch the tile border.
+    float2 edge = saturate((0.97 - abs(p.xy)) / 0.08);
+    _Volume[c] = density * edge.x * edge.y;
+}
+
+float Sample(float3 p)
+{
+    return _VolumeRead.SampleLevel(sampler_LinearClamp, p * 0.5 + 0.5, 0);
+}
+
+// Sunlight reaching p from direction L: Beer's law plus two softer octaves standing in for
+// multiple scattering, which is what keeps the shaded side of a cloud luminous.
+float Lit(float3 p, float3 L, float jitter)
+{
+    float tau = 0, stepLen = 0.022;
+    p += L * stepLen * jitter;
+    for (int i = 0; i < 20; i++)
+    {
+        p += L * stepLen;
+        if (any(abs(p) > 1)) break;
+        tau += Sample(p) * stepLen;
+        stepLen *= 1.09;
+    }
+    tau *= 26;
+    return (exp(-tau) + 0.55 * exp(-tau * 0.3) + 0.3 * exp(-tau * 0.08)) / 1.85;
+}
+
+[numthreads(8, 8, 1)]
+void Render(uint3 id : SV_DispatchThreadID)
+{
+    uint2 px = uint2(id.x, id.y + _SliceStart);
+    float2 uv = (float2(px) + 0.5) / float2(VX, VY) * 2 - 1;
+    float jitter = Hash3(float3(px, 7)).x;
+
+    // The viewer is at -z.
+    float3 toRight = normalize(float3(0.8, 0.62, -0.55));
+    float3 toLeft = normalize(float3(-0.8, 0.62, -0.55));
+
+    const int Steps = 160;
+    float dz = 2.0 / Steps;
+    float T = 1;
+    float3 sum = 0;
+    for (int i = 0; i < Steps; i++)
+    {
+        float3 p = float3(uv, -1 + (i + jitter) * dz);
+        float rho = Sample(p);
+        if (rho < 0.004) continue;
+        float a = 1 - exp(-rho * dz * 42);
+        float3 l = float3(Lit(p, toRight, jitter), Lit(p, toLeft, jitter), Lit(p, float3(0, 1, 0), jitter));
+        sum += T * a * l;
+        T *= 1 - a;
+        if (T < 0.01) break;
+    }
+
+    float alpha = 1 - T;
+    // Unlit-by-anything texels get a neutral value so filtering never drags a dark fringe in.
+    float3 light = (sum + 0.8 * 0.003) / (alpha + 0.003);
+    _Tile[px] = float4(light, saturate(alpha * 1.02));
+}

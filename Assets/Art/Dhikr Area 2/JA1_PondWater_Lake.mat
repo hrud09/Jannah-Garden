@@ -72,7 +72,7 @@ Material:
     m_Colors:
     - _CausticColor: {r: 1, g: 1, b: 0.9, a: 1}
     - _DeepColor: {r: 0.1, g: 0.42, b: 0.82, a: 0.82}
-    - _DepthRect: {r: 148.21631, g: 49.284798, b: 0.050053988, a: 0.050053988}
+    - _DepthRect: {r: 148.21611, g: 49.284798, b: 0.050053988, a: 0.050053988}
     - _FlowA: {r: 0.12, g: 0.05, b: 0, a: 0}
     - _FlowB: {r: -0.06, g: 0.1, b: 0, a: 0}
     - _FoamColor: {r: 1, g: 1, b: 1, a: 1}

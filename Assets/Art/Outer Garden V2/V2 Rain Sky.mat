@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: V2 Rain Sky
+  m_Shader: {fileID: 4800000, guid: eb3f70ff041a3014c8c2f1fc15850386, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _CloudNoise:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _CirrusScale: 0.55
+    - _CirrusSpeed: 0.006
+    - _CirrusStrength: 0.65
+    - _GlowStrength: 0.25
+    - _GlowTightness: 6
+    - _HaloStrength: 0.12
+    - _HaloTightness: 2
+    - _HorizonWidth: 0.3
+    - _ZenithStart: 0.15
+    m_Colors:
+    - _BelowColor: {r: 0.6, g: 0.67, b: 0.65, a: 1}
+    - _CirrusColor: {r: 0.36, g: 0.4, b: 0.42, a: 1}
+    - _GlowColor: {r: 0.55, g: 0.58, b: 0.55, a: 1}
+    - _GlowDirection: {r: -0.3, g: 0.5, b: 0.8, a: 0}
+    - _HorizonColor: {r: 0.64800006, g: 0.71019995, b: 0.68899995, a: 1}
+    - _SkyColor: {r: 0.46, g: 0.51, b: 0.52, a: 1}
+    - _ZenithColor: {r: 0.3, g: 0.34, b: 0.36, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

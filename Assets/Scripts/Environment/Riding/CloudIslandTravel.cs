@@ -22,6 +22,9 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     [Tooltip("Optional explicit arrival point on Blossom Isle. Auto-resolved from 'Cloud Islands/Blossom Isle' if empty.")]
     public Transform cloudTargetOverride;
 
+    /// <summary>Child of a zone's root that marks where the Pegasus lands.</summary>
+    public const string ArrivalPointName = "Arrival Point";
+
     [Tooltip("Optional editable flight path in the scene. Auto-resolved if left empty.")]
     public CloudFlightPath customFlightPath;
 
@@ -1006,7 +1009,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
             cloudRadius = 60f; // reaches out to the side islands
             GameObject zoneRoot = DhikrZoneVisibility.RootOf(Zone.Zone2);
             if (zoneRoot == null) { position = Vector3.zero; return false; }
-            Transform arrival = zoneRoot.transform.Find("Arrival Point");
+            Transform arrival = zoneRoot.transform.Find(ArrivalPointName);
             Collider ground = ResolveCloudGroundCollider();
             Vector3 spot = arrival != null ? arrival.position : zoneRoot.transform.position;
             if (ground != null &&
@@ -1019,6 +1022,14 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         if (cloudTargetOverride != null)
         {
             position = cloudTargetOverride.position;
+            return true;
+        }
+
+        GameObject zone1Root = DhikrZoneVisibility.RootOf(Zone.Zone1);
+        Transform zone1Arrival = zone1Root != null ? zone1Root.transform.Find(ArrivalPointName) : null;
+        if (zone1Arrival != null)
+        {
+            position = zone1Arrival.position;
             return true;
         }
 

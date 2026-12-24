@@ -44,12 +44,23 @@ public class DhikrZoneCloudColors : MonoBehaviour
     public Material nearMaterial;
     public Material floorMaterial;
 
+    [Tooltip("Baked cloud sea: takes the surrounding clouds' colours, and the cloud floor's in its creases.")]
+    public Material seaMaterial;
+    [Tooltip("Baked clouds on the horizon: take the surrounding clouds' colours.")]
+    public Material farCardsMaterial;
+    [Tooltip("Baked clouds round the islands: take the close clouds' colours.")]
+    public Material nearCardsMaterial;
+
     [Tooltip("Material using Jannah/Environment/Skybox Cloud Tint. Its colours are replaced by the ones above.")]
     public Material skyMaterial;
 
     private static readonly int LightTint = Shader.PropertyToID("_LightTint");
     private static readonly int ShadowTint = Shader.PropertyToID("_ShadowTint");
     private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+    private static readonly int LitColor = Shader.PropertyToID("_LitColor");
+    private static readonly int ShadeColor = Shader.PropertyToID("_ShadeColor");
+    private static readonly int DeepColor = Shader.PropertyToID("_DeepColor");
+    private static readonly int HorizonColor = Shader.PropertyToID("_HorizonColor");
     private static readonly int CloudLit = Shader.PropertyToID("_CloudLit");
     private static readonly int CloudShadow = Shader.PropertyToID("_CloudShadow");
     private static readonly int Blend = Shader.PropertyToID("_Blend");
@@ -73,6 +84,17 @@ public class DhikrZoneCloudColors : MonoBehaviour
         Set(nearMaterial, LightTint, nearLit);
         Set(nearMaterial, ShadowTint, nearShadow);
         Set(floorMaterial, BaseColor, floorColor);
+        SetBaked(seaMaterial, cloudsLit, cloudsShadow);
+        Set(seaMaterial, DeepColor, floorColor);
+        SetBaked(farCardsMaterial, cloudsLit, cloudsShadow);
+        SetBaked(nearCardsMaterial, nearLit, nearShadow);
+    }
+
+    private static void SetBaked(Material material, Color lit, Color shadow)
+    {
+        Set(material, LitColor, lit);
+        Set(material, ShadeColor, shadow);
+        Set(material, HorizonColor, Color.Lerp(shadow, lit, 0.7f)); // far off, light and shade melt together
     }
 
     private static void Set(Material material, int property, Color color)

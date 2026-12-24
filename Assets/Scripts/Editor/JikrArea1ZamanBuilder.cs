@@ -386,6 +386,10 @@ public static class JikrArea1ZamanBuilder
         BuildDistantIslands(grass, rock);
         BuildClouds();
         BuildWaterfalls();
+        JikrArea1CloudBuilder.Build(); // replaces the CloudBank clouds above, which stay in the scene switched off
+        JikrArea1WaterfallBuilder.Build(); // likewise replaces the look of the falls, rivers and lake foam built above
+        JikrArea1LakeRocksBuilder.Build();
+        JikrArea1ButterfliesBuilder.Build(); // over the flowers planted above
         JikrArea1TreeGlowBuilder.Build(); // last: it changes the leaves of trees already planted
 
         EditorSceneManager.MarkSceneDirty(scene);

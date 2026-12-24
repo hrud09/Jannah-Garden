@@ -28,7 +28,7 @@ using UnityEngine.SceneManagement;
 /// Tools > Environment > Cloud Garden > Rebuild Scene wipes the scene and regenerates it and its
 /// assets in Assets/Art/Cloud Garden. Tune this builder rather than hand-editing the scene.
 /// </summary>
-public static class CloudGardenBuilder
+public static partial class CloudGardenBuilder
 {
     private const string ScenePath = "Assets/Scenes/Cloud Garden.unity";
     private const string Dir = "Assets/Art/Cloud Garden";

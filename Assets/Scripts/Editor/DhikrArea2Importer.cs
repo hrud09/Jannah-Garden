@@ -59,10 +59,15 @@ public static class DhikrArea2Importer
             if (moving.Count == 0) return "FAILED: the source scene has no environment roots.";
             if (missing.Count > 0) return "FAILED: missing prefabs, nothing was changed: " + string.Join(", ", missing);
 
-            foreach (GameObject g in main.GetRootGameObjects())
-                if (g.name == DhikrZoneVisibility.Zone2RootName) Object.DestroyImmediate(g);
-
             var root = new GameObject(DhikrZoneVisibility.Zone2RootName);
+            int sibling = -1;
+            foreach (GameObject g in main.GetRootGameObjects())
+            {
+                if (g == root || g.name != DhikrZoneVisibility.Zone2RootName) continue;
+                CopyComponents(g, root); // cloud colours, haze and view distance as set in the game
+                sibling = g.transform.GetSiblingIndex();
+                Object.DestroyImmediate(g);
+            }
             SceneManager.MoveGameObjectToScene(root, main);
             foreach (GameObject g in moving)
             {
@@ -70,11 +75,13 @@ public static class DhikrArea2Importer
                 g.transform.SetParent(root.transform, true);
             }
             root.transform.position = Origin;
-            root.AddComponent<DhikrZoneViewDistance>();
+            if (sibling >= 0) root.transform.SetSiblingIndex(sibling);
+            if (!root.TryGetComponent(out DhikrZoneViewDistance _)) root.AddComponent<DhikrZoneViewDistance>();
             SetUpClouds(root);
 
             var report = new StringBuilder();
-            ShiftWorldSpaceData(root, Origin, report);
+            ConvertWorldSpaceData(root, Matrix4x4.Translate(Origin), Dir, report);
+            SetUpCloudColors(root);
 
             Transform islands = root.transform.Find("Floating Islands");
             var ground = islands.Find("Centre Island/Grass Top").GetComponent<Collider>();
@@ -82,7 +89,7 @@ public static class DhikrArea2Importer
             var from = new Vector3(Origin.x + Arrival.x, ground.bounds.max.y + 5f, Origin.z + Arrival.y);
             if (!ground.Raycast(new Ray(from, Vector3.down), out RaycastHit hit, 50f))
                 return "FAILED: no ground under the arrival point. Reload the scene without saving.";
-            var arrival = new GameObject("Arrival Point");
+            var arrival = new GameObject(CloudIslandTravel.ArrivalPointName);
             arrival.transform.SetParent(root.transform, false);
             arrival.transform.position = hit.point;
 
@@ -125,7 +132,7 @@ public static class DhikrArea2Importer
         if (delta.sqrMagnitude > 0.0001f)
         {
             root.transform.position = Origin;
-            ShiftWorldSpaceData(root, delta, report);
+            ConvertWorldSpaceData(root, Matrix4x4.Translate(delta), Dir, report);
         }
         EditorSceneManager.MarkSceneDirty(root.scene);
         return $"Moved by {delta} to {Origin}. {report}";
@@ -140,9 +147,56 @@ public static class DhikrArea2Importer
         EditorUtility.SetDirty(clouds);
     }
 
-    private static void ShiftWorldSpaceData(GameObject root, Vector3 delta, StringBuilder report)
+    /// <summary>Puts the artist's baked clouds under the zone's own colours.</summary>
+    private static void SetUpCloudColors(GameObject root)
     {
-        if (!AssetDatabase.IsValidFolder(Dir)) AssetDatabase.CreateFolder("Assets/Art", "Dhikr Area 2");
+        if (!root.TryGetComponent(out DhikrZoneCloudColors colors)) return;
+        Transform baked = root.transform.Find("Baked Clouds");
+        if (baked == null) return;
+        colors.seaMaterial = OwnMaterial(baked.Find("Cloud Sea"), Dir, "JA1_CloudSea");
+        colors.farCardsMaterial = OwnMaterial(baked.Find("Horizon Cumulus"), Dir, "JA1_CloudCards_Far");
+        colors.nearCardsMaterial = OwnMaterial(baked.Find("Near Clouds"), Dir, "JA1_CloudCards_Near");
+        colors.ApplyToMaterials();
+        EditorUtility.SetDirty(colors);
+    }
+
+    /// <summary>Copies every component on one zone root to another: view distance, cloud layer, cloud colours...</summary>
+    public static void CopyComponents(GameObject from, GameObject to)
+    {
+        foreach (Component c in from.GetComponents<Component>())
+        {
+            if (c == null || c is Transform) continue;
+            UnityEditorInternal.ComponentUtility.CopyComponent(c);
+            if (to.TryGetComponent(c.GetType(), out Component existing)) UnityEditorInternal.ComponentUtility.PasteComponentValues(existing);
+            else UnityEditorInternal.ComponentUtility.PasteComponentAsNew(to);
+        }
+    }
+
+    /// <summary>
+    /// Gives every renderer under <paramref name="group"/> a copy of its (single) material in <paramref name="dir"/>,
+    /// for <see cref="DhikrZoneCloudColors"/> to colour without touching the artist's own.
+    /// </summary>
+    public static Material OwnMaterial(Transform group, string dir, string name)
+    {
+        if (group == null) return null;
+        Material own = null;
+        foreach (MeshRenderer r in group.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            if (own == null) own = Save(new Material(r.sharedMaterial), $"{dir}/{name}.mat");
+            r.sharedMaterial = own;
+        }
+        return own;
+    }
+
+    /// <summary>
+    /// Applies a zone's move (and uniform scale) to what is stored outside its transforms: water depth-map rects,
+    /// instanced scenery, cloud keep-outs, and baked cloud cards, whose sizes are in metres whatever their scale.
+    /// </summary>
+    public static void ConvertWorldSpaceData(GameObject root, Matrix4x4 change, string dir, StringBuilder report)
+    {
+        if (!AssetDatabase.IsValidFolder(dir))
+            AssetDatabase.CreateFolder(System.IO.Path.GetDirectoryName(dir).Replace('\\', '/'), System.IO.Path.GetFileName(dir));
+        float scale = change.lossyScale.x;
 
         // Water: _DepthRect is (min x, min z, 1/size x, 1/size z) of the baked depth map.
         var copies = new Dictionary<Material, Material>();
@@ -157,8 +211,9 @@ public static class DhikrArea2Importer
                 {
                     copy = new Material(mats[i]);
                     Vector4 rect = copy.GetVector("_DepthRect");
-                    copy.SetVector("_DepthRect", new Vector4(rect.x + delta.x, rect.y + delta.z, rect.z, rect.w));
-                    copy = Save(copy, $"{Dir}/{mats[i].name}.mat");
+                    Vector3 min = change.MultiplyPoint3x4(new Vector3(rect.x, 0f, rect.y));
+                    copy.SetVector("_DepthRect", new Vector4(min.x, min.z, rect.z / scale, rect.w / scale));
+                    copy = Save(copy, $"{dir}/{mats[i].name}.mat");
                     copies[mats[i]] = copy;
                 }
                 mats[i] = copy;
@@ -173,11 +228,25 @@ public static class DhikrArea2Importer
             if (scenery.data == null) continue;
             InstancedSceneryData data = Object.Instantiate(scenery.data);
             var matrices = new List<Matrix4x4>(data.DecodeMatrices());
-            for (int i = 0; i < matrices.Count; i++) matrices[i] = Matrix4x4.Translate(delta) * matrices[i];
+            for (int i = 0; i < matrices.Count; i++) matrices[i] = change * matrices[i];
             data.EncodeMatrices(matrices);
-            for (int i = 0; i < data.cells.Length; i++) data.cells[i].bounds.center += delta;
-            for (int i = 0; i < data.sectors.Length; i++) data.sectors[i].bounds.center += delta;
-            scenery.data = Save(data, $"{Dir}/{scenery.data.name}.asset");
+            for (int i = 0; i < data.cells.Length; i++)
+            {
+                InstancedSceneryData.Cell cell = data.cells[i];
+                cell.bounds = Moved(cell.bounds, change, scale);
+                cell.size *= scale;
+                cell.lod0Dist *= scale;
+                cell.lod1Dist *= scale;
+                cell.lod2Dist *= scale;
+                cell.cullDist *= scale;
+                data.cells[i] = cell;
+            }
+            for (int i = 0; i < data.sectors.Length; i++)
+            {
+                data.sectors[i].bounds = Moved(data.sectors[i].bounds, change, scale);
+                data.sectors[i].maxSize *= scale;
+            }
+            scenery.data = Save(data, $"{dir}/{scenery.data.name}.asset");
             scenery.Load();
             meadows++;
         }
@@ -186,12 +255,44 @@ public static class DhikrArea2Importer
         int banks = 0;
         foreach (CloudBank bank in root.GetComponentsInChildren<CloudBank>(true))
         {
-            for (int i = 0; i < bank.keepOut.Count; i++) bank.keepOut[i] += new Vector3(delta.x, delta.z, 0f);
+            if (bank.GetComponentInParent<OverheadZoneClouds>(true) != null && bank.transform.parent != null &&
+                bank.transform.parent.name == DhikrZone1Clouds.CloudsName) continue; // the zone's own, already in place
+            for (int i = 0; i < bank.keepOut.Count; i++)
+            {
+                Vector3 k = bank.keepOut[i], p = change.MultiplyPoint3x4(new Vector3(k.x, 0f, k.y));
+                bank.keepOut[i] = new Vector3(p.x, p.z, k.z * scale);
+            }
             bank.Rebuild();
             banks++;
         }
+
+        int cards = 0;
+        if (!Mathf.Approximately(scale, 1f))
+            foreach (MeshFilter f in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (f.sharedMesh == null || !f.TryGetComponent(out MeshRenderer r) || r.sharedMaterial == null ||
+                    r.sharedMaterial.shader.name != "Jannah/Environment/Baked Cloud Card") continue;
+                Mesh mesh = Object.Instantiate(f.sharedMesh);
+                // corner (xy metres), island (x, z, radius, bottom), fades (top, sea height, fade distance)
+                ScaleUv(mesh, 1, new Vector4(scale, scale, 1f, 1f));
+                ScaleUv(mesh, 2, Vector4.one * scale);
+                ScaleUv(mesh, 3, new Vector4(scale, scale, scale, 1f));
+                f.sharedMesh = Save(mesh, $"{dir}/{f.sharedMesh.name}.asset");
+                cards++;
+            }
         AssetDatabase.SaveAssets();
-        report.Append($"Shifted {copies.Count} water materials, {meadows} meadows, {banks} cloud banks. ");
+        report.Append($"Converted {copies.Count} water materials, {meadows} meadows, {banks} cloud banks, {cards} cloud card meshes. ");
+    }
+
+    private static Bounds Moved(Bounds b, Matrix4x4 change, float scale) =>
+        new Bounds(change.MultiplyPoint3x4(b.center), b.size * scale);
+
+    private static void ScaleUv(Mesh mesh, int channel, Vector4 by)
+    {
+        var uv = new List<Vector4>();
+        mesh.GetUVs(channel, uv);
+        for (int i = 0; i < uv.Count; i++) uv[i] = Vector4.Scale(uv[i], by);
+        mesh.SetUVs(channel, uv);
     }
 
     /// <summary>Saves over an existing asset in place, so its GUID (and every reference to it) stays the same.</summary>
