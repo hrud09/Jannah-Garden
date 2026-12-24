@@ -49,6 +49,8 @@ public class RideAutoTravel : MonoBehaviour, IRideDriver
     [Tooltip("How far ahead (metres) a stuck animal skips its target.")]
     public float stuckSkip = 8f;
 
+    public float SpeedScale => 1f;
+
     /// <summary>True while a tour is running.</summary>
     public bool IsTravelling => _rider != null && _rider.Driver == (IRideDriver)this;
 

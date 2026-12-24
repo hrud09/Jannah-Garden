@@ -44,6 +44,18 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
     [Tooltip("Use flight boost while covering long distances between the garden and cloud island.")]
     public bool boostOnLongFlight = true;
 
+    [Tooltip("How many times faster the Pegasus flies when leaving a Dhikr zone: all the way home to the garden, " +
+             "or down out of the clouds on the way to another zone. The wing beats keep their normal pace.")]
+    [Range(1f, 4f)]
+    public float exitSpeedScale = 2f;
+
+    /// <summary>Faster on the way out of a zone, normal otherwise.</summary>
+    public float SpeedScale =>
+        State == TravelState.FlyingToGarden || (State == TravelState.FlyingToCloud && _pathIndex < _exitEndIndex)
+            ? exitSpeedScale : 1f;
+
+    private int _exitEndIndex; // zone to zone: the path point where leaving the old zone ends
+
     [Tooltip("Horizontal distance (metres) within which the Pegasus is considered to have arrived.")]
     public float arrivalRadius = 5f;
 
@@ -265,6 +277,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         if (_cloudMount != null) _cloudMount.HeldInPlace = false;
         BeginFlightState(rider.IsFlying);
         _spiral = underClouds;
+        _exitEndIndex = underClouds ? LowestPoint(_pathPoints) : _pathPoints.Length;
         _leaving = underClouds ? cloudsOut : null;
         State = TravelState.FlyingToCloud;
 
@@ -336,8 +349,17 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         return customFlightPath;
     }
 
+    private static int LowestPoint(Vector3[] points)
+    {
+        int lowest = 0;
+        for (int i = 1; i < points.Length; i++)
+            if (points[i].y < points[lowest].y) lowest = i;
+        return lowest;
+    }
+
     private void BeginFlightState(bool alreadyFlying)
     {
+        _exitEndIndex = 0;
         _spiral = false;
         _leaving = null;
         _pathIndex = 0;
@@ -357,7 +379,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         if (rider != _rider || rider.Mount == null || !IsInTransit || _pathPoints == null || _pathPoints.Length == 0)
             return false;
 
-        float dt = Mathf.Max(Time.deltaTime, 0.0001f);
+        float dt = Mathf.Max(rider.StepDeltaTime, 0.0001f);
         _flightTime += dt;
 
         Transform t = rider.Mount.transform;
@@ -638,6 +660,7 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         _pathPoints = _warpPath;
         _warpPath = null;
         _pathIndex = 0;
+        _exitEndIndex = 0;
         _smoothTurn = 0f;
         _smoothVertical = 0f;
 

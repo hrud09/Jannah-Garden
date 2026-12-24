@@ -122,6 +122,10 @@ public class AnimalRider : MonoBehaviour
     [Range(0f, 20f)]
     public float boundaryMargin = 4f;
 
+    [Tooltip("How much faster than normal the animal comes down when asked to land. Its animation keeps its usual pace.")]
+    [Range(1f, 4f)]
+    public float landingSpeedScale = 2f;
+
     [Header("Audio")]
     [Range(0f, 1f)]
     public float hoofVolume = 0.6f;
@@ -168,6 +172,45 @@ public class AnimalRider : MonoBehaviour
 
     /// <summary>When true, normal dismount requests are blocked (used while visiting Cloud Islands).</summary>
     public bool DismountLocked { get; set; }
+
+    /// <summary>The speeds the on-screen speed button steps through.</summary>
+    private static readonly int[] RideSpeeds = { 1, 2, 4 };
+
+    /// <summary>
+    /// How many times its normal speed the animal covers ground (or air) at while the player steers it.
+    /// Only the distance covered changes; gaits, wing beats and turning stay as they are. Back to 1 on
+    /// every new ride. See <see cref="CanChangeRideSpeed"/> for when it applies.
+    /// </summary>
+    public int RideSpeed { get; private set; } = 1;
+
+    /// <summary>
+    /// True while <see cref="RideSpeed"/> applies: the player is steering. Not while something else is
+    /// (its route-following is tuned for normal speed), nor during a timed Orb Run, which pays by the clock.
+    /// </summary>
+    public bool CanChangeRideSpeed
+    {
+        get
+        {
+            if (_phase != Phase.Riding || Driver != null || IsTransitioning) return false;
+            JungleOrbRun orbRun = JungleOrbRun.Instance;
+            return orbRun == null || !orbRun.IsRunning;
+        }
+    }
+
+    /// <summary>Steps to the next speed: 1x, 2x, 4x, then 1x again.</summary>
+    public void CycleRideSpeed()
+    {
+        RideSpeed = RideSpeeds[(Array.IndexOf(RideSpeeds, RideSpeed) + 1) % RideSpeeds.Length];
+    }
+
+    /// <summary>
+    /// Seconds this steering step covers. A <see cref="Driver"/> must use this, not Time.deltaTime: a sped-up
+    /// flight takes several steps a frame.
+    /// </summary>
+    public float StepDeltaTime { get; private set; }
+
+    private float _moveScale = 1f;  // eased RideSpeed / landingSpeedScale: multiplies distance covered
+    private float _driverScale = 1f; // eased IRideDriver.SpeedScale: multiplies how much flight happens per frame
 
     private enum Phase { None, Mounting, Riding, Dismounting }
 
@@ -221,6 +264,8 @@ public class AnimalRider : MonoBehaviour
         _hoofSource = gameObject.AddComponent<AudioSource>();
         _hoofSource.playOnAwake = false;
         _hoofSource.spatialBlend = 0f;
+
+        RideSpeedButton.Create(this);
     }
 
     private void OnEnable()
@@ -305,6 +350,8 @@ public class AnimalRider : MonoBehaviour
 
         _speed = 0f;
         _lastStridePhase = -1f;
+        RideSpeed = 1;
+        _moveScale = _driverScale = 1f;
         ResetFlight();
         StartPhase(Phase.Mounting, transform.position);
 
@@ -496,7 +543,31 @@ public class AnimalRider : MonoBehaviour
             return;
         }
 
-        if (_phase == Phase.Riding) Steer();
+        if (_phase == Phase.Riding) SteerFrame();
+    }
+
+    /// <summary>
+    /// Steers for one frame. A driver that wants to go faster gets several normal-sized steps instead of
+    /// longer ones, so it flies exactly the path it would at normal speed, only sooner.
+    /// </summary>
+    private void SteerFrame()
+    {
+        float dt = Time.deltaTime;
+
+        float moveScale = _landingRequested || _landingToDismount ? landingSpeedScale : CanChangeRideSpeed ? RideSpeed : 1f;
+        _moveScale = Mathf.MoveTowards(_moveScale, moveScale, 4f * dt);
+
+        IRideDriver driver = Driver;
+        _driverScale = driver != null ? Mathf.MoveTowards(_driverScale, driver.SpeedScale, dt) : 1f;
+
+        int steps = Mathf.Max(1, Mathf.CeilToInt(_driverScale - 0.001f));
+        StepDeltaTime = dt * _driverScale / steps;
+        for (int i = 0; i < steps; i++)
+        {
+            Steer();
+            // Arrived, or let go of, part-way through the frame: the rest of it is not the driver's.
+            if (Driver != driver || !IsRiding || _phase != Phase.Riding) break;
+        }
     }
 
     /// <summary>
@@ -531,7 +602,7 @@ public class AnimalRider : MonoBehaviour
     /// <summary>Turns and moves the animal from the movement controls.</summary>
     private void Steer()
     {
-        float dt = Time.deltaTime;
+        float dt = StepDeltaTime;
         Vector2 input = ReadControls(out bool fromJoystick, out bool runHeld, out float vertical);
         GrazingAnimal animal = Mount;
         Transform t = animal.transform;
@@ -607,7 +678,7 @@ public class AnimalRider : MonoBehaviour
         if (Mathf.Abs(_speed) > 0.01f)
         {
             Vector3 direction = _speed > 0f ? t.forward : -t.forward;
-            float step = Mathf.Abs(_speed) * dt;
+            float step = Mathf.Abs(_speed) * _moveScale * dt;
 
             if (TryStep(direction, step, out Vector3 next))
             {
@@ -785,7 +856,8 @@ public class AnimalRider : MonoBehaviour
     /// <summary>Flies the animal from the movement, up/down and look controls.</summary>
     private void SteerFlight(Vector2 input, bool fromJoystick, bool runHeld, float vertical)
     {
-        float dt = Time.deltaTime;
+        float dt = StepDeltaTime;
+        float moveDt = dt * _moveScale;
         GrazingAnimal animal = Mount;
         Transform t = animal.transform;
 
@@ -849,15 +921,15 @@ public class AnimalRider : MonoBehaviour
         // ── Moving ──
         Vector3 from = t.position;
         Vector3 heading = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-        Vector3 horizontal = heading * (_airSpeed * dt);
+        Vector3 horizontal = heading * (_airSpeed * moveDt);
         if (horizontal.sqrMagnitude > 0f && IsBlockedInFlight(horizontal.normalized, horizontal.magnitude))
         {
             horizontal = Vector3.zero;
             _airSpeed = Mathf.Min(_airSpeed, 1f);
         }
 
-        Vector3 next = from + horizontal + Vector3.up * (_climbRate * dt);
-        if (_climbRate > 0f && IsBlockedInFlight(Vector3.up, _climbRate * dt)) next.y = from.y;
+        Vector3 next = from + horizontal + Vector3.up * (_climbRate * moveDt);
+        if (_climbRate > 0f && IsBlockedInFlight(Vector3.up, _climbRate * moveDt)) next.y = from.y;
         if (!IgnoreFlightBounds)
         {
             next = ClampToFlightArea(next);
@@ -1017,8 +1089,14 @@ public class AnimalRider : MonoBehaviour
         }
 
         centre /= found;
+        float longest = 0f;
+        foreach (Bounds b in boxes) longest = Mathf.Max(longest, b.size.x, b.size.z);
         foreach (Bounds b in boxes)
         {
+            // The short walls of a notch in the boundary (round the Public Space) are not a side of the
+            // garden: taken as one, they squeeze the whole area down to the notch's width.
+            if (Mathf.Max(b.size.x, b.size.z) < longest * 0.25f) continue;
+
             // A wall is long on one axis and thin on the other; its inner face is the side toward the middle.
             top = Mathf.Min(top, b.max.y);
             if (b.size.x < b.size.z)
@@ -1293,10 +1371,14 @@ public class AnimalRider : MonoBehaviour
 /// <summary>Steers a ridden animal in place of the player's controls (see <see cref="AnimalRider.Driver"/>).</summary>
 public interface IRideDriver
 {
+    /// <summary>How many times normal speed to travel at. The path and the animation stay the same.</summary>
+    float SpeedScale { get; }
+
     /// <summary>
     /// Fills in this frame's controls, exactly as the player's would read: <paramref name="move"/> is the
     /// stick (x turns, y paces), <paramref name="run"/> the run key, <paramref name="vertical"/> up/down
     /// for flying mounts. Return false to hand the mount back to the player.
     /// </summary>
+    /// <remarks>Time passes by <see cref="AnimalRider.StepDeltaTime"/> per call, not Time.deltaTime.</remarks>
     bool Drive(AnimalRider rider, out Vector2 move, out bool run, out float vertical);
 }

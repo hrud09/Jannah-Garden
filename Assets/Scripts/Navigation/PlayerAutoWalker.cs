@@ -19,6 +19,9 @@ using UnityEngine;
 /// </summary>
 public class PlayerAutoWalker : MonoBehaviour, IRideDriver
 {
+    /// <summary>Riding an autopilot route goes at normal speed.</summary>
+    public float SpeedScale => 1f;
+
     public enum Destination
     {
         None,

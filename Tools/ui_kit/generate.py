@@ -29,7 +29,7 @@ After regenerating, run "Jannah/UI Kit/Reimport Sprites" in Unity so the
 import math
 import os
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "Assets", "2D Assets", "UI", "Jannah UI Kit")
@@ -1247,7 +1247,54 @@ def travel_mute_button(muted):
     return img
 
 
+RIDE_SPEED_FONT = os.path.join(HERE, "..", "..", "Assets", "Packs and Plugins", "GUI-CasualFantasy",
+                               "ResourcesData", "Fonts", "LINESeedSans.otf")
+
+
+def ride_speed_button(times):
+    """Ride speed toggle: the side-badge plate with chevrons over "1x"/"2x"/"4x".
+    One chevron lights up per step, and the faster speeds turn gold."""
+    n = 300
+    m = 12
+    inner = n - 2 * m
+    face = ornate((inner, inner), "round", "deep", 16, inner // 2, radius=70, glossy=True)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    img.alpha_composite(face, (m, m))
+    g = m + 31
+    for cx, cy in ((g, g), (n - g, g), (n - g, n - g), (g, n - g)):
+        gem(img, cx, cy, 7)
+
+    ivory, gold = (250, 244, 236, 255), (255, 214, 120, 255)
+    glyph = Image.new("RGBA", (n * SS, n * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(glyph)
+    lit = {1: 1, 2: 2, 4: 3}[times]
+    col = ivory if times == 1 else gold
+    half, reach, w = 21 * SS, 19 * SS, 11 * SS
+    for i in range(3):
+        cx, cy = (n / 2 + (i - 1) * 34 + 1) * SS, 100 * SS
+        c = col if i < lit else (250, 244, 236, 80)
+        pts = [(cx - reach / 2, cy - half), (cx + reach / 2, cy), (cx - reach / 2, cy + half)]
+        d.line(pts, fill=c, width=w, joint="curve")
+        for x, y in (pts[0], pts[2]):
+            d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=c)
+    font = ImageFont.truetype(RIDE_SPEED_FONT, 104 * SS)
+    d.text((n / 2 * SS, 184 * SS), f"{times}x", font=font, fill=col, anchor="mm",
+           stroke_width=3 * SS, stroke_fill=col)
+    glyph = glyph.resize((n, n), Image.LANCZOS)
+    sh = Image.new("RGBA", (n, n), (10, 40, 40, 0))
+    sh.putalpha(scale_mask(glyph.getchannel("A").filter(ImageFilter.GaussianBlur(4)), 0.5))
+    img.alpha_composite(sh, (0, 3))
+    img.alpha_composite(glyph)
+    return img
+
+
+def ride_speed():
+    for times in (1, 2, 4):
+        travel_sprite(f"jg_ride_speed_{times}", ride_speed_button(times))
+
+
 def travel_hud():
+    ride_speed()
     travel_sprite("jg_travel_banner", travel_banner())
     travel_sprite("jg_travel_wing", travel_wing())
     frame, b = travel_frame()
@@ -1262,7 +1309,9 @@ def travel_hud():
 
 if __name__ == "__main__":
     import sys
-    if sys.argv[1:] == ["travel"]:
+    if sys.argv[1:] == ["speed"]:
+        ride_speed()  # Only the ride speed button.
+    elif sys.argv[1:] == ["travel"]:
         # Only the travel-screen sprites; leaves every other PNG untouched.
         travel_hud()
         write_border_manifest()

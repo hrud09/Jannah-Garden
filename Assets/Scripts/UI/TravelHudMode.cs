@@ -158,6 +158,9 @@ public class TravelHudMode : MonoBehaviour
         GameSettingsManager settings = FindObjectOfType<GameSettingsManager>();
         if (settings != null) { Add(settings.settingsButton); AddGo(settings.settingsPanel); }
 
+        // Follows the Settings button down the column, and hides itself whenever the ride is not the player's to steer.
+        Add(FindFirstObjectByType<RideSpeedButton>());
+
         // The quick-action drawer (inspector, return home, return to unlocked zone) is hidden here.
 
         PlayersInteractionManager pim = PlayersInteractionManager.Instance;
