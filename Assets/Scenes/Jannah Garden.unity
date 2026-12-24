@@ -23830,7 +23830,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c6e59c3c74a1f040b3670d01648f92a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CloudBank
-  cloudMaterial: {fileID: 2100000, guid: 1a628b7c64c336f4fb80b2b7aa822375, type: 2}
+  cloudMaterial: {fileID: 2100000, guid: 6ba598088d917c14c850fe63f3acb7ac, type: 2}
   renderLayer: Culling Layer
   sectors: 16
   terrain: {fileID: 0}
@@ -27622,6 +27622,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 9060794251888568614, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 915240544}
+    - targetCorrespondingSourceObject: {fileID: 9060794251888568614, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 915240546}
   m_SourcePrefab: {fileID: 100100000, guid: 201d19f7eed17ff41939aaa41c8a3df1, type: 3}
 --- !u!1 &579394831
 GameObject:
@@ -32135,7 +32138,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c6e59c3c74a1f040b3670d01648f92a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CloudBank
-  cloudMaterial: {fileID: 2100000, guid: 1a628b7c64c336f4fb80b2b7aa822375, type: 2}
+  cloudMaterial: {fileID: 2100000, guid: 6ba598088d917c14c850fe63f3acb7ac, type: 2}
   renderLayer: Culling Layer
   sectors: 16
   terrain: {fileID: 0}
@@ -32169,7 +32172,7 @@ MonoBehaviour:
   - name: Island Wisps
     enabled: 1
     placement: 1
-    material: {fileID: 2100000, guid: 89cacf525d3393c4daa1548f29b14bf6, type: 2}
+    material: {fileID: 2100000, guid: 85c33b01426e93142abb1cbe7515f6fc, type: 2}
     radius: 200
     radiusJitter: 18
     baseHeight: -24
@@ -46997,6 +47000,31 @@ MonoBehaviour:
   centreOffset: {x: 21.911667, y: 0, z: 64.83371}
   hazeColor: {r: 0.95, g: 0.97, b: 1, a: 1}
   cloudFloor: {fileID: 1828583370}
+--- !u!114 &915240546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 915240543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7013048de2c42e148bdbda77aa05bf05, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DhikrZoneSkyClouds
+  cloudsLit: {r: 1, g: 1, b: 1, a: 1}
+  cloudsShadow: {r: 0.72, g: 0.77, b: 0.86, a: 1}
+  nearLit: {r: 1, g: 1, b: 1, a: 1}
+  nearShadow: {r: 0.72, g: 0.77, b: 0.86, a: 1}
+  floorColor: {r: 0.86, g: 0.9, b: 0.97, a: 1}
+  skyLit: {r: 1, g: 1, b: 1, a: 1}
+  skyShadow: {r: 0.72, g: 0.77, b: 0.86, a: 1}
+  skyStrength: 1
+  skyFadeHeight: 60
+  cloudsMaterial: {fileID: 2100000, guid: 6ba598088d917c14c850fe63f3acb7ac, type: 2}
+  nearMaterial: {fileID: 2100000, guid: 85c33b01426e93142abb1cbe7515f6fc, type: 2}
+  floorMaterial: {fileID: 2100000, guid: cda7cbd7e73dabf468ba19e3ab2e3e4e, type: 2}
+  skyMaterial: {fileID: 2100000, guid: 420ef5af72b7f434888d9b683976a868, type: 2}
 --- !u!1 &918230774
 GameObject:
   m_ObjectHideFlags: 0
@@ -100827,7 +100855,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 62627cd4c686c7f418a5696356a7ccc4, type: 2}
+  - {fileID: 2100000, guid: cda7cbd7e73dabf468ba19e3ab2e3e4e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -103517,6 +103545,7 @@ GameObject:
   - component: {fileID: 1877074743}
   - component: {fileID: 1877074742}
   - component: {fileID: 1877074744}
+  - component: {fileID: 1877074745}
   m_Layer: 0
   m_Name: Dhikr Area 2
   m_TagString: Untagged
@@ -103577,6 +103606,31 @@ MonoBehaviour:
   centreOffset: {x: 0, y: 0, z: 0}
   hazeColor: {r: 0.95, g: 0.97, b: 1, a: 1}
   cloudFloor: {fileID: 1505695302}
+--- !u!114 &1877074745
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1877074741}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7013048de2c42e148bdbda77aa05bf05, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DhikrZoneSkyClouds
+  cloudsLit: {r: 1, g: 0.9393979, b: 0.74056596, a: 1}
+  cloudsShadow: {r: 0.8950088, g: 0.3058823, b: 1, a: 1}
+  nearLit: {r: 1, g: 1, b: 0.97999996, a: 1}
+  nearShadow: {r: 0.6, g: 0.67, b: 0.8, a: 1}
+  floorColor: {r: 0.41852078, g: 0.63083434, b: 0.8962264, a: 1}
+  skyLit: {r: 1, g: 0.9393979, b: 0.74056596, a: 1}
+  skyShadow: {r: 0.8950088, g: 0.3058823, b: 1, a: 1}
+  skyStrength: 1
+  skyFadeHeight: 60
+  cloudsMaterial: {fileID: 2100000, guid: 1a628b7c64c336f4fb80b2b7aa822375, type: 2}
+  nearMaterial: {fileID: 2100000, guid: 89cacf525d3393c4daa1548f29b14bf6, type: 2}
+  floorMaterial: {fileID: 2100000, guid: 62627cd4c686c7f418a5696356a7ccc4, type: 2}
+  skyMaterial: {fileID: 2100000, guid: 420ef5af72b7f434888d9b683976a868, type: 2}
 --- !u!1001 &1882680593
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -112198,7 +112252,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c6e59c3c74a1f040b3670d01648f92a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CloudBank
-  cloudMaterial: {fileID: 2100000, guid: 1a628b7c64c336f4fb80b2b7aa822375, type: 2}
+  cloudMaterial: {fileID: 2100000, guid: 6ba598088d917c14c850fe63f3acb7ac, type: 2}
   renderLayer: Culling Layer
   sectors: 16
   terrain: {fileID: 0}

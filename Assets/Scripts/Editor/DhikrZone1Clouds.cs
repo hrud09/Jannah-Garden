@@ -8,7 +8,8 @@ using UnityEngine.SceneManagement;
 /// Gives Dhikr Zone 1 (the "Cloud Islands") the same cloud system as Zone 2: raises it to Zone 2's height, so both
 /// cloud layers are at the same level, and copies Zone 2's cloud floor, cloud sea and horizon under it.
 ///
-/// Safe to run again, e.g. after changing Zone 2's clouds: the copies are replaced. The scene is left unsaved.
+/// Safe to run again, e.g. after changing Zone 2's clouds: the copies are replaced. Zone 1 keeps its own cloud
+/// materials and colours (<see cref="DhikrZoneCloudColors"/>). The scene is left unsaved.
 /// </summary>
 public static class DhikrZone1Clouds
 {
@@ -72,6 +73,7 @@ public static class DhikrZone1Clouds
             GameObject copy = Object.Instantiate(from.gameObject, holder);
             copy.name = name;
             copy.transform.localPosition = from.position - zone2.transform.position;
+            UseOwnMaterials(copy, zone2, zone1);
             if (!copy.TryGetComponent(out CloudBank bank)) continue;
 
             bank.keepOut.Clear();
@@ -92,6 +94,32 @@ public static class DhikrZone1Clouds
         EditorUtility.SetDirty(clouds);
         EditorSceneManager.MarkSceneDirty(zone1.scene);
         return $"Raised Zone 1 by {lift:0.##} m; clouds centred on {centre}, islands {islands.min} to {islands.max}.";
+    }
+
+    /// <summary>Swaps the first zone's cloud materials for the second zone's own on every cloud under an object.</summary>
+    public static void UseOwnMaterials(GameObject clouds, GameObject fromZone, GameObject toZone)
+    {
+        if (!fromZone.TryGetComponent(out DhikrZoneCloudColors from) || !toZone.TryGetComponent(out DhikrZoneCloudColors to))
+            return;
+        Material Own(Material m)
+        {
+            if (m == null) return m;
+            if (m == from.cloudsMaterial && to.cloudsMaterial != null) return to.cloudsMaterial;
+            if (m == from.nearMaterial && to.nearMaterial != null) return to.nearMaterial;
+            if (m == from.floorMaterial && to.floorMaterial != null) return to.floorMaterial;
+            return m;
+        }
+        foreach (CloudBank bank in clouds.GetComponentsInChildren<CloudBank>(true))
+        {
+            bank.cloudMaterial = Own(bank.cloudMaterial);
+            foreach (CloudBank.Layer layer in bank.layers) layer.material = Own(layer.material);
+            EditorUtility.SetDirty(bank);
+        }
+        foreach (MeshRenderer r in clouds.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            Material own = Own(r.sharedMaterial);
+            if (own != r.sharedMaterial) r.sharedMaterial = own;
+        }
     }
 
     private static void KeepOffIslets(CloudBank bank, Transform islets)
