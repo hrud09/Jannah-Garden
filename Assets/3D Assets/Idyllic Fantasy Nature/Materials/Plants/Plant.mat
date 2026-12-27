@@ -165,14 +165,14 @@ Material:
     - _ZWriteControl: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _BottomColor: {r: 0.25105843, g: 0.2735849, b: 0.019357419, a: 0}
-    - _Bottom_Color: {r: 0.34582132, g: 0.3882353, b: 0, a: 0}
+    - _BottomColor: {r: 0.24, g: 0.48, b: 0.14, a: 0}
+    - _Bottom_Color: {r: 0.24, g: 0.48, b: 0.14, a: 0}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _Player_Position: {r: 105.87, g: 11.756, b: 88.382, a: 0}
     - _SpecColor: {r: 0.2, g: 0.2, b: 0.2, a: 1}
-    - _TopColor: {r: 0.9866245, g: 1, b: 0, a: 0}
-    - _Top_Color: {r: 0.65283275, g: 0.6792453, b: 0.028835872, a: 0}
+    - _TopColor: {r: 0.62, g: 0.8, b: 0.26, a: 0}
+    - _Top_Color: {r: 0.62, g: 0.8, b: 0.26, a: 0}
     - _WindDirection: {r: 0.1, g: 0.1, b: 0, a: 0}
     - _Wind_Direction: {r: 0.1, g: 0.1, b: 0, a: 0}
   m_BuildTextureStacks: []

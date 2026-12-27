@@ -33,10 +33,10 @@ Material:
     - _BaseFadeHeight: 900
     - _BaseHaze: 0.45
     - _BaseY: -150
-    - _Haze: 0.3
+    - _Haze: 0.50
     - _LightWrap: 0.5
     m_Colors:
-    - _HazeColor: {r: 0.62, g: 0.79, b: 0.93, a: 1}
+    - _HazeColor: {r: 0.95, g: 0.92, b: 0.88, a: 1}
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

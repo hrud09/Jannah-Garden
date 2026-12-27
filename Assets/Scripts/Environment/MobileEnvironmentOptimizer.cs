@@ -238,7 +238,7 @@ public class MobileEnvironmentOptimizer : MonoBehaviour
         ApplyTerrainShadows();
         ApplyLodFade();
         BuildDensityGrid();
-        if (DistanceScale < 1f) SetDistanceScale(DistanceScale);
+        if (DistanceScale != 1f) SetDistanceScale(DistanceScale);
 
         nextSlowTick = 0f;
         nextMovingRefresh = Time.unscaledTime + movingObjectRefreshInterval;
@@ -806,7 +806,7 @@ public class MobileEnvironmentOptimizer : MonoBehaviour
     /// </summary>
     public void SetDistanceScale(float scale)
     {
-        scale = Mathf.Clamp(scale, 0.3f, 1f);
+        scale = Mathf.Clamp(scale, 0.3f, 1.5f);
         DistanceScale = scale;
         if (!IsActive) return;
 

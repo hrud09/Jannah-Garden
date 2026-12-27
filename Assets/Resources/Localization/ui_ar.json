@@ -1213,6 +1213,26 @@
             "value": "سرعة النظر حولك"
         },
         {
+            "key": "settings.graphics_ultra",
+            "value": "الرسومات: فائقة (تلقائي)"
+        },
+        {
+            "key": "settings.graphics_high",
+            "value": "الرسومات: عالية (تلقائي)"
+        },
+        {
+            "key": "settings.graphics_medium",
+            "value": "الرسومات: متوسطة (تلقائي)"
+        },
+        {
+            "key": "settings.graphics_low",
+            "value": "الرسومات: منخفضة (تلقائي)"
+        },
+        {
+            "key": "settings.graphics_lowest",
+            "value": "الرسومات: الأدنى (تلقائي)"
+        },
+        {
             "key": "settings.language_label",
             "value": "اللغة"
         },

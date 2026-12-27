@@ -14,19 +14,19 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
-  m_Fog: 0
-  m_FogColor: {r: 0.7, g: 0.86, b: 1, a: 1}
+  m_Fog: 1
+  m_FogColor: {r: 0.98, g: 0.93, b: 0.84, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.01
-  m_LinearFogStart: 45
-  m_LinearFogEnd: 320
-  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
-  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
-  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_LinearFogStart: 35
+  m_LinearFogEnd: 480
+  m_AmbientSkyColor: {r: 0.62, g: 0.72, b: 0.8, a: 1}
+  m_AmbientEquatorColor: {r: 0.66, g: 0.62, b: 0.55, a: 1}
+  m_AmbientGroundColor: {r: 0.36, g: 0.4, b: 0.3, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 0
+  m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 1, g: 1, b: 1, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: 5d5eebce588f65f418757d3cfaa9563c, type: 2}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 5919a0b90907951449010d4ce9584ffa, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -10778,6 +10778,97 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 9018428036466554808, guid: 3f7c615c00f14b5409bd59db984c3359, type: 3}
   m_PrefabInstance: {fileID: 180721701}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &181209455
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 181209456}
+  - component: {fileID: 181209458}
+  - component: {fileID: 181209457}
+  m_Layer: 0
+  m_Name: Golden Giant Tree South
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &181209456
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 181209455}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.000000018927587, y: 0.50000006, z: -0.000000010927848, w: -0.8660254}
+  m_LocalPosition: {x: 88, y: 2.3945618, z: 7}
+  m_LocalScale: {x: 4.041941, y: 4.041941, z: 4.041941}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 269515043}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &181209457
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 181209455}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 65bdea545f2a34e4d8491941cd4b76d8, type: 2}
+  - {fileID: 2100000, guid: aebedb7b47362454a9733c13b634a3e6, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &181209458
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 181209455}
+  m_Mesh: {fileID: 4300000, guid: 04077f4db1a0f92429afad5ac52e1d08, type: 3}
 --- !u!1001 &182879253
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17988,6 +18079,69 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6827517852021327074, guid: 31a442a8914eaba439148f84f4460389, type: 3}
   m_PrefabInstance: {fileID: 267164721}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &269515042
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 269515043}
+  - component: {fileID: 269515044}
+  m_Layer: 0
+  m_Name: Jannah Look
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &269515043
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 269515042}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1777715381}
+  - {fileID: 300820379}
+  - {fileID: 1492943046}
+  - {fileID: 983064713}
+  - {fileID: 1666414094}
+  - {fileID: 1604505400}
+  - {fileID: 181209456}
+  - {fileID: 1888825576}
+  - {fileID: 460646178}
+  m_Father: {fileID: 1367825611}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &269515044
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 269515042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04b382d02654eaf4e9ca7f66d4f040d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JannahLook
+  sun: {fileID: 855445491}
+  glow: {fileID: 1777715382}
+  petals: {fileID: 300820380}
+  birds: {fileID: 1492943047}
+  highSunColor: {r: 1, g: 0.98, b: 0.93, a: 1}
+  highSunIntensity: 1.2
+  highShadowStrength: 0.55
+  fadeFrom: 45
+  fadeTo: 85
+  previousSky: {fileID: 2100000, guid: 5d5eebce588f65f418757d3cfaa9563c, type: 2}
 --- !u!1 &272098031
 GameObject:
   m_ObjectHideFlags: 0
@@ -19727,9 +19881,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DayNightCycle
   directionalLight: {fileID: 855445491}
-  maxIntensity: 1.2
+  maxIntensity: 1.5
   sunRotation: {x: 52, y: 15, z: 0}
-  daySkybox: {fileID: 2100000, guid: 5d5eebce588f65f418757d3cfaa9563c, type: 2}
+  daySkybox: {fileID: 2100000, guid: 5919a0b90907951449010d4ce9584ffa, type: 2}
   currentTimeInHours: 12
   currentTimeString: 
   timeText: {fileID: 631529150}
@@ -20221,6 +20375,96 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 817526055909912024, guid: 44616610751b01b47bc32e329c7f6c2a, type: 3}
   m_PrefabInstance: {fileID: 297448826}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &300820378
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 300820379}
+  - component: {fileID: 300820381}
+  - component: {fileID: 300820380}
+  m_Layer: 0
+  m_Name: Drifting Petals
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &300820379
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 300820378}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 269515043}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &300820380
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 300820378}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: c026183b452b9854d90bf4f80acc3e74, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &300820381
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 300820378}
+  m_Mesh: {fileID: 4300000, guid: a9e3e6ae3f07d384a8981f37b317c3eb, type: 2}
 --- !u!1001 &301920206
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21197,6 +21441,7 @@ GameObject:
   - component: {fileID: 320240522}
   - component: {fileID: 320240521}
   - component: {fileID: 320240520}
+  - component: {fileID: 320240523}
   m_Layer: 0
   m_Name: LandTerrain
   m_TagString: Untagged
@@ -21280,6 +21525,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 629387604}
   m_LocalEulerAnglesHint: {x: -1.356, y: 0.068, z: 1.469}
+--- !u!114 &320240523
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 320240519}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b8483fa0b240a04bb3e9a118d85d619, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TerrainDetailBatcher
 --- !u!1 &320856729
 GameObject:
   m_ObjectHideFlags: 0
@@ -24737,6 +24994,43 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TreeImpostorMarker
   originalLastThreshold: 0.02
   originalFadeMode: 1
+--- !u!1 &374574347
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 374574348}
+  m_Layer: 5
+  m_Name: Graphics Level UI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &374574348
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 374574347}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1377023340}
+  - {fileID: 960783226}
+  m_Father: {fileID: 6589882226986475274}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 400.35718, y: -299.13074}
+  m_SizeDelta: {x: 510, y: 65}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &375860845
 GameObject:
   m_ObjectHideFlags: 0
@@ -29679,6 +29973,96 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8716125250449110071, guid: 6f674fe571ec2074cbb9f1b01f214e5f, type: 3}
   m_PrefabInstance: {fileID: 460359349}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &460646177
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 460646178}
+  - component: {fileID: 460646180}
+  - component: {fileID: 460646179}
+  m_Layer: 0
+  m_Name: Spring
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &460646178
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 460646177}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 269515043}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &460646179
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 460646177}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 0b68d007f2e5f264aa05ca852d77d46b, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &460646180
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 460646177}
+  m_Mesh: {fileID: 4300000, guid: 078cf4380a44c4a4986528ecb2e798b7, type: 2}
 --- !u!1001 &462198327
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -32866,6 +33250,10 @@ PrefabInstance:
       propertyPath: terrainCollider
       value: 
       objectReference: {fileID: 320240520}
+    - target: {fileID: 2531667858752797860, guid: a3af83311772f6f42825f33d87641a66, type: 3}
+      propertyPath: m_RenderPostProcessing
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2531667859275332615, guid: a3af83311772f6f42825f33d87641a66, type: 3}
       propertyPath: m_Name
       value: Controller
@@ -53895,8 +54283,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 1, g: 0.98, b: 0.93, a: 1}
-  m_Intensity: 1.2
+  m_Color: {r: 1, g: 0.93, b: 0.8, a: 1}
+  m_Intensity: 1.5
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -53905,7 +54293,7 @@ Light:
     m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.55
+    m_Strength: 0.5
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -62758,6 +63146,7157 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4172702479916419787, guid: daacdf33cc937a04eaa0fb5ac03f8aea, type: 3}
   m_PrefabInstance: {fileID: 935993784}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &936274760
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 936274761}
+  - component: {fileID: 936274764}
+  - component: {fileID: 936274763}
+  - component: {fileID: 936274762}
+  m_Layer: 0
+  m_Name: Butterflies
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &936274761
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 936274760}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1367825611}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &936274762
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 936274760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db801c7a3d0e1014c865922cb9ac5903, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Butterflies
+  flyers:
+  - home: {x: 47.943344, y: 2.5288582, z: 36.38118}
+    radius: 4
+    wingspan: 0.4093636
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 2.119879
+    - 2.0455508
+    - 2.0302908
+    - 2.0578039
+    - 2.081149
+    - 2.1554828
+    - 2.27336
+    - 2.2374108
+    - 2.1068041
+    - 2.0226455
+    - 2.096135
+    - 2.1411207
+    - 2.1765828
+    - 2.3072698
+    - 2.2604375
+    - 2.2255392
+    - 2.2143676
+    - 2.2604375
+    - 2.3475235
+    - 2.3417869
+    - 2.4516568
+    - 2.3570294
+    - 2.4038022
+    - 2.4945982
+    - 2.5588582
+    - 2.540208
+    - 2.4404254
+    - 2.4804373
+    - 2.4411266
+    - 2.530259
+    - 2.6391668
+    - 2.7418964
+    - 2.724807
+    - 2.614538
+    - 2.5908706
+    - 2.524584
+    - 2.6607475
+    - 2.746811
+    - 2.8230634
+    - 2.7467496
+    - 2.7724016
+    - 2.7171292
+    - 2.4936953
+    - 2.7212777
+    - 2.7586057
+    - 2.7794209
+    - 2.8382466
+    - 2.8672533
+    - 2.8788834
+  - home: {x: 47.943344, y: 2.5288582, z: 36.38118}
+    radius: 4
+    wingspan: 0.30618188
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 2.119879
+    - 2.0455508
+    - 2.0302908
+    - 2.0578039
+    - 2.081149
+    - 2.1554828
+    - 2.27336
+    - 2.2374108
+    - 2.1068041
+    - 2.0226455
+    - 2.096135
+    - 2.1411207
+    - 2.1765828
+    - 2.3072698
+    - 2.2604375
+    - 2.2255392
+    - 2.2143676
+    - 2.2604375
+    - 2.3475235
+    - 2.3417869
+    - 2.4516568
+    - 2.3570294
+    - 2.4038022
+    - 2.4945982
+    - 2.5588582
+    - 2.540208
+    - 2.4404254
+    - 2.4804373
+    - 2.4411266
+    - 2.530259
+    - 2.6391668
+    - 2.7418964
+    - 2.724807
+    - 2.614538
+    - 2.5908706
+    - 2.524584
+    - 2.6607475
+    - 2.746811
+    - 2.8230634
+    - 2.7467496
+    - 2.7724016
+    - 2.7171292
+    - 2.4936953
+    - 2.7212777
+    - 2.7586057
+    - 2.7794209
+    - 2.8382466
+    - 2.8672533
+    - 2.8788834
+  - home: {x: 47.943344, y: 2.5288582, z: 36.38118}
+    radius: 4
+    wingspan: 0.3204053
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 2.119879
+    - 2.0455508
+    - 2.0302908
+    - 2.0578039
+    - 2.081149
+    - 2.1554828
+    - 2.27336
+    - 2.2374108
+    - 2.1068041
+    - 2.0226455
+    - 2.096135
+    - 2.1411207
+    - 2.1765828
+    - 2.3072698
+    - 2.2604375
+    - 2.2255392
+    - 2.2143676
+    - 2.2604375
+    - 2.3475235
+    - 2.3417869
+    - 2.4516568
+    - 2.3570294
+    - 2.4038022
+    - 2.4945982
+    - 2.5588582
+    - 2.540208
+    - 2.4404254
+    - 2.4804373
+    - 2.4411266
+    - 2.530259
+    - 2.6391668
+    - 2.7418964
+    - 2.724807
+    - 2.614538
+    - 2.5908706
+    - 2.524584
+    - 2.6607475
+    - 2.746811
+    - 2.8230634
+    - 2.7467496
+    - 2.7724016
+    - 2.7171292
+    - 2.4936953
+    - 2.7212777
+    - 2.7586057
+    - 2.7794209
+    - 2.8382466
+    - 2.8672533
+    - 2.8788834
+  - home: {x: 47.943344, y: 2.5288582, z: 36.38118}
+    radius: 4
+    wingspan: 0.34073368
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 2.119879
+    - 2.0455508
+    - 2.0302908
+    - 2.0578039
+    - 2.081149
+    - 2.1554828
+    - 2.27336
+    - 2.2374108
+    - 2.1068041
+    - 2.0226455
+    - 2.096135
+    - 2.1411207
+    - 2.1765828
+    - 2.3072698
+    - 2.2604375
+    - 2.2255392
+    - 2.2143676
+    - 2.2604375
+    - 2.3475235
+    - 2.3417869
+    - 2.4516568
+    - 2.3570294
+    - 2.4038022
+    - 2.4945982
+    - 2.5588582
+    - 2.540208
+    - 2.4404254
+    - 2.4804373
+    - 2.4411266
+    - 2.530259
+    - 2.6391668
+    - 2.7418964
+    - 2.724807
+    - 2.614538
+    - 2.5908706
+    - 2.524584
+    - 2.6607475
+    - 2.746811
+    - 2.8230634
+    - 2.7467496
+    - 2.7724016
+    - 2.7171292
+    - 2.4936953
+    - 2.7212777
+    - 2.7586057
+    - 2.7794209
+    - 2.8382466
+    - 2.8672533
+    - 2.8788834
+  - home: {x: 107.46635, y: 4.759522, z: 47.468494}
+    radius: 4
+    wingspan: 0.3480031
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 4.666271
+    - 4.7848935
+    - 4.75042
+    - 4.6636505
+    - 4.5088587
+    - 4.3764687
+    - 4.1737843
+    - 4.748249
+    - 4.797656
+    - 4.716709
+    - 4.612799
+    - 4.557845
+    - 4.4044795
+    - 4.227565
+    - 4.867717
+    - 4.8591003
+    - 4.7867703
+    - 4.6715593
+    - 4.626479
+    - 4.5866513
+    - 4.441104
+    - 4.9069953
+    - 4.852591
+    - 4.9748826
+    - 4.789522
+    - 4.757502
+    - 4.543055
+    - 4.5035305
+    - 4.9283166
+    - 5.042336
+    - 4.94245
+    - 4.878967
+    - 4.8191347
+    - 4.737431
+    - 4.647613
+    - 4.999566
+    - 5.0056343
+    - 4.962461
+    - 4.9956427
+    - 4.907526
+    - 4.7112417
+    - 4.6546044
+    - 5.2053905
+    - 5.105631
+    - 5.212638
+    - 5.113143
+    - 4.8889394
+    - 4.874503
+    - 4.749909
+  - home: {x: 107.46635, y: 4.759522, z: 47.468494}
+    radius: 4
+    wingspan: 0.37107888
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 4.666271
+    - 4.7848935
+    - 4.75042
+    - 4.6636505
+    - 4.5088587
+    - 4.3764687
+    - 4.1737843
+    - 4.748249
+    - 4.797656
+    - 4.716709
+    - 4.612799
+    - 4.557845
+    - 4.4044795
+    - 4.227565
+    - 4.867717
+    - 4.8591003
+    - 4.7867703
+    - 4.6715593
+    - 4.626479
+    - 4.5866513
+    - 4.441104
+    - 4.9069953
+    - 4.852591
+    - 4.9748826
+    - 4.789522
+    - 4.757502
+    - 4.543055
+    - 4.5035305
+    - 4.9283166
+    - 5.042336
+    - 4.94245
+    - 4.878967
+    - 4.8191347
+    - 4.737431
+    - 4.647613
+    - 4.999566
+    - 5.0056343
+    - 4.962461
+    - 4.9956427
+    - 4.907526
+    - 4.7112417
+    - 4.6546044
+    - 5.2053905
+    - 5.105631
+    - 5.212638
+    - 5.113143
+    - 4.8889394
+    - 4.874503
+    - 4.749909
+  - home: {x: 107.46635, y: 4.759522, z: 47.468494}
+    radius: 4
+    wingspan: 0.36565262
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 4.666271
+    - 4.7848935
+    - 4.75042
+    - 4.6636505
+    - 4.5088587
+    - 4.3764687
+    - 4.1737843
+    - 4.748249
+    - 4.797656
+    - 4.716709
+    - 4.612799
+    - 4.557845
+    - 4.4044795
+    - 4.227565
+    - 4.867717
+    - 4.8591003
+    - 4.7867703
+    - 4.6715593
+    - 4.626479
+    - 4.5866513
+    - 4.441104
+    - 4.9069953
+    - 4.852591
+    - 4.9748826
+    - 4.789522
+    - 4.757502
+    - 4.543055
+    - 4.5035305
+    - 4.9283166
+    - 5.042336
+    - 4.94245
+    - 4.878967
+    - 4.8191347
+    - 4.737431
+    - 4.647613
+    - 4.999566
+    - 5.0056343
+    - 4.962461
+    - 4.9956427
+    - 4.907526
+    - 4.7112417
+    - 4.6546044
+    - 5.2053905
+    - 5.105631
+    - 5.212638
+    - 5.113143
+    - 4.8889394
+    - 4.874503
+    - 4.749909
+  - home: {x: 107.46635, y: 4.759522, z: 47.468494}
+    radius: 4
+    wingspan: 0.30179468
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 4.666271
+    - 4.7848935
+    - 4.75042
+    - 4.6636505
+    - 4.5088587
+    - 4.3764687
+    - 4.1737843
+    - 4.748249
+    - 4.797656
+    - 4.716709
+    - 4.612799
+    - 4.557845
+    - 4.4044795
+    - 4.227565
+    - 4.867717
+    - 4.8591003
+    - 4.7867703
+    - 4.6715593
+    - 4.626479
+    - 4.5866513
+    - 4.441104
+    - 4.9069953
+    - 4.852591
+    - 4.9748826
+    - 4.789522
+    - 4.757502
+    - 4.543055
+    - 4.5035305
+    - 4.9283166
+    - 5.042336
+    - 4.94245
+    - 4.878967
+    - 4.8191347
+    - 4.737431
+    - 4.647613
+    - 4.999566
+    - 5.0056343
+    - 4.962461
+    - 4.9956427
+    - 4.907526
+    - 4.7112417
+    - 4.6546044
+    - 5.2053905
+    - 5.105631
+    - 5.212638
+    - 5.113143
+    - 4.8889394
+    - 4.874503
+    - 4.749909
+  - home: {x: 110.52724, y: 2.683752, z: 29.534939}
+    radius: 4
+    wingspan: 0.32309943
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 2.8811624
+    - 2.5265474
+    - 2.500387
+    - 2.434215
+    - 2.3030324
+    - 2.0899863
+    - 2.0228999
+    - 2.7986887
+    - 2.594025
+    - 2.4306085
+    - 2.423213
+    - 2.3711975
+    - 2.1785884
+    - 2.0692182
+    - 3.061847
+    - 2.904636
+    - 2.5815637
+    - 2.4717634
+    - 2.5337853
+    - 2.4612908
+    - 2.2111027
+    - 3.3407393
+    - 3.1481452
+    - 2.8713205
+    - 2.713752
+    - 2.7404625
+    - 2.7262862
+    - 2.4938502
+    - 3.529248
+    - 3.3208797
+    - 3.2497253
+    - 3.0143642
+    - 2.8749313
+    - 2.8329318
+    - 2.6274343
+    - 3.8037705
+    - 3.7202215
+    - 3.6017382
+    - 3.3527331
+    - 3.0527375
+    - 2.972268
+    - 2.89187
+    - 4.0355043
+    - 3.981828
+    - 3.7467453
+    - 3.5969446
+    - 3.3247466
+    - 3.0825198
+    - 3.0219688
+  - home: {x: 110.52724, y: 2.683752, z: 29.534939}
+    radius: 4
+    wingspan: 0.47451591
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 2.8811624
+    - 2.5265474
+    - 2.500387
+    - 2.434215
+    - 2.3030324
+    - 2.0899863
+    - 2.0228999
+    - 2.7986887
+    - 2.594025
+    - 2.4306085
+    - 2.423213
+    - 2.3711975
+    - 2.1785884
+    - 2.0692182
+    - 3.061847
+    - 2.904636
+    - 2.5815637
+    - 2.4717634
+    - 2.5337853
+    - 2.4612908
+    - 2.2111027
+    - 3.3407393
+    - 3.1481452
+    - 2.8713205
+    - 2.713752
+    - 2.7404625
+    - 2.7262862
+    - 2.4938502
+    - 3.529248
+    - 3.3208797
+    - 3.2497253
+    - 3.0143642
+    - 2.8749313
+    - 2.8329318
+    - 2.6274343
+    - 3.8037705
+    - 3.7202215
+    - 3.6017382
+    - 3.3527331
+    - 3.0527375
+    - 2.972268
+    - 2.89187
+    - 4.0355043
+    - 3.981828
+    - 3.7467453
+    - 3.5969446
+    - 3.3247466
+    - 3.0825198
+    - 3.0219688
+  - home: {x: 110.52724, y: 2.683752, z: 29.534939}
+    radius: 4
+    wingspan: 0.4361445
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 2.8811624
+    - 2.5265474
+    - 2.500387
+    - 2.434215
+    - 2.3030324
+    - 2.0899863
+    - 2.0228999
+    - 2.7986887
+    - 2.594025
+    - 2.4306085
+    - 2.423213
+    - 2.3711975
+    - 2.1785884
+    - 2.0692182
+    - 3.061847
+    - 2.904636
+    - 2.5815637
+    - 2.4717634
+    - 2.5337853
+    - 2.4612908
+    - 2.2111027
+    - 3.3407393
+    - 3.1481452
+    - 2.8713205
+    - 2.713752
+    - 2.7404625
+    - 2.7262862
+    - 2.4938502
+    - 3.529248
+    - 3.3208797
+    - 3.2497253
+    - 3.0143642
+    - 2.8749313
+    - 2.8329318
+    - 2.6274343
+    - 3.8037705
+    - 3.7202215
+    - 3.6017382
+    - 3.3527331
+    - 3.0527375
+    - 2.972268
+    - 2.89187
+    - 4.0355043
+    - 3.981828
+    - 3.7467453
+    - 3.5969446
+    - 3.3247466
+    - 3.0825198
+    - 3.0219688
+  - home: {x: 110.52724, y: 2.683752, z: 29.534939}
+    radius: 4
+    wingspan: 0.31139022
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 2.8811624
+    - 2.5265474
+    - 2.500387
+    - 2.434215
+    - 2.3030324
+    - 2.0899863
+    - 2.0228999
+    - 2.7986887
+    - 2.594025
+    - 2.4306085
+    - 2.423213
+    - 2.3711975
+    - 2.1785884
+    - 2.0692182
+    - 3.061847
+    - 2.904636
+    - 2.5815637
+    - 2.4717634
+    - 2.5337853
+    - 2.4612908
+    - 2.2111027
+    - 3.3407393
+    - 3.1481452
+    - 2.8713205
+    - 2.713752
+    - 2.7404625
+    - 2.7262862
+    - 2.4938502
+    - 3.529248
+    - 3.3208797
+    - 3.2497253
+    - 3.0143642
+    - 2.8749313
+    - 2.8329318
+    - 2.6274343
+    - 3.8037705
+    - 3.7202215
+    - 3.6017382
+    - 3.3527331
+    - 3.0527375
+    - 2.972268
+    - 2.89187
+    - 4.0355043
+    - 3.981828
+    - 3.7467453
+    - 3.5969446
+    - 3.3247466
+    - 3.0825198
+    - 3.0219688
+  - home: {x: 138.37605, y: 3.7394776, z: 73.84646}
+    radius: 4
+    wingspan: 0.4057452
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 3.6446269
+    - 3.6140966
+    - 3.5518656
+    - 3.4267032
+    - 3.4774783
+    - 3.4491472
+    - 3.3829598
+    - 3.747582
+    - 3.64532
+    - 3.622093
+    - 3.6881077
+    - 3.6366286
+    - 3.5137904
+    - 3.4789045
+    - 3.8029478
+    - 3.842724
+    - 3.8099391
+    - 3.7494469
+    - 3.5960586
+    - 3.5988736
+    - 3.5637338
+    - 4.027306
+    - 4.0346127
+    - 3.8993464
+    - 3.7694776
+    - 3.6704586
+    - 3.578091
+    - 3.575824
+    - 4.06434
+    - 4.031203
+    - 4.006047
+    - 3.8914957
+    - 3.7574067
+    - 3.6046913
+    - 3.544104
+    - 4.188957
+    - 4.094282
+    - 3.985894
+    - 3.9131885
+    - 3.845538
+    - 3.706126
+    - 3.619399
+    - 4.3072352
+    - 4.122761
+    - 4.0239177
+    - 3.8821979
+    - 3.8626277
+    - 3.7996259
+    - 3.6953716
+  - home: {x: 138.37605, y: 3.7394776, z: 73.84646}
+    radius: 4
+    wingspan: 0.40402585
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 3.6446269
+    - 3.6140966
+    - 3.5518656
+    - 3.4267032
+    - 3.4774783
+    - 3.4491472
+    - 3.3829598
+    - 3.747582
+    - 3.64532
+    - 3.622093
+    - 3.6881077
+    - 3.6366286
+    - 3.5137904
+    - 3.4789045
+    - 3.8029478
+    - 3.842724
+    - 3.8099391
+    - 3.7494469
+    - 3.5960586
+    - 3.5988736
+    - 3.5637338
+    - 4.027306
+    - 4.0346127
+    - 3.8993464
+    - 3.7694776
+    - 3.6704586
+    - 3.578091
+    - 3.575824
+    - 4.06434
+    - 4.031203
+    - 4.006047
+    - 3.8914957
+    - 3.7574067
+    - 3.6046913
+    - 3.544104
+    - 4.188957
+    - 4.094282
+    - 3.985894
+    - 3.9131885
+    - 3.845538
+    - 3.706126
+    - 3.619399
+    - 4.3072352
+    - 4.122761
+    - 4.0239177
+    - 3.8821979
+    - 3.8626277
+    - 3.7996259
+    - 3.6953716
+  - home: {x: 138.37605, y: 3.7394776, z: 73.84646}
+    radius: 4
+    wingspan: 0.45249173
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 3.6446269
+    - 3.6140966
+    - 3.5518656
+    - 3.4267032
+    - 3.4774783
+    - 3.4491472
+    - 3.3829598
+    - 3.747582
+    - 3.64532
+    - 3.622093
+    - 3.6881077
+    - 3.6366286
+    - 3.5137904
+    - 3.4789045
+    - 3.8029478
+    - 3.842724
+    - 3.8099391
+    - 3.7494469
+    - 3.5960586
+    - 3.5988736
+    - 3.5637338
+    - 4.027306
+    - 4.0346127
+    - 3.8993464
+    - 3.7694776
+    - 3.6704586
+    - 3.578091
+    - 3.575824
+    - 4.06434
+    - 4.031203
+    - 4.006047
+    - 3.8914957
+    - 3.7574067
+    - 3.6046913
+    - 3.544104
+    - 4.188957
+    - 4.094282
+    - 3.985894
+    - 3.9131885
+    - 3.845538
+    - 3.706126
+    - 3.619399
+    - 4.3072352
+    - 4.122761
+    - 4.0239177
+    - 3.8821979
+    - 3.8626277
+    - 3.7996259
+    - 3.6953716
+  - home: {x: 138.37605, y: 3.7394776, z: 73.84646}
+    radius: 4
+    wingspan: 0.4217542
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 3.6446269
+    - 3.6140966
+    - 3.5518656
+    - 3.4267032
+    - 3.4774783
+    - 3.4491472
+    - 3.3829598
+    - 3.747582
+    - 3.64532
+    - 3.622093
+    - 3.6881077
+    - 3.6366286
+    - 3.5137904
+    - 3.4789045
+    - 3.8029478
+    - 3.842724
+    - 3.8099391
+    - 3.7494469
+    - 3.5960586
+    - 3.5988736
+    - 3.5637338
+    - 4.027306
+    - 4.0346127
+    - 3.8993464
+    - 3.7694776
+    - 3.6704586
+    - 3.578091
+    - 3.575824
+    - 4.06434
+    - 4.031203
+    - 4.006047
+    - 3.8914957
+    - 3.7574067
+    - 3.6046913
+    - 3.544104
+    - 4.188957
+    - 4.094282
+    - 3.985894
+    - 3.9131885
+    - 3.845538
+    - 3.706126
+    - 3.619399
+    - 4.3072352
+    - 4.122761
+    - 4.0239177
+    - 3.8821979
+    - 3.8626277
+    - 3.7996259
+    - 3.6953716
+  - home: {x: 150.88097, y: 2.8585684, z: 52.63397}
+    radius: 4
+    wingspan: 0.372728
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 2.957559
+    - 2.8064973
+    - 2.6677504
+    - 2.4612281
+    - 2.3298712
+    - 2.0696025
+    - 1.9836278
+    - 3.0701523
+    - 2.9457717
+    - 2.8598676
+    - 2.658891
+    - 2.4823632
+    - 2.1608083
+    - 2.0692182
+    - 3.2164342
+    - 3.0637693
+    - 2.9584682
+    - 2.7655833
+    - 2.6011975
+    - 2.2222676
+    - 2.1006107
+    - 3.3240771
+    - 3.14092
+    - 3.0613625
+    - 2.8885684
+    - 2.634996
+    - 2.3109686
+    - 2.2000525
+    - 3.4919856
+    - 3.277861
+    - 3.16795
+    - 2.9754522
+    - 2.758013
+    - 2.5321326
+    - 2.343893
+    - 3.5461776
+    - 3.4266877
+    - 3.2722447
+    - 3.018737
+    - 2.8585017
+    - 2.578667
+    - 2.4280262
+    - 3.5406027
+    - 3.3965483
+    - 3.3319914
+    - 3.0712984
+    - 2.8832974
+    - 2.7297227
+    - 2.560842
+  - home: {x: 150.88097, y: 2.8585684, z: 52.63397}
+    radius: 4
+    wingspan: 0.3181153
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 2.957559
+    - 2.8064973
+    - 2.6677504
+    - 2.4612281
+    - 2.3298712
+    - 2.0696025
+    - 1.9836278
+    - 3.0701523
+    - 2.9457717
+    - 2.8598676
+    - 2.658891
+    - 2.4823632
+    - 2.1608083
+    - 2.0692182
+    - 3.2164342
+    - 3.0637693
+    - 2.9584682
+    - 2.7655833
+    - 2.6011975
+    - 2.2222676
+    - 2.1006107
+    - 3.3240771
+    - 3.14092
+    - 3.0613625
+    - 2.8885684
+    - 2.634996
+    - 2.3109686
+    - 2.2000525
+    - 3.4919856
+    - 3.277861
+    - 3.16795
+    - 2.9754522
+    - 2.758013
+    - 2.5321326
+    - 2.343893
+    - 3.5461776
+    - 3.4266877
+    - 3.2722447
+    - 3.018737
+    - 2.8585017
+    - 2.578667
+    - 2.4280262
+    - 3.5406027
+    - 3.3965483
+    - 3.3319914
+    - 3.0712984
+    - 2.8832974
+    - 2.7297227
+    - 2.560842
+  - home: {x: 150.88097, y: 2.8585684, z: 52.63397}
+    radius: 4
+    wingspan: 0.4655915
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 2.957559
+    - 2.8064973
+    - 2.6677504
+    - 2.4612281
+    - 2.3298712
+    - 2.0696025
+    - 1.9836278
+    - 3.0701523
+    - 2.9457717
+    - 2.8598676
+    - 2.658891
+    - 2.4823632
+    - 2.1608083
+    - 2.0692182
+    - 3.2164342
+    - 3.0637693
+    - 2.9584682
+    - 2.7655833
+    - 2.6011975
+    - 2.2222676
+    - 2.1006107
+    - 3.3240771
+    - 3.14092
+    - 3.0613625
+    - 2.8885684
+    - 2.634996
+    - 2.3109686
+    - 2.2000525
+    - 3.4919856
+    - 3.277861
+    - 3.16795
+    - 2.9754522
+    - 2.758013
+    - 2.5321326
+    - 2.343893
+    - 3.5461776
+    - 3.4266877
+    - 3.2722447
+    - 3.018737
+    - 2.8585017
+    - 2.578667
+    - 2.4280262
+    - 3.5406027
+    - 3.3965483
+    - 3.3319914
+    - 3.0712984
+    - 2.8832974
+    - 2.7297227
+    - 2.560842
+  - home: {x: 150.88097, y: 2.8585684, z: 52.63397}
+    radius: 4
+    wingspan: 0.35984582
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 2.957559
+    - 2.8064973
+    - 2.6677504
+    - 2.4612281
+    - 2.3298712
+    - 2.0696025
+    - 1.9836278
+    - 3.0701523
+    - 2.9457717
+    - 2.8598676
+    - 2.658891
+    - 2.4823632
+    - 2.1608083
+    - 2.0692182
+    - 3.2164342
+    - 3.0637693
+    - 2.9584682
+    - 2.7655833
+    - 2.6011975
+    - 2.2222676
+    - 2.1006107
+    - 3.3240771
+    - 3.14092
+    - 3.0613625
+    - 2.8885684
+    - 2.634996
+    - 2.3109686
+    - 2.2000525
+    - 3.4919856
+    - 3.277861
+    - 3.16795
+    - 2.9754522
+    - 2.758013
+    - 2.5321326
+    - 2.343893
+    - 3.5461776
+    - 3.4266877
+    - 3.2722447
+    - 3.018737
+    - 2.8585017
+    - 2.578667
+    - 2.4280262
+    - 3.5406027
+    - 3.3965483
+    - 3.3319914
+    - 3.0712984
+    - 2.8832974
+    - 2.7297227
+    - 2.560842
+  - home: {x: 32.979794, y: 2.4183018, z: 51.148575}
+    radius: 4
+    wingspan: 0.47161877
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 1.5534611
+    - 1.8216996
+    - 1.918543
+    - 2.066661
+    - 2.144361
+    - 2.3145838
+    - 2.4120255
+    - 1.7858907
+    - 1.9519371
+    - 2.0667617
+    - 2.2157114
+    - 2.3433714
+    - 2.368955
+    - 2.4289417
+    - 1.99123
+    - 2.0858357
+    - 2.2105274
+    - 2.2796931
+    - 2.430928
+    - 2.544202
+    - 2.6324413
+    - 2.071131
+    - 2.2530966
+    - 2.2900503
+    - 2.4483018
+    - 2.56481
+    - 2.7056456
+    - 2.870865
+    - 2.1189268
+    - 2.269596
+    - 2.4421592
+    - 2.5505366
+    - 2.6574183
+    - 2.801615
+    - 2.996708
+    - 2.0704706
+    - 2.2740402
+    - 2.4791977
+    - 2.5751832
+    - 2.8136616
+    - 2.926035
+    - 3.0577452
+    - 2.137951
+    - 2.2721863
+    - 2.5180328
+    - 2.7803733
+    - 2.8435073
+    - 2.9963355
+    - 3.0752416
+  - home: {x: 32.979794, y: 2.4183018, z: 51.148575}
+    radius: 4
+    wingspan: 0.36634174
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 1.5534611
+    - 1.8216996
+    - 1.918543
+    - 2.066661
+    - 2.144361
+    - 2.3145838
+    - 2.4120255
+    - 1.7858907
+    - 1.9519371
+    - 2.0667617
+    - 2.2157114
+    - 2.3433714
+    - 2.368955
+    - 2.4289417
+    - 1.99123
+    - 2.0858357
+    - 2.2105274
+    - 2.2796931
+    - 2.430928
+    - 2.544202
+    - 2.6324413
+    - 2.071131
+    - 2.2530966
+    - 2.2900503
+    - 2.4483018
+    - 2.56481
+    - 2.7056456
+    - 2.870865
+    - 2.1189268
+    - 2.269596
+    - 2.4421592
+    - 2.5505366
+    - 2.6574183
+    - 2.801615
+    - 2.996708
+    - 2.0704706
+    - 2.2740402
+    - 2.4791977
+    - 2.5751832
+    - 2.8136616
+    - 2.926035
+    - 3.0577452
+    - 2.137951
+    - 2.2721863
+    - 2.5180328
+    - 2.7803733
+    - 2.8435073
+    - 2.9963355
+    - 3.0752416
+  - home: {x: 32.979794, y: 2.4183018, z: 51.148575}
+    radius: 4
+    wingspan: 0.45675424
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 1.5534611
+    - 1.8216996
+    - 1.918543
+    - 2.066661
+    - 2.144361
+    - 2.3145838
+    - 2.4120255
+    - 1.7858907
+    - 1.9519371
+    - 2.0667617
+    - 2.2157114
+    - 2.3433714
+    - 2.368955
+    - 2.4289417
+    - 1.99123
+    - 2.0858357
+    - 2.2105274
+    - 2.2796931
+    - 2.430928
+    - 2.544202
+    - 2.6324413
+    - 2.071131
+    - 2.2530966
+    - 2.2900503
+    - 2.4483018
+    - 2.56481
+    - 2.7056456
+    - 2.870865
+    - 2.1189268
+    - 2.269596
+    - 2.4421592
+    - 2.5505366
+    - 2.6574183
+    - 2.801615
+    - 2.996708
+    - 2.0704706
+    - 2.2740402
+    - 2.4791977
+    - 2.5751832
+    - 2.8136616
+    - 2.926035
+    - 3.0577452
+    - 2.137951
+    - 2.2721863
+    - 2.5180328
+    - 2.7803733
+    - 2.8435073
+    - 2.9963355
+    - 3.0752416
+  - home: {x: 32.979794, y: 2.4183018, z: 51.148575}
+    radius: 4
+    wingspan: 0.33513048
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 1.5534611
+    - 1.8216996
+    - 1.918543
+    - 2.066661
+    - 2.144361
+    - 2.3145838
+    - 2.4120255
+    - 1.7858907
+    - 1.9519371
+    - 2.0667617
+    - 2.2157114
+    - 2.3433714
+    - 2.368955
+    - 2.4289417
+    - 1.99123
+    - 2.0858357
+    - 2.2105274
+    - 2.2796931
+    - 2.430928
+    - 2.544202
+    - 2.6324413
+    - 2.071131
+    - 2.2530966
+    - 2.2900503
+    - 2.4483018
+    - 2.56481
+    - 2.7056456
+    - 2.870865
+    - 2.1189268
+    - 2.269596
+    - 2.4421592
+    - 2.5505366
+    - 2.6574183
+    - 2.801615
+    - 2.996708
+    - 2.0704706
+    - 2.2740402
+    - 2.4791977
+    - 2.5751832
+    - 2.8136616
+    - 2.926035
+    - 3.0577452
+    - 2.137951
+    - 2.2721863
+    - 2.5180328
+    - 2.7803733
+    - 2.8435073
+    - 2.9963355
+    - 3.0752416
+  - home: {x: 54.65647, y: 3.911165, z: 58.653603}
+    radius: 4
+    wingspan: 0.42743185
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 3.2857628
+    - 3.4283042
+    - 3.5764148
+    - 3.6226866
+    - 3.862203
+    - 4.0990386
+    - 4.1370955
+    - 3.221289
+    - 3.4578996
+    - 3.5848114
+    - 3.657969
+    - 3.8638206
+    - 3.9962175
+    - 4.037136
+    - 3.4411244
+    - 3.6211898
+    - 3.676384
+    - 3.7762187
+    - 3.912939
+    - 4.193157
+    - 4.2468376
+    - 3.6356838
+    - 3.7651148
+    - 3.8312988
+    - 3.941165
+    - 4.0187654
+    - 4.3215528
+    - 4.534153
+    - 3.8550029
+    - 3.9467843
+    - 4.0142064
+    - 4.0665445
+    - 4.197542
+    - 4.3736906
+    - 4.527295
+    - 4.0497994
+    - 4.177871
+    - 4.327071
+    - 4.3035746
+    - 4.4131336
+    - 4.452561
+    - 4.709019
+    - 4.234387
+    - 4.363682
+    - 4.4950085
+    - 4.6285806
+    - 4.800257
+    - 4.6360183
+    - 4.8062387
+  - home: {x: 54.65647, y: 3.911165, z: 58.653603}
+    radius: 4
+    wingspan: 0.39069152
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 3.2857628
+    - 3.4283042
+    - 3.5764148
+    - 3.6226866
+    - 3.862203
+    - 4.0990386
+    - 4.1370955
+    - 3.221289
+    - 3.4578996
+    - 3.5848114
+    - 3.657969
+    - 3.8638206
+    - 3.9962175
+    - 4.037136
+    - 3.4411244
+    - 3.6211898
+    - 3.676384
+    - 3.7762187
+    - 3.912939
+    - 4.193157
+    - 4.2468376
+    - 3.6356838
+    - 3.7651148
+    - 3.8312988
+    - 3.941165
+    - 4.0187654
+    - 4.3215528
+    - 4.534153
+    - 3.8550029
+    - 3.9467843
+    - 4.0142064
+    - 4.0665445
+    - 4.197542
+    - 4.3736906
+    - 4.527295
+    - 4.0497994
+    - 4.177871
+    - 4.327071
+    - 4.3035746
+    - 4.4131336
+    - 4.452561
+    - 4.709019
+    - 4.234387
+    - 4.363682
+    - 4.4950085
+    - 4.6285806
+    - 4.800257
+    - 4.6360183
+    - 4.8062387
+  - home: {x: 54.65647, y: 3.911165, z: 58.653603}
+    radius: 4
+    wingspan: 0.30575827
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 3.2857628
+    - 3.4283042
+    - 3.5764148
+    - 3.6226866
+    - 3.862203
+    - 4.0990386
+    - 4.1370955
+    - 3.221289
+    - 3.4578996
+    - 3.5848114
+    - 3.657969
+    - 3.8638206
+    - 3.9962175
+    - 4.037136
+    - 3.4411244
+    - 3.6211898
+    - 3.676384
+    - 3.7762187
+    - 3.912939
+    - 4.193157
+    - 4.2468376
+    - 3.6356838
+    - 3.7651148
+    - 3.8312988
+    - 3.941165
+    - 4.0187654
+    - 4.3215528
+    - 4.534153
+    - 3.8550029
+    - 3.9467843
+    - 4.0142064
+    - 4.0665445
+    - 4.197542
+    - 4.3736906
+    - 4.527295
+    - 4.0497994
+    - 4.177871
+    - 4.327071
+    - 4.3035746
+    - 4.4131336
+    - 4.452561
+    - 4.709019
+    - 4.234387
+    - 4.363682
+    - 4.4950085
+    - 4.6285806
+    - 4.800257
+    - 4.6360183
+    - 4.8062387
+  - home: {x: 54.65647, y: 3.911165, z: 58.653603}
+    radius: 4
+    wingspan: 0.33780807
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 3.2857628
+    - 3.4283042
+    - 3.5764148
+    - 3.6226866
+    - 3.862203
+    - 4.0990386
+    - 4.1370955
+    - 3.221289
+    - 3.4578996
+    - 3.5848114
+    - 3.657969
+    - 3.8638206
+    - 3.9962175
+    - 4.037136
+    - 3.4411244
+    - 3.6211898
+    - 3.676384
+    - 3.7762187
+    - 3.912939
+    - 4.193157
+    - 4.2468376
+    - 3.6356838
+    - 3.7651148
+    - 3.8312988
+    - 3.941165
+    - 4.0187654
+    - 4.3215528
+    - 4.534153
+    - 3.8550029
+    - 3.9467843
+    - 4.0142064
+    - 4.0665445
+    - 4.197542
+    - 4.3736906
+    - 4.527295
+    - 4.0497994
+    - 4.177871
+    - 4.327071
+    - 4.3035746
+    - 4.4131336
+    - 4.452561
+    - 4.709019
+    - 4.234387
+    - 4.363682
+    - 4.4950085
+    - 4.6285806
+    - 4.800257
+    - 4.6360183
+    - 4.8062387
+  - home: {x: 61.777687, y: 2.4682918, z: 31.493065}
+    radius: 4
+    wingspan: 0.43664378
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 3.1351883
+    - 3.047795
+    - 3.0031204
+    - 3.042593
+    - 3.0928829
+    - 3.4310303
+    - 3.856099
+    - 2.713321
+    - 2.692863
+    - 2.686753
+    - 2.7605915
+    - 2.7626135
+    - 3.0502865
+    - 3.3364344
+    - 2.405337
+    - 2.306229
+    - 2.4304726
+    - 2.514383
+    - 2.5842988
+    - 2.7847476
+    - 2.99446
+    - 2.3123057
+    - 2.3343763
+    - 2.3621113
+    - 2.4982917
+    - 2.6584399
+    - 2.92969
+    - 3.0256524
+    - 2.3335676
+    - 2.5140564
+    - 2.4794776
+    - 2.6296194
+    - 2.8354552
+    - 2.9445126
+    - 3.0315816
+    - 2.5279896
+    - 2.5787702
+    - 2.6536367
+    - 2.7622986
+    - 2.945815
+    - 3.121778
+    - 3.1273935
+    - 2.6610396
+    - 2.779055
+    - 2.7888253
+    - 2.9556584
+    - 3.116639
+    - 3.2323828
+    - 3.2846408
+  - home: {x: 61.777687, y: 2.4682918, z: 31.493065}
+    radius: 4
+    wingspan: 0.40171286
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 3.1351883
+    - 3.047795
+    - 3.0031204
+    - 3.042593
+    - 3.0928829
+    - 3.4310303
+    - 3.856099
+    - 2.713321
+    - 2.692863
+    - 2.686753
+    - 2.7605915
+    - 2.7626135
+    - 3.0502865
+    - 3.3364344
+    - 2.405337
+    - 2.306229
+    - 2.4304726
+    - 2.514383
+    - 2.5842988
+    - 2.7847476
+    - 2.99446
+    - 2.3123057
+    - 2.3343763
+    - 2.3621113
+    - 2.4982917
+    - 2.6584399
+    - 2.92969
+    - 3.0256524
+    - 2.3335676
+    - 2.5140564
+    - 2.4794776
+    - 2.6296194
+    - 2.8354552
+    - 2.9445126
+    - 3.0315816
+    - 2.5279896
+    - 2.5787702
+    - 2.6536367
+    - 2.7622986
+    - 2.945815
+    - 3.121778
+    - 3.1273935
+    - 2.6610396
+    - 2.779055
+    - 2.7888253
+    - 2.9556584
+    - 3.116639
+    - 3.2323828
+    - 3.2846408
+  - home: {x: 61.777687, y: 2.4682918, z: 31.493065}
+    radius: 4
+    wingspan: 0.33847713
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 3.1351883
+    - 3.047795
+    - 3.0031204
+    - 3.042593
+    - 3.0928829
+    - 3.4310303
+    - 3.856099
+    - 2.713321
+    - 2.692863
+    - 2.686753
+    - 2.7605915
+    - 2.7626135
+    - 3.0502865
+    - 3.3364344
+    - 2.405337
+    - 2.306229
+    - 2.4304726
+    - 2.514383
+    - 2.5842988
+    - 2.7847476
+    - 2.99446
+    - 2.3123057
+    - 2.3343763
+    - 2.3621113
+    - 2.4982917
+    - 2.6584399
+    - 2.92969
+    - 3.0256524
+    - 2.3335676
+    - 2.5140564
+    - 2.4794776
+    - 2.6296194
+    - 2.8354552
+    - 2.9445126
+    - 3.0315816
+    - 2.5279896
+    - 2.5787702
+    - 2.6536367
+    - 2.7622986
+    - 2.945815
+    - 3.121778
+    - 3.1273935
+    - 2.6610396
+    - 2.779055
+    - 2.7888253
+    - 2.9556584
+    - 3.116639
+    - 3.2323828
+    - 3.2846408
+  - home: {x: 61.777687, y: 2.4682918, z: 31.493065}
+    radius: 4
+    wingspan: 0.45651826
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 3.1351883
+    - 3.047795
+    - 3.0031204
+    - 3.042593
+    - 3.0928829
+    - 3.4310303
+    - 3.856099
+    - 2.713321
+    - 2.692863
+    - 2.686753
+    - 2.7605915
+    - 2.7626135
+    - 3.0502865
+    - 3.3364344
+    - 2.405337
+    - 2.306229
+    - 2.4304726
+    - 2.514383
+    - 2.5842988
+    - 2.7847476
+    - 2.99446
+    - 2.3123057
+    - 2.3343763
+    - 2.3621113
+    - 2.4982917
+    - 2.6584399
+    - 2.92969
+    - 3.0256524
+    - 2.3335676
+    - 2.5140564
+    - 2.4794776
+    - 2.6296194
+    - 2.8354552
+    - 2.9445126
+    - 3.0315816
+    - 2.5279896
+    - 2.5787702
+    - 2.6536367
+    - 2.7622986
+    - 2.945815
+    - 3.121778
+    - 3.1273935
+    - 2.6610396
+    - 2.779055
+    - 2.7888253
+    - 2.9556584
+    - 3.116639
+    - 3.2323828
+    - 3.2846408
+  - home: {x: 71.0461, y: 3.595121, z: 43.448402}
+    radius: 4
+    wingspan: 0.3474092
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 3.2181637
+    - 3.3379016
+    - 3.3761091
+    - 3.5979877
+    - 3.7121272
+    - 3.8541455
+    - 3.8840125
+    - 3.3158119
+    - 3.4300957
+    - 3.5683417
+    - 3.5363853
+    - 3.8698597
+    - 3.9311936
+    - 3.88498
+    - 3.4424515
+    - 3.4609046
+    - 3.5686593
+    - 3.6252966
+    - 3.6740618
+    - 3.895538
+    - 3.91743
+    - 3.4284549
+    - 3.5832949
+    - 3.5249784
+    - 3.6251209
+    - 3.8396583
+    - 3.9345815
+    - 4.066976
+    - 3.6541207
+    - 3.6673205
+    - 3.546197
+    - 3.7311118
+    - 3.866113
+    - 4.019947
+    - 4.1368027
+    - 3.736077
+    - 3.8158839
+    - 3.7110248
+    - 3.8750994
+    - 3.9357295
+    - 3.9316742
+    - 4.2452307
+    - 3.9467077
+    - 4.024127
+    - 3.9206808
+    - 3.952752
+    - 4.023742
+    - 4.023397
+    - 4.1680245
+  - home: {x: 71.0461, y: 3.595121, z: 43.448402}
+    radius: 4
+    wingspan: 0.40483877
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 3.2181637
+    - 3.3379016
+    - 3.3761091
+    - 3.5979877
+    - 3.7121272
+    - 3.8541455
+    - 3.8840125
+    - 3.3158119
+    - 3.4300957
+    - 3.5683417
+    - 3.5363853
+    - 3.8698597
+    - 3.9311936
+    - 3.88498
+    - 3.4424515
+    - 3.4609046
+    - 3.5686593
+    - 3.6252966
+    - 3.6740618
+    - 3.895538
+    - 3.91743
+    - 3.4284549
+    - 3.5832949
+    - 3.5249784
+    - 3.6251209
+    - 3.8396583
+    - 3.9345815
+    - 4.066976
+    - 3.6541207
+    - 3.6673205
+    - 3.546197
+    - 3.7311118
+    - 3.866113
+    - 4.019947
+    - 4.1368027
+    - 3.736077
+    - 3.8158839
+    - 3.7110248
+    - 3.8750994
+    - 3.9357295
+    - 3.9316742
+    - 4.2452307
+    - 3.9467077
+    - 4.024127
+    - 3.9206808
+    - 3.952752
+    - 4.023742
+    - 4.023397
+    - 4.1680245
+  - home: {x: 71.0461, y: 3.595121, z: 43.448402}
+    radius: 4
+    wingspan: 0.4797139
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 3.2181637
+    - 3.3379016
+    - 3.3761091
+    - 3.5979877
+    - 3.7121272
+    - 3.8541455
+    - 3.8840125
+    - 3.3158119
+    - 3.4300957
+    - 3.5683417
+    - 3.5363853
+    - 3.8698597
+    - 3.9311936
+    - 3.88498
+    - 3.4424515
+    - 3.4609046
+    - 3.5686593
+    - 3.6252966
+    - 3.6740618
+    - 3.895538
+    - 3.91743
+    - 3.4284549
+    - 3.5832949
+    - 3.5249784
+    - 3.6251209
+    - 3.8396583
+    - 3.9345815
+    - 4.066976
+    - 3.6541207
+    - 3.6673205
+    - 3.546197
+    - 3.7311118
+    - 3.866113
+    - 4.019947
+    - 4.1368027
+    - 3.736077
+    - 3.8158839
+    - 3.7110248
+    - 3.8750994
+    - 3.9357295
+    - 3.9316742
+    - 4.2452307
+    - 3.9467077
+    - 4.024127
+    - 3.9206808
+    - 3.952752
+    - 4.023742
+    - 4.023397
+    - 4.1680245
+  - home: {x: 71.0461, y: 3.595121, z: 43.448402}
+    radius: 4
+    wingspan: 0.32800332
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 3.2181637
+    - 3.3379016
+    - 3.3761091
+    - 3.5979877
+    - 3.7121272
+    - 3.8541455
+    - 3.8840125
+    - 3.3158119
+    - 3.4300957
+    - 3.5683417
+    - 3.5363853
+    - 3.8698597
+    - 3.9311936
+    - 3.88498
+    - 3.4424515
+    - 3.4609046
+    - 3.5686593
+    - 3.6252966
+    - 3.6740618
+    - 3.895538
+    - 3.91743
+    - 3.4284549
+    - 3.5832949
+    - 3.5249784
+    - 3.6251209
+    - 3.8396583
+    - 3.9345815
+    - 4.066976
+    - 3.6541207
+    - 3.6673205
+    - 3.546197
+    - 3.7311118
+    - 3.866113
+    - 4.019947
+    - 4.1368027
+    - 3.736077
+    - 3.8158839
+    - 3.7110248
+    - 3.8750994
+    - 3.9357295
+    - 3.9316742
+    - 4.2452307
+    - 3.9467077
+    - 4.024127
+    - 3.9206808
+    - 3.952752
+    - 4.023742
+    - 4.023397
+    - 4.1680245
+  - home: {x: 80.628845, y: 3.3208046, z: 30.846272}
+    radius: 4
+    wingspan: 0.36443293
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 5.264154
+    - 5.079375
+    - 4.7438707
+    - 4.1986623
+    - 3.7453935
+    - 3.458475
+    - 3.455349
+    - 4.5816174
+    - 4.5156407
+    - 4.2049007
+    - 3.930072
+    - 3.593996
+    - 3.3836894
+    - 3.478844
+    - 3.9935577
+    - 3.9274342
+    - 3.7927778
+    - 3.648931
+    - 3.3137443
+    - 3.2520237
+    - 3.397288
+    - 3.5901234
+    - 3.626324
+    - 3.5295744
+    - 3.3508046
+    - 3.3125682
+    - 3.313797
+    - 3.4165401
+    - 3.326115
+    - 3.4546747
+    - 3.2757106
+    - 3.3385746
+    - 3.4729865
+    - 3.4326367
+    - 3.5552027
+    - 3.5845597
+    - 3.6573782
+    - 3.5728524
+    - 3.6482246
+    - 3.6397295
+    - 3.6963172
+    - 3.6967957
+    - 3.7626748
+    - 3.8650346
+    - 3.9203975
+    - 3.8646119
+    - 3.9388974
+    - 3.9398835
+    - 3.9174733
+  - home: {x: 80.628845, y: 3.3208046, z: 30.846272}
+    radius: 4
+    wingspan: 0.41371414
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 5.264154
+    - 5.079375
+    - 4.7438707
+    - 4.1986623
+    - 3.7453935
+    - 3.458475
+    - 3.455349
+    - 4.5816174
+    - 4.5156407
+    - 4.2049007
+    - 3.930072
+    - 3.593996
+    - 3.3836894
+    - 3.478844
+    - 3.9935577
+    - 3.9274342
+    - 3.7927778
+    - 3.648931
+    - 3.3137443
+    - 3.2520237
+    - 3.397288
+    - 3.5901234
+    - 3.626324
+    - 3.5295744
+    - 3.3508046
+    - 3.3125682
+    - 3.313797
+    - 3.4165401
+    - 3.326115
+    - 3.4546747
+    - 3.2757106
+    - 3.3385746
+    - 3.4729865
+    - 3.4326367
+    - 3.5552027
+    - 3.5845597
+    - 3.6573782
+    - 3.5728524
+    - 3.6482246
+    - 3.6397295
+    - 3.6963172
+    - 3.6967957
+    - 3.7626748
+    - 3.8650346
+    - 3.9203975
+    - 3.8646119
+    - 3.9388974
+    - 3.9398835
+    - 3.9174733
+  - home: {x: 80.628845, y: 3.3208046, z: 30.846272}
+    radius: 4
+    wingspan: 0.32604197
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 5.264154
+    - 5.079375
+    - 4.7438707
+    - 4.1986623
+    - 3.7453935
+    - 3.458475
+    - 3.455349
+    - 4.5816174
+    - 4.5156407
+    - 4.2049007
+    - 3.930072
+    - 3.593996
+    - 3.3836894
+    - 3.478844
+    - 3.9935577
+    - 3.9274342
+    - 3.7927778
+    - 3.648931
+    - 3.3137443
+    - 3.2520237
+    - 3.397288
+    - 3.5901234
+    - 3.626324
+    - 3.5295744
+    - 3.3508046
+    - 3.3125682
+    - 3.313797
+    - 3.4165401
+    - 3.326115
+    - 3.4546747
+    - 3.2757106
+    - 3.3385746
+    - 3.4729865
+    - 3.4326367
+    - 3.5552027
+    - 3.5845597
+    - 3.6573782
+    - 3.5728524
+    - 3.6482246
+    - 3.6397295
+    - 3.6963172
+    - 3.6967957
+    - 3.7626748
+    - 3.8650346
+    - 3.9203975
+    - 3.8646119
+    - 3.9388974
+    - 3.9398835
+    - 3.9174733
+  - home: {x: 80.628845, y: 3.3208046, z: 30.846272}
+    radius: 4
+    wingspan: 0.3043518
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 5.264154
+    - 5.079375
+    - 4.7438707
+    - 4.1986623
+    - 3.7453935
+    - 3.458475
+    - 3.455349
+    - 4.5816174
+    - 4.5156407
+    - 4.2049007
+    - 3.930072
+    - 3.593996
+    - 3.3836894
+    - 3.478844
+    - 3.9935577
+    - 3.9274342
+    - 3.7927778
+    - 3.648931
+    - 3.3137443
+    - 3.2520237
+    - 3.397288
+    - 3.5901234
+    - 3.626324
+    - 3.5295744
+    - 3.3508046
+    - 3.3125682
+    - 3.313797
+    - 3.4165401
+    - 3.326115
+    - 3.4546747
+    - 3.2757106
+    - 3.3385746
+    - 3.4729865
+    - 3.4326367
+    - 3.5552027
+    - 3.5845597
+    - 3.6573782
+    - 3.5728524
+    - 3.6482246
+    - 3.6397295
+    - 3.6963172
+    - 3.6967957
+    - 3.7626748
+    - 3.8650346
+    - 3.9203975
+    - 3.8646119
+    - 3.9388974
+    - 3.9398835
+    - 3.9174733
+  - home: {x: 88.45548, y: 4.3904614, z: 44.81455}
+    radius: 4
+    wingspan: 0.3585888
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 4.0886145
+    - 4.0889373
+    - 4.2282243
+    - 4.182922
+    - 4.354232
+    - 4.3554816
+    - 4.503716
+    - 4.2555113
+    - 4.173972
+    - 4.242394
+    - 4.2668967
+    - 4.344161
+    - 4.3676543
+    - 4.465567
+    - 4.419186
+    - 4.2671204
+    - 4.3130803
+    - 4.3187685
+    - 4.4869423
+    - 4.533997
+    - 4.659842
+    - 4.434516
+    - 4.4364104
+    - 4.3623996
+    - 4.4204617
+    - 4.485692
+    - 4.5493183
+    - 4.6727643
+    - 4.4631395
+    - 4.4303355
+    - 4.5412927
+    - 4.5932455
+    - 4.6064444
+    - 4.66181
+    - 4.666492
+    - 4.5570006
+    - 4.513829
+    - 4.4585595
+    - 4.653255
+    - 4.808814
+    - 4.703034
+    - 4.725977
+    - 4.6659083
+    - 4.6367226
+    - 4.6440296
+    - 4.7101436
+    - 4.876007
+    - 5.0468864
+    - 4.946649
+  - home: {x: 88.45548, y: 4.3904614, z: 44.81455}
+    radius: 4
+    wingspan: 0.40001976
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 4.0886145
+    - 4.0889373
+    - 4.2282243
+    - 4.182922
+    - 4.354232
+    - 4.3554816
+    - 4.503716
+    - 4.2555113
+    - 4.173972
+    - 4.242394
+    - 4.2668967
+    - 4.344161
+    - 4.3676543
+    - 4.465567
+    - 4.419186
+    - 4.2671204
+    - 4.3130803
+    - 4.3187685
+    - 4.4869423
+    - 4.533997
+    - 4.659842
+    - 4.434516
+    - 4.4364104
+    - 4.3623996
+    - 4.4204617
+    - 4.485692
+    - 4.5493183
+    - 4.6727643
+    - 4.4631395
+    - 4.4303355
+    - 4.5412927
+    - 4.5932455
+    - 4.6064444
+    - 4.66181
+    - 4.666492
+    - 4.5570006
+    - 4.513829
+    - 4.4585595
+    - 4.653255
+    - 4.808814
+    - 4.703034
+    - 4.725977
+    - 4.6659083
+    - 4.6367226
+    - 4.6440296
+    - 4.7101436
+    - 4.876007
+    - 5.0468864
+    - 4.946649
+  - home: {x: 88.45548, y: 4.3904614, z: 44.81455}
+    radius: 4
+    wingspan: 0.34630808
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 4.0886145
+    - 4.0889373
+    - 4.2282243
+    - 4.182922
+    - 4.354232
+    - 4.3554816
+    - 4.503716
+    - 4.2555113
+    - 4.173972
+    - 4.242394
+    - 4.2668967
+    - 4.344161
+    - 4.3676543
+    - 4.465567
+    - 4.419186
+    - 4.2671204
+    - 4.3130803
+    - 4.3187685
+    - 4.4869423
+    - 4.533997
+    - 4.659842
+    - 4.434516
+    - 4.4364104
+    - 4.3623996
+    - 4.4204617
+    - 4.485692
+    - 4.5493183
+    - 4.6727643
+    - 4.4631395
+    - 4.4303355
+    - 4.5412927
+    - 4.5932455
+    - 4.6064444
+    - 4.66181
+    - 4.666492
+    - 4.5570006
+    - 4.513829
+    - 4.4585595
+    - 4.653255
+    - 4.808814
+    - 4.703034
+    - 4.725977
+    - 4.6659083
+    - 4.6367226
+    - 4.6440296
+    - 4.7101436
+    - 4.876007
+    - 5.0468864
+    - 4.946649
+  - home: {x: 88.45548, y: 4.3904614, z: 44.81455}
+    radius: 4
+    wingspan: 0.4404901
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 4.0886145
+    - 4.0889373
+    - 4.2282243
+    - 4.182922
+    - 4.354232
+    - 4.3554816
+    - 4.503716
+    - 4.2555113
+    - 4.173972
+    - 4.242394
+    - 4.2668967
+    - 4.344161
+    - 4.3676543
+    - 4.465567
+    - 4.419186
+    - 4.2671204
+    - 4.3130803
+    - 4.3187685
+    - 4.4869423
+    - 4.533997
+    - 4.659842
+    - 4.434516
+    - 4.4364104
+    - 4.3623996
+    - 4.4204617
+    - 4.485692
+    - 4.5493183
+    - 4.6727643
+    - 4.4631395
+    - 4.4303355
+    - 4.5412927
+    - 4.5932455
+    - 4.6064444
+    - 4.66181
+    - 4.666492
+    - 4.5570006
+    - 4.513829
+    - 4.4585595
+    - 4.653255
+    - 4.808814
+    - 4.703034
+    - 4.725977
+    - 4.6659083
+    - 4.6367226
+    - 4.6440296
+    - 4.7101436
+    - 4.876007
+    - 5.0468864
+    - 4.946649
+  - home: {x: 96.82906, y: 3.4773135, z: 27.62781}
+    radius: 4
+    wingspan: 0.43171704
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 3.417821
+    - 3.484451
+    - 3.3529634
+    - 3.2831788
+    - 3.1993892
+    - 3.066969
+    - 2.9183223
+    - 3.6637292
+    - 3.5620918
+    - 3.4933777
+    - 3.4817648
+    - 3.3066423
+    - 3.1436772
+    - 2.9506385
+    - 3.6599545
+    - 3.5832644
+    - 3.5272274
+    - 3.4652114
+    - 3.4152725
+    - 3.2983897
+    - 2.898614
+    - 3.6040728
+    - 3.5633671
+    - 3.4732187
+    - 3.5073135
+    - 3.4353752
+    - 3.2630749
+    - 3.1306062
+    - 3.592241
+    - 3.502318
+    - 3.5989208
+    - 3.584022
+    - 3.6255732
+    - 3.527573
+    - 3.5136175
+    - 3.6079493
+    - 3.7011971
+    - 3.7339478
+    - 3.9171329
+    - 3.816477
+    - 3.8622468
+    - 3.7784383
+    - 3.8825557
+    - 3.9205568
+    - 4.1057267
+    - 4.1209006
+    - 4.086275
+    - 4.187706
+    - 4.071444
+  - home: {x: 96.82906, y: 3.4773135, z: 27.62781}
+    radius: 4
+    wingspan: 0.38072422
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 3.417821
+    - 3.484451
+    - 3.3529634
+    - 3.2831788
+    - 3.1993892
+    - 3.066969
+    - 2.9183223
+    - 3.6637292
+    - 3.5620918
+    - 3.4933777
+    - 3.4817648
+    - 3.3066423
+    - 3.1436772
+    - 2.9506385
+    - 3.6599545
+    - 3.5832644
+    - 3.5272274
+    - 3.4652114
+    - 3.4152725
+    - 3.2983897
+    - 2.898614
+    - 3.6040728
+    - 3.5633671
+    - 3.4732187
+    - 3.5073135
+    - 3.4353752
+    - 3.2630749
+    - 3.1306062
+    - 3.592241
+    - 3.502318
+    - 3.5989208
+    - 3.584022
+    - 3.6255732
+    - 3.527573
+    - 3.5136175
+    - 3.6079493
+    - 3.7011971
+    - 3.7339478
+    - 3.9171329
+    - 3.816477
+    - 3.8622468
+    - 3.7784383
+    - 3.8825557
+    - 3.9205568
+    - 4.1057267
+    - 4.1209006
+    - 4.086275
+    - 4.187706
+    - 4.071444
+  - home: {x: 96.82906, y: 3.4773135, z: 27.62781}
+    radius: 4
+    wingspan: 0.304289
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 3.417821
+    - 3.484451
+    - 3.3529634
+    - 3.2831788
+    - 3.1993892
+    - 3.066969
+    - 2.9183223
+    - 3.6637292
+    - 3.5620918
+    - 3.4933777
+    - 3.4817648
+    - 3.3066423
+    - 3.1436772
+    - 2.9506385
+    - 3.6599545
+    - 3.5832644
+    - 3.5272274
+    - 3.4652114
+    - 3.4152725
+    - 3.2983897
+    - 2.898614
+    - 3.6040728
+    - 3.5633671
+    - 3.4732187
+    - 3.5073135
+    - 3.4353752
+    - 3.2630749
+    - 3.1306062
+    - 3.592241
+    - 3.502318
+    - 3.5989208
+    - 3.584022
+    - 3.6255732
+    - 3.527573
+    - 3.5136175
+    - 3.6079493
+    - 3.7011971
+    - 3.7339478
+    - 3.9171329
+    - 3.816477
+    - 3.8622468
+    - 3.7784383
+    - 3.8825557
+    - 3.9205568
+    - 4.1057267
+    - 4.1209006
+    - 4.086275
+    - 4.187706
+    - 4.071444
+  - home: {x: 96.82906, y: 3.4773135, z: 27.62781}
+    radius: 4
+    wingspan: 0.4275959
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 3.417821
+    - 3.484451
+    - 3.3529634
+    - 3.2831788
+    - 3.1993892
+    - 3.066969
+    - 2.9183223
+    - 3.6637292
+    - 3.5620918
+    - 3.4933777
+    - 3.4817648
+    - 3.3066423
+    - 3.1436772
+    - 2.9506385
+    - 3.6599545
+    - 3.5832644
+    - 3.5272274
+    - 3.4652114
+    - 3.4152725
+    - 3.2983897
+    - 2.898614
+    - 3.6040728
+    - 3.5633671
+    - 3.4732187
+    - 3.5073135
+    - 3.4353752
+    - 3.2630749
+    - 3.1306062
+    - 3.592241
+    - 3.502318
+    - 3.5989208
+    - 3.584022
+    - 3.6255732
+    - 3.527573
+    - 3.5136175
+    - 3.6079493
+    - 3.7011971
+    - 3.7339478
+    - 3.9171329
+    - 3.816477
+    - 3.8622468
+    - 3.7784383
+    - 3.8825557
+    - 3.9205568
+    - 4.1057267
+    - 4.1209006
+    - 4.086275
+    - 4.187706
+    - 4.071444
+  - home: {x: 32.714844, y: 3.8958066, z: 142.48047}
+    radius: 4
+    wingspan: 0.40190452
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 3.2657015
+    - 3.70622
+    - 4.0208154
+    - 4.3691645
+    - 4.486174
+    - 4.714643
+    - 4.898187
+    - 3.013674
+    - 3.562413
+    - 3.8816457
+    - 4.3402925
+    - 4.60563
+    - 4.801806
+    - 4.7614594
+    - 2.8973935
+    - 3.200757
+    - 3.7925892
+    - 4.1363606
+    - 4.4851365
+    - 4.5991573
+    - 4.6805224
+    - 2.844534
+    - 3.1066961
+    - 3.5713844
+    - 3.8958066
+    - 4.210645
+    - 4.383996
+    - 4.5517306
+    - 2.6878471
+    - 2.9560525
+    - 3.245315
+    - 3.7147655
+    - 4.0508447
+    - 4.2349997
+    - 4.4872127
+    - 2.3756301
+    - 2.721723
+    - 3.093206
+    - 3.3119082
+    - 3.630649
+    - 3.9902291
+    - 3.9384716
+    - 2.1212234
+    - 2.5084543
+    - 2.7937498
+    - 3.0856993
+    - 3.2669244
+    - 3.487092
+    - 3.5618024
+  - home: {x: 32.714844, y: 3.8958066, z: 142.48047}
+    radius: 4
+    wingspan: 0.45316997
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 3.2657015
+    - 3.70622
+    - 4.0208154
+    - 4.3691645
+    - 4.486174
+    - 4.714643
+    - 4.898187
+    - 3.013674
+    - 3.562413
+    - 3.8816457
+    - 4.3402925
+    - 4.60563
+    - 4.801806
+    - 4.7614594
+    - 2.8973935
+    - 3.200757
+    - 3.7925892
+    - 4.1363606
+    - 4.4851365
+    - 4.5991573
+    - 4.6805224
+    - 2.844534
+    - 3.1066961
+    - 3.5713844
+    - 3.8958066
+    - 4.210645
+    - 4.383996
+    - 4.5517306
+    - 2.6878471
+    - 2.9560525
+    - 3.245315
+    - 3.7147655
+    - 4.0508447
+    - 4.2349997
+    - 4.4872127
+    - 2.3756301
+    - 2.721723
+    - 3.093206
+    - 3.3119082
+    - 3.630649
+    - 3.9902291
+    - 3.9384716
+    - 2.1212234
+    - 2.5084543
+    - 2.7937498
+    - 3.0856993
+    - 3.2669244
+    - 3.487092
+    - 3.5618024
+  - home: {x: 32.714844, y: 3.8958066, z: 142.48047}
+    radius: 4
+    wingspan: 0.46748784
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 3.2657015
+    - 3.70622
+    - 4.0208154
+    - 4.3691645
+    - 4.486174
+    - 4.714643
+    - 4.898187
+    - 3.013674
+    - 3.562413
+    - 3.8816457
+    - 4.3402925
+    - 4.60563
+    - 4.801806
+    - 4.7614594
+    - 2.8973935
+    - 3.200757
+    - 3.7925892
+    - 4.1363606
+    - 4.4851365
+    - 4.5991573
+    - 4.6805224
+    - 2.844534
+    - 3.1066961
+    - 3.5713844
+    - 3.8958066
+    - 4.210645
+    - 4.383996
+    - 4.5517306
+    - 2.6878471
+    - 2.9560525
+    - 3.245315
+    - 3.7147655
+    - 4.0508447
+    - 4.2349997
+    - 4.4872127
+    - 2.3756301
+    - 2.721723
+    - 3.093206
+    - 3.3119082
+    - 3.630649
+    - 3.9902291
+    - 3.9384716
+    - 2.1212234
+    - 2.5084543
+    - 2.7937498
+    - 3.0856993
+    - 3.2669244
+    - 3.487092
+    - 3.5618024
+  - home: {x: 32.714844, y: 3.8958066, z: 142.48047}
+    radius: 4
+    wingspan: 0.4672969
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 3.2657015
+    - 3.70622
+    - 4.0208154
+    - 4.3691645
+    - 4.486174
+    - 4.714643
+    - 4.898187
+    - 3.013674
+    - 3.562413
+    - 3.8816457
+    - 4.3402925
+    - 4.60563
+    - 4.801806
+    - 4.7614594
+    - 2.8973935
+    - 3.200757
+    - 3.7925892
+    - 4.1363606
+    - 4.4851365
+    - 4.5991573
+    - 4.6805224
+    - 2.844534
+    - 3.1066961
+    - 3.5713844
+    - 3.8958066
+    - 4.210645
+    - 4.383996
+    - 4.5517306
+    - 2.6878471
+    - 2.9560525
+    - 3.245315
+    - 3.7147655
+    - 4.0508447
+    - 4.2349997
+    - 4.4872127
+    - 2.3756301
+    - 2.721723
+    - 3.093206
+    - 3.3119082
+    - 3.630649
+    - 3.9902291
+    - 3.9384716
+    - 2.1212234
+    - 2.5084543
+    - 2.7937498
+    - 3.0856993
+    - 3.2669244
+    - 3.487092
+    - 3.5618024
+  - home: {x: 57.51953, y: 3.923274, z: 156.9336}
+    radius: 4
+    wingspan: 0.4585312
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 4.3490195
+    - 4.538606
+    - 4.7419853
+    - 5.0353403
+    - 5.294633
+    - 5.426111
+    - 5.529939
+    - 4.047671
+    - 4.229994
+    - 4.3454804
+    - 4.6428633
+    - 4.928588
+    - 5.1472893
+    - 5.281942
+    - 3.6920586
+    - 3.9078925
+    - 4.064152
+    - 4.2757735
+    - 4.6522
+    - 4.918147
+    - 4.981627
+    - 3.438198
+    - 3.6760669
+    - 3.7890499
+    - 3.923274
+    - 4.319477
+    - 4.4730515
+    - 4.530672
+    - 3.3603742
+    - 3.510407
+    - 3.6785688
+    - 3.805713
+    - 3.9390833
+    - 4.0886893
+    - 4.197522
+    - 3.2384808
+    - 3.3518262
+    - 3.4662738
+    - 3.5541098
+    - 3.5611901
+    - 3.8013165
+    - 3.8758469
+    - 3.5244455
+    - 3.1552222
+    - 3.3591526
+    - 3.3206377
+    - 3.4425929
+    - 3.5838985
+    - 3.7661607
+  - home: {x: 57.51953, y: 3.923274, z: 156.9336}
+    radius: 4
+    wingspan: 0.42568612
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 4.3490195
+    - 4.538606
+    - 4.7419853
+    - 5.0353403
+    - 5.294633
+    - 5.426111
+    - 5.529939
+    - 4.047671
+    - 4.229994
+    - 4.3454804
+    - 4.6428633
+    - 4.928588
+    - 5.1472893
+    - 5.281942
+    - 3.6920586
+    - 3.9078925
+    - 4.064152
+    - 4.2757735
+    - 4.6522
+    - 4.918147
+    - 4.981627
+    - 3.438198
+    - 3.6760669
+    - 3.7890499
+    - 3.923274
+    - 4.319477
+    - 4.4730515
+    - 4.530672
+    - 3.3603742
+    - 3.510407
+    - 3.6785688
+    - 3.805713
+    - 3.9390833
+    - 4.0886893
+    - 4.197522
+    - 3.2384808
+    - 3.3518262
+    - 3.4662738
+    - 3.5541098
+    - 3.5611901
+    - 3.8013165
+    - 3.8758469
+    - 3.5244455
+    - 3.1552222
+    - 3.3591526
+    - 3.3206377
+    - 3.4425929
+    - 3.5838985
+    - 3.7661607
+  - home: {x: 57.51953, y: 3.923274, z: 156.9336}
+    radius: 4
+    wingspan: 0.45294347
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 4.3490195
+    - 4.538606
+    - 4.7419853
+    - 5.0353403
+    - 5.294633
+    - 5.426111
+    - 5.529939
+    - 4.047671
+    - 4.229994
+    - 4.3454804
+    - 4.6428633
+    - 4.928588
+    - 5.1472893
+    - 5.281942
+    - 3.6920586
+    - 3.9078925
+    - 4.064152
+    - 4.2757735
+    - 4.6522
+    - 4.918147
+    - 4.981627
+    - 3.438198
+    - 3.6760669
+    - 3.7890499
+    - 3.923274
+    - 4.319477
+    - 4.4730515
+    - 4.530672
+    - 3.3603742
+    - 3.510407
+    - 3.6785688
+    - 3.805713
+    - 3.9390833
+    - 4.0886893
+    - 4.197522
+    - 3.2384808
+    - 3.3518262
+    - 3.4662738
+    - 3.5541098
+    - 3.5611901
+    - 3.8013165
+    - 3.8758469
+    - 3.5244455
+    - 3.1552222
+    - 3.3591526
+    - 3.3206377
+    - 3.4425929
+    - 3.5838985
+    - 3.7661607
+  - home: {x: 57.51953, y: 3.923274, z: 156.9336}
+    radius: 4
+    wingspan: 0.34302187
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 4.3490195
+    - 4.538606
+    - 4.7419853
+    - 5.0353403
+    - 5.294633
+    - 5.426111
+    - 5.529939
+    - 4.047671
+    - 4.229994
+    - 4.3454804
+    - 4.6428633
+    - 4.928588
+    - 5.1472893
+    - 5.281942
+    - 3.6920586
+    - 3.9078925
+    - 4.064152
+    - 4.2757735
+    - 4.6522
+    - 4.918147
+    - 4.981627
+    - 3.438198
+    - 3.6760669
+    - 3.7890499
+    - 3.923274
+    - 4.319477
+    - 4.4730515
+    - 4.530672
+    - 3.3603742
+    - 3.510407
+    - 3.6785688
+    - 3.805713
+    - 3.9390833
+    - 4.0886893
+    - 4.197522
+    - 3.2384808
+    - 3.3518262
+    - 3.4662738
+    - 3.5541098
+    - 3.5611901
+    - 3.8013165
+    - 3.8758469
+    - 3.5244455
+    - 3.1552222
+    - 3.3591526
+    - 3.3206377
+    - 3.4425929
+    - 3.5838985
+    - 3.7661607
+  - home: {x: 46.777344, y: 4.037722, z: 148.73047}
+    radius: 4
+    wingspan: 0.32942763
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 4.5779147
+    - 4.55881
+    - 4.663432
+    - 4.8511267
+    - 4.8950734
+    - 4.992858
+    - 5.3746567
+    - 4.191907
+    - 4.3382177
+    - 4.4104266
+    - 4.6153955
+    - 4.6694746
+    - 4.800159
+    - 5.0028706
+    - 4.0119634
+    - 4.086431
+    - 4.1912956
+    - 4.343831
+    - 4.359214
+    - 4.527376
+    - 4.8560095
+    - 3.6976743
+    - 3.745163
+    - 4.0219126
+    - 4.037722
+    - 4.206494
+    - 4.441006
+    - 4.6586704
+    - 3.5830433
+    - 3.7790387
+    - 3.8872616
+    - 3.9507415
+    - 4.1342854
+    - 4.285539
+    - 4.554234
+    - 3.4621878
+    - 3.5074754
+    - 3.622779
+    - 3.7559662
+    - 3.8470955
+    - 4.0077515
+    - 4.1904387
+    - 3.5683944
+    - 3.6443248
+    - 3.4508946
+    - 3.483978
+    - 3.4956365
+    - 3.7856948
+    - 3.937375
+  - home: {x: 46.777344, y: 4.037722, z: 148.73047}
+    radius: 4
+    wingspan: 0.4652748
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 4.5779147
+    - 4.55881
+    - 4.663432
+    - 4.8511267
+    - 4.8950734
+    - 4.992858
+    - 5.3746567
+    - 4.191907
+    - 4.3382177
+    - 4.4104266
+    - 4.6153955
+    - 4.6694746
+    - 4.800159
+    - 5.0028706
+    - 4.0119634
+    - 4.086431
+    - 4.1912956
+    - 4.343831
+    - 4.359214
+    - 4.527376
+    - 4.8560095
+    - 3.6976743
+    - 3.745163
+    - 4.0219126
+    - 4.037722
+    - 4.206494
+    - 4.441006
+    - 4.6586704
+    - 3.5830433
+    - 3.7790387
+    - 3.8872616
+    - 3.9507415
+    - 4.1342854
+    - 4.285539
+    - 4.554234
+    - 3.4621878
+    - 3.5074754
+    - 3.622779
+    - 3.7559662
+    - 3.8470955
+    - 4.0077515
+    - 4.1904387
+    - 3.5683944
+    - 3.6443248
+    - 3.4508946
+    - 3.483978
+    - 3.4956365
+    - 3.7856948
+    - 3.937375
+  - home: {x: 46.777344, y: 4.037722, z: 148.73047}
+    radius: 4
+    wingspan: 0.3933018
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 4.5779147
+    - 4.55881
+    - 4.663432
+    - 4.8511267
+    - 4.8950734
+    - 4.992858
+    - 5.3746567
+    - 4.191907
+    - 4.3382177
+    - 4.4104266
+    - 4.6153955
+    - 4.6694746
+    - 4.800159
+    - 5.0028706
+    - 4.0119634
+    - 4.086431
+    - 4.1912956
+    - 4.343831
+    - 4.359214
+    - 4.527376
+    - 4.8560095
+    - 3.6976743
+    - 3.745163
+    - 4.0219126
+    - 4.037722
+    - 4.206494
+    - 4.441006
+    - 4.6586704
+    - 3.5830433
+    - 3.7790387
+    - 3.8872616
+    - 3.9507415
+    - 4.1342854
+    - 4.285539
+    - 4.554234
+    - 3.4621878
+    - 3.5074754
+    - 3.622779
+    - 3.7559662
+    - 3.8470955
+    - 4.0077515
+    - 4.1904387
+    - 3.5683944
+    - 3.6443248
+    - 3.4508946
+    - 3.483978
+    - 3.4956365
+    - 3.7856948
+    - 3.937375
+  - home: {x: 46.777344, y: 4.037722, z: 148.73047}
+    radius: 4
+    wingspan: 0.4373116
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 4.5779147
+    - 4.55881
+    - 4.663432
+    - 4.8511267
+    - 4.8950734
+    - 4.992858
+    - 5.3746567
+    - 4.191907
+    - 4.3382177
+    - 4.4104266
+    - 4.6153955
+    - 4.6694746
+    - 4.800159
+    - 5.0028706
+    - 4.0119634
+    - 4.086431
+    - 4.1912956
+    - 4.343831
+    - 4.359214
+    - 4.527376
+    - 4.8560095
+    - 3.6976743
+    - 3.745163
+    - 4.0219126
+    - 4.037722
+    - 4.206494
+    - 4.441006
+    - 4.6586704
+    - 3.5830433
+    - 3.7790387
+    - 3.8872616
+    - 3.9507415
+    - 4.1342854
+    - 4.285539
+    - 4.554234
+    - 3.4621878
+    - 3.5074754
+    - 3.622779
+    - 3.7559662
+    - 3.8470955
+    - 4.0077515
+    - 4.1904387
+    - 3.5683944
+    - 3.6443248
+    - 3.4508946
+    - 3.483978
+    - 3.4956365
+    - 3.7856948
+    - 3.937375
+  - home: {x: 52.05078, y: 5.6628823, z: 82.32422}
+    radius: 4
+    wingspan: 0.3653206
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 4.8313494
+    - 5.082097
+    - 5.3609843
+    - 5.598974
+    - 5.7294755
+    - 6.1258626
+    - 6.2935357
+    - 4.822132
+    - 4.9899273
+    - 5.215895
+    - 5.4889216
+    - 5.959836
+    - 6.217665
+    - 6.4883723
+    - 5.078557
+    - 5.131416
+    - 5.333883
+    - 5.5829825
+    - 5.9267535
+    - 6.2099743
+    - 6.555393
+    - 5.148874
+    - 5.3216133
+    - 5.402979
+    - 5.6628823
+    - 5.8555818
+    - 6.178539
+    - 6.498993
+    - 5.2737594
+    - 5.292071
+    - 5.4487586
+    - 5.713239
+    - 5.9146667
+    - 6.154612
+    - 6.563876
+    - 5.5689406
+    - 5.5950685
+    - 5.452909
+    - 5.6949277
+    - 6.006042
+    - 6.2467813
+    - 6.4001713
+    - 5.899469
+    - 5.9286456
+    - 5.6943784
+    - 5.711408
+    - 5.916743
+    - 5.998901
+    - 6.3570776
+  - home: {x: 52.05078, y: 5.6628823, z: 82.32422}
+    radius: 4
+    wingspan: 0.32784456
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 4.8313494
+    - 5.082097
+    - 5.3609843
+    - 5.598974
+    - 5.7294755
+    - 6.1258626
+    - 6.2935357
+    - 4.822132
+    - 4.9899273
+    - 5.215895
+    - 5.4889216
+    - 5.959836
+    - 6.217665
+    - 6.4883723
+    - 5.078557
+    - 5.131416
+    - 5.333883
+    - 5.5829825
+    - 5.9267535
+    - 6.2099743
+    - 6.555393
+    - 5.148874
+    - 5.3216133
+    - 5.402979
+    - 5.6628823
+    - 5.8555818
+    - 6.178539
+    - 6.498993
+    - 5.2737594
+    - 5.292071
+    - 5.4487586
+    - 5.713239
+    - 5.9146667
+    - 6.154612
+    - 6.563876
+    - 5.5689406
+    - 5.5950685
+    - 5.452909
+    - 5.6949277
+    - 6.006042
+    - 6.2467813
+    - 6.4001713
+    - 5.899469
+    - 5.9286456
+    - 5.6943784
+    - 5.711408
+    - 5.916743
+    - 5.998901
+    - 6.3570776
+  - home: {x: 52.05078, y: 5.6628823, z: 82.32422}
+    radius: 4
+    wingspan: 0.3451509
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 4.8313494
+    - 5.082097
+    - 5.3609843
+    - 5.598974
+    - 5.7294755
+    - 6.1258626
+    - 6.2935357
+    - 4.822132
+    - 4.9899273
+    - 5.215895
+    - 5.4889216
+    - 5.959836
+    - 6.217665
+    - 6.4883723
+    - 5.078557
+    - 5.131416
+    - 5.333883
+    - 5.5829825
+    - 5.9267535
+    - 6.2099743
+    - 6.555393
+    - 5.148874
+    - 5.3216133
+    - 5.402979
+    - 5.6628823
+    - 5.8555818
+    - 6.178539
+    - 6.498993
+    - 5.2737594
+    - 5.292071
+    - 5.4487586
+    - 5.713239
+    - 5.9146667
+    - 6.154612
+    - 6.563876
+    - 5.5689406
+    - 5.5950685
+    - 5.452909
+    - 5.6949277
+    - 6.006042
+    - 6.2467813
+    - 6.4001713
+    - 5.899469
+    - 5.9286456
+    - 5.6943784
+    - 5.711408
+    - 5.916743
+    - 5.998901
+    - 6.3570776
+  - home: {x: 52.05078, y: 5.6628823, z: 82.32422}
+    radius: 4
+    wingspan: 0.40138656
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 4.8313494
+    - 5.082097
+    - 5.3609843
+    - 5.598974
+    - 5.7294755
+    - 6.1258626
+    - 6.2935357
+    - 4.822132
+    - 4.9899273
+    - 5.215895
+    - 5.4889216
+    - 5.959836
+    - 6.217665
+    - 6.4883723
+    - 5.078557
+    - 5.131416
+    - 5.333883
+    - 5.5829825
+    - 5.9267535
+    - 6.2099743
+    - 6.555393
+    - 5.148874
+    - 5.3216133
+    - 5.402979
+    - 5.6628823
+    - 5.8555818
+    - 6.178539
+    - 6.498993
+    - 5.2737594
+    - 5.292071
+    - 5.4487586
+    - 5.713239
+    - 5.9146667
+    - 6.154612
+    - 6.563876
+    - 5.5689406
+    - 5.5950685
+    - 5.452909
+    - 5.6949277
+    - 6.006042
+    - 6.2467813
+    - 6.4001713
+    - 5.899469
+    - 5.9286456
+    - 5.6943784
+    - 5.711408
+    - 5.916743
+    - 5.998901
+    - 6.3570776
+  - home: {x: 71.97266, y: 3.3556125, z: 167.28516}
+    radius: 4
+    wingspan: 0.43603882
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 4.0375376
+    - 4.0922303
+    - 4.0957694
+    - 4.180918
+    - 4.166757
+    - 4.0263066
+    - 4.0924735
+    - 3.8163352
+    - 3.8005254
+    - 3.9126527
+    - 4.0127573
+    - 3.8723075
+    - 3.8862233
+    - 3.9102135
+    - 3.5229197
+    - 3.704572
+    - 3.6702676
+    - 3.6617222
+    - 3.6825366
+    - 3.658182
+    - 3.6175914
+    - 3.171031
+    - 3.2278578
+    - 3.2548983
+    - 3.3556125
+    - 3.4598672
+    - 3.3718486
+    - 3.4517488
+    - 2.91363
+    - 3.0235
+    - 3.0399194
+    - 3.1354456
+    - 3.2035043
+    - 3.2509313
+    - 3.3206372
+    - 2.6229618
+    - 2.665139
+    - 2.7785485
+    - 2.8095562
+    - 2.9594088
+    - 3.0347297
+    - 3.0518222
+    - 2.2891412
+    - 2.3698957
+    - 2.3503034
+    - 2.449369
+    - 2.641215
+    - 2.7175744
+    - 2.7773309
+  - home: {x: 71.97266, y: 3.3556125, z: 167.28516}
+    radius: 4
+    wingspan: 0.45962626
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 4.0375376
+    - 4.0922303
+    - 4.0957694
+    - 4.180918
+    - 4.166757
+    - 4.0263066
+    - 4.0924735
+    - 3.8163352
+    - 3.8005254
+    - 3.9126527
+    - 4.0127573
+    - 3.8723075
+    - 3.8862233
+    - 3.9102135
+    - 3.5229197
+    - 3.704572
+    - 3.6702676
+    - 3.6617222
+    - 3.6825366
+    - 3.658182
+    - 3.6175914
+    - 3.171031
+    - 3.2278578
+    - 3.2548983
+    - 3.3556125
+    - 3.4598672
+    - 3.3718486
+    - 3.4517488
+    - 2.91363
+    - 3.0235
+    - 3.0399194
+    - 3.1354456
+    - 3.2035043
+    - 3.2509313
+    - 3.3206372
+    - 2.6229618
+    - 2.665139
+    - 2.7785485
+    - 2.8095562
+    - 2.9594088
+    - 3.0347297
+    - 3.0518222
+    - 2.2891412
+    - 2.3698957
+    - 2.3503034
+    - 2.449369
+    - 2.641215
+    - 2.7175744
+    - 2.7773309
+  - home: {x: 71.97266, y: 3.3556125, z: 167.28516}
+    radius: 4
+    wingspan: 0.443981
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 4.0375376
+    - 4.0922303
+    - 4.0957694
+    - 4.180918
+    - 4.166757
+    - 4.0263066
+    - 4.0924735
+    - 3.8163352
+    - 3.8005254
+    - 3.9126527
+    - 4.0127573
+    - 3.8723075
+    - 3.8862233
+    - 3.9102135
+    - 3.5229197
+    - 3.704572
+    - 3.6702676
+    - 3.6617222
+    - 3.6825366
+    - 3.658182
+    - 3.6175914
+    - 3.171031
+    - 3.2278578
+    - 3.2548983
+    - 3.3556125
+    - 3.4598672
+    - 3.3718486
+    - 3.4517488
+    - 2.91363
+    - 3.0235
+    - 3.0399194
+    - 3.1354456
+    - 3.2035043
+    - 3.2509313
+    - 3.3206372
+    - 2.6229618
+    - 2.665139
+    - 2.7785485
+    - 2.8095562
+    - 2.9594088
+    - 3.0347297
+    - 3.0518222
+    - 2.2891412
+    - 2.3698957
+    - 2.3503034
+    - 2.449369
+    - 2.641215
+    - 2.7175744
+    - 2.7773309
+  - home: {x: 71.97266, y: 3.3556125, z: 167.28516}
+    radius: 4
+    wingspan: 0.30090645
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 4.0375376
+    - 4.0922303
+    - 4.0957694
+    - 4.180918
+    - 4.166757
+    - 4.0263066
+    - 4.0924735
+    - 3.8163352
+    - 3.8005254
+    - 3.9126527
+    - 4.0127573
+    - 3.8723075
+    - 3.8862233
+    - 3.9102135
+    - 3.5229197
+    - 3.704572
+    - 3.6702676
+    - 3.6617222
+    - 3.6825366
+    - 3.658182
+    - 3.6175914
+    - 3.171031
+    - 3.2278578
+    - 3.2548983
+    - 3.3556125
+    - 3.4598672
+    - 3.3718486
+    - 3.4517488
+    - 2.91363
+    - 3.0235
+    - 3.0399194
+    - 3.1354456
+    - 3.2035043
+    - 3.2509313
+    - 3.3206372
+    - 2.6229618
+    - 2.665139
+    - 2.7785485
+    - 2.8095562
+    - 2.9594088
+    - 3.0347297
+    - 3.0518222
+    - 2.2891412
+    - 2.3698957
+    - 2.3503034
+    - 2.449369
+    - 2.641215
+    - 2.7175744
+    - 2.7773309
+  - home: {x: 122.55859, y: 4.8983703, z: 81.73828}
+    radius: 4
+    wingspan: 0.40431195
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 4.828236
+    - 4.6749067
+    - 4.647012
+    - 4.6041017
+    - 4.544223
+    - 4.4251966
+    - 4.2759566
+    - 4.9832754
+    - 4.776047
+    - 4.771837
+    - 4.6985903
+    - 4.61161
+    - 4.4497347
+    - 4.409387
+    - 5.0846004
+    - 4.9768043
+    - 4.8363543
+    - 4.7859974
+    - 4.681742
+    - 4.6638584
+    - 4.482574
+    - 5.2400656
+    - 5.127266
+    - 5.028628
+    - 4.8983703
+    - 4.7951536
+    - 4.6399317
+    - 4.687419
+    - 5.4589524
+    - 5.246535
+    - 5.090644
+    - 4.995972
+    - 4.880059
+    - 4.8709025
+    - 4.754807
+    - 5.377587
+    - 5.288774
+    - 5.198864
+    - 5.1247635
+    - 4.920649
+    - 4.894219
+    - 4.8879333
+    - 5.3413305
+    - 5.0756874
+    - 5.1605935
+    - 5.0433984
+    - 5.0946107
+    - 5.0332055
+    - 4.901666
+  - home: {x: 122.55859, y: 4.8983703, z: 81.73828}
+    radius: 4
+    wingspan: 0.42448843
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 4.828236
+    - 4.6749067
+    - 4.647012
+    - 4.6041017
+    - 4.544223
+    - 4.4251966
+    - 4.2759566
+    - 4.9832754
+    - 4.776047
+    - 4.771837
+    - 4.6985903
+    - 4.61161
+    - 4.4497347
+    - 4.409387
+    - 5.0846004
+    - 4.9768043
+    - 4.8363543
+    - 4.7859974
+    - 4.681742
+    - 4.6638584
+    - 4.482574
+    - 5.2400656
+    - 5.127266
+    - 5.028628
+    - 4.8983703
+    - 4.7951536
+    - 4.6399317
+    - 4.687419
+    - 5.4589524
+    - 5.246535
+    - 5.090644
+    - 4.995972
+    - 4.880059
+    - 4.8709025
+    - 4.754807
+    - 5.377587
+    - 5.288774
+    - 5.198864
+    - 5.1247635
+    - 4.920649
+    - 4.894219
+    - 4.8879333
+    - 5.3413305
+    - 5.0756874
+    - 5.1605935
+    - 5.0433984
+    - 5.0946107
+    - 5.0332055
+    - 4.901666
+  - home: {x: 122.55859, y: 4.8983703, z: 81.73828}
+    radius: 4
+    wingspan: 0.35732132
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 4.828236
+    - 4.6749067
+    - 4.647012
+    - 4.6041017
+    - 4.544223
+    - 4.4251966
+    - 4.2759566
+    - 4.9832754
+    - 4.776047
+    - 4.771837
+    - 4.6985903
+    - 4.61161
+    - 4.4497347
+    - 4.409387
+    - 5.0846004
+    - 4.9768043
+    - 4.8363543
+    - 4.7859974
+    - 4.681742
+    - 4.6638584
+    - 4.482574
+    - 5.2400656
+    - 5.127266
+    - 5.028628
+    - 4.8983703
+    - 4.7951536
+    - 4.6399317
+    - 4.687419
+    - 5.4589524
+    - 5.246535
+    - 5.090644
+    - 4.995972
+    - 4.880059
+    - 4.8709025
+    - 4.754807
+    - 5.377587
+    - 5.288774
+    - 5.198864
+    - 5.1247635
+    - 4.920649
+    - 4.894219
+    - 4.8879333
+    - 5.3413305
+    - 5.0756874
+    - 5.1605935
+    - 5.0433984
+    - 5.0946107
+    - 5.0332055
+    - 4.901666
+  - home: {x: 122.55859, y: 4.8983703, z: 81.73828}
+    radius: 4
+    wingspan: 0.43901384
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 4.828236
+    - 4.6749067
+    - 4.647012
+    - 4.6041017
+    - 4.544223
+    - 4.4251966
+    - 4.2759566
+    - 4.9832754
+    - 4.776047
+    - 4.771837
+    - 4.6985903
+    - 4.61161
+    - 4.4497347
+    - 4.409387
+    - 5.0846004
+    - 4.9768043
+    - 4.8363543
+    - 4.7859974
+    - 4.681742
+    - 4.6638584
+    - 4.482574
+    - 5.2400656
+    - 5.127266
+    - 5.028628
+    - 4.8983703
+    - 4.7951536
+    - 4.6399317
+    - 4.687419
+    - 5.4589524
+    - 5.246535
+    - 5.090644
+    - 4.995972
+    - 4.880059
+    - 4.8709025
+    - 4.754807
+    - 5.377587
+    - 5.288774
+    - 5.198864
+    - 5.1247635
+    - 4.920649
+    - 4.894219
+    - 4.8879333
+    - 5.3413305
+    - 5.0756874
+    - 5.1605935
+    - 5.0433984
+    - 5.0946107
+    - 5.0332055
+    - 4.901666
+  - home: {x: 63.57422, y: 5.2920713, z: 97.36328}
+    radius: 4
+    wingspan: 0.4720733
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 6.4488187
+    - 6.582433
+    - 6.518952
+    - 6.0913754
+    - 5.28084
+    - 4.6249814
+    - 3.94
+    - 6.4300795
+    - 6.573034
+    - 6.4565697
+    - 5.5700426
+    - 5.049012
+    - 4.301533
+    - 3.94
+    - 6.490081
+    - 6.51706
+    - 6.3404746
+    - 5.5434284
+    - 5.027771
+    - 4.402186
+    - 3.94
+    - 6.656107
+    - 6.478179
+    - 5.980039
+    - 5.2920713
+    - 5.2672877
+    - 4.712324
+    - 4.127632
+    - 6.792224
+    - 6.745409
+    - 5.982361
+    - 5.1582737
+    - 4.900445
+    - 4.7081723
+    - 4.8052254
+    - 7.152597
+    - 6.688764
+    - 5.956355
+    - 5.658364
+    - 5.343709
+    - 5.1864114
+    - 5.6530538
+    - 7.1115184
+    - 6.609658
+    - 6.307147
+    - 6.0580473
+    - 5.940729
+    - 5.9621544
+    - 6.1007147
+  - home: {x: 63.57422, y: 5.2920713, z: 97.36328}
+    radius: 4
+    wingspan: 0.46123973
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 6.4488187
+    - 6.582433
+    - 6.518952
+    - 6.0913754
+    - 5.28084
+    - 4.6249814
+    - 3.94
+    - 6.4300795
+    - 6.573034
+    - 6.4565697
+    - 5.5700426
+    - 5.049012
+    - 4.301533
+    - 3.94
+    - 6.490081
+    - 6.51706
+    - 6.3404746
+    - 5.5434284
+    - 5.027771
+    - 4.402186
+    - 3.94
+    - 6.656107
+    - 6.478179
+    - 5.980039
+    - 5.2920713
+    - 5.2672877
+    - 4.712324
+    - 4.127632
+    - 6.792224
+    - 6.745409
+    - 5.982361
+    - 5.1582737
+    - 4.900445
+    - 4.7081723
+    - 4.8052254
+    - 7.152597
+    - 6.688764
+    - 5.956355
+    - 5.658364
+    - 5.343709
+    - 5.1864114
+    - 5.6530538
+    - 7.1115184
+    - 6.609658
+    - 6.307147
+    - 6.0580473
+    - 5.940729
+    - 5.9621544
+    - 6.1007147
+  - home: {x: 63.57422, y: 5.2920713, z: 97.36328}
+    radius: 4
+    wingspan: 0.301257
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 6.4488187
+    - 6.582433
+    - 6.518952
+    - 6.0913754
+    - 5.28084
+    - 4.6249814
+    - 3.94
+    - 6.4300795
+    - 6.573034
+    - 6.4565697
+    - 5.5700426
+    - 5.049012
+    - 4.301533
+    - 3.94
+    - 6.490081
+    - 6.51706
+    - 6.3404746
+    - 5.5434284
+    - 5.027771
+    - 4.402186
+    - 3.94
+    - 6.656107
+    - 6.478179
+    - 5.980039
+    - 5.2920713
+    - 5.2672877
+    - 4.712324
+    - 4.127632
+    - 6.792224
+    - 6.745409
+    - 5.982361
+    - 5.1582737
+    - 4.900445
+    - 4.7081723
+    - 4.8052254
+    - 7.152597
+    - 6.688764
+    - 5.956355
+    - 5.658364
+    - 5.343709
+    - 5.1864114
+    - 5.6530538
+    - 7.1115184
+    - 6.609658
+    - 6.307147
+    - 6.0580473
+    - 5.940729
+    - 5.9621544
+    - 6.1007147
+  - home: {x: 63.57422, y: 5.2920713, z: 97.36328}
+    radius: 4
+    wingspan: 0.37159902
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 6.4488187
+    - 6.582433
+    - 6.518952
+    - 6.0913754
+    - 5.28084
+    - 4.6249814
+    - 3.94
+    - 6.4300795
+    - 6.573034
+    - 6.4565697
+    - 5.5700426
+    - 5.049012
+    - 4.301533
+    - 3.94
+    - 6.490081
+    - 6.51706
+    - 6.3404746
+    - 5.5434284
+    - 5.027771
+    - 4.402186
+    - 3.94
+    - 6.656107
+    - 6.478179
+    - 5.980039
+    - 5.2920713
+    - 5.2672877
+    - 4.712324
+    - 4.127632
+    - 6.792224
+    - 6.745409
+    - 5.982361
+    - 5.1582737
+    - 4.900445
+    - 4.7081723
+    - 4.8052254
+    - 7.152597
+    - 6.688764
+    - 5.956355
+    - 5.658364
+    - 5.343709
+    - 5.1864114
+    - 5.6530538
+    - 7.1115184
+    - 6.609658
+    - 6.307147
+    - 6.0580473
+    - 5.940729
+    - 5.9621544
+    - 6.1007147
+  - home: {x: 37.01172, y: 3.6714888, z: 77.63672}
+    radius: 4
+    wingspan: 0.32003367
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 2.8080938
+    - 2.9417078
+    - 3.2207785
+    - 3.5770004
+    - 3.709333
+    - 3.7736065
+    - 3.8580842
+    - 3.0091558
+    - 3.1529026
+    - 3.1100535
+    - 3.5050352
+    - 3.654885
+    - 3.7921631
+    - 4.082464
+    - 3.1140203
+    - 3.3163044
+    - 3.284013
+    - 3.547885
+    - 3.7924066
+    - 4.035465
+    - 4.2348175
+    - 3.335836
+    - 3.4130502
+    - 3.5168774
+    - 3.6714888
+    - 3.949704
+    - 4.0793505
+    - 4.223585
+    - 3.6543975
+    - 3.688336
+    - 3.6987743
+    - 3.8042483
+    - 4.087469
+    - 4.222304
+    - 4.392541
+    - 3.736678
+    - 3.878715
+    - 3.8752356
+    - 4.13221
+    - 4.3937616
+    - 4.4439354
+    - 4.677837
+    - 4.1721296
+    - 4.24965
+    - 4.255875
+    - 4.2818165
+    - 4.4455833
+    - 4.652445
+    - 4.9102726
+  - home: {x: 37.01172, y: 3.6714888, z: 77.63672}
+    radius: 4
+    wingspan: 0.31626415
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 2.8080938
+    - 2.9417078
+    - 3.2207785
+    - 3.5770004
+    - 3.709333
+    - 3.7736065
+    - 3.8580842
+    - 3.0091558
+    - 3.1529026
+    - 3.1100535
+    - 3.5050352
+    - 3.654885
+    - 3.7921631
+    - 4.082464
+    - 3.1140203
+    - 3.3163044
+    - 3.284013
+    - 3.547885
+    - 3.7924066
+    - 4.035465
+    - 4.2348175
+    - 3.335836
+    - 3.4130502
+    - 3.5168774
+    - 3.6714888
+    - 3.949704
+    - 4.0793505
+    - 4.223585
+    - 3.6543975
+    - 3.688336
+    - 3.6987743
+    - 3.8042483
+    - 4.087469
+    - 4.222304
+    - 4.392541
+    - 3.736678
+    - 3.878715
+    - 3.8752356
+    - 4.13221
+    - 4.3937616
+    - 4.4439354
+    - 4.677837
+    - 4.1721296
+    - 4.24965
+    - 4.255875
+    - 4.2818165
+    - 4.4455833
+    - 4.652445
+    - 4.9102726
+  - home: {x: 37.01172, y: 3.6714888, z: 77.63672}
+    radius: 4
+    wingspan: 0.38341346
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 2.8080938
+    - 2.9417078
+    - 3.2207785
+    - 3.5770004
+    - 3.709333
+    - 3.7736065
+    - 3.8580842
+    - 3.0091558
+    - 3.1529026
+    - 3.1100535
+    - 3.5050352
+    - 3.654885
+    - 3.7921631
+    - 4.082464
+    - 3.1140203
+    - 3.3163044
+    - 3.284013
+    - 3.547885
+    - 3.7924066
+    - 4.035465
+    - 4.2348175
+    - 3.335836
+    - 3.4130502
+    - 3.5168774
+    - 3.6714888
+    - 3.949704
+    - 4.0793505
+    - 4.223585
+    - 3.6543975
+    - 3.688336
+    - 3.6987743
+    - 3.8042483
+    - 4.087469
+    - 4.222304
+    - 4.392541
+    - 3.736678
+    - 3.878715
+    - 3.8752356
+    - 4.13221
+    - 4.3937616
+    - 4.4439354
+    - 4.677837
+    - 4.1721296
+    - 4.24965
+    - 4.255875
+    - 4.2818165
+    - 4.4455833
+    - 4.652445
+    - 4.9102726
+  - home: {x: 37.01172, y: 3.6714888, z: 77.63672}
+    radius: 4
+    wingspan: 0.34670764
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 2.8080938
+    - 2.9417078
+    - 3.2207785
+    - 3.5770004
+    - 3.709333
+    - 3.7736065
+    - 3.8580842
+    - 3.0091558
+    - 3.1529026
+    - 3.1100535
+    - 3.5050352
+    - 3.654885
+    - 3.7921631
+    - 4.082464
+    - 3.1140203
+    - 3.3163044
+    - 3.284013
+    - 3.547885
+    - 3.7924066
+    - 4.035465
+    - 4.2348175
+    - 3.335836
+    - 3.4130502
+    - 3.5168774
+    - 3.6714888
+    - 3.949704
+    - 4.0793505
+    - 4.223585
+    - 3.6543975
+    - 3.688336
+    - 3.6987743
+    - 3.8042483
+    - 4.087469
+    - 4.222304
+    - 4.392541
+    - 3.736678
+    - 3.878715
+    - 3.8752356
+    - 4.13221
+    - 4.3937616
+    - 4.4439354
+    - 4.677837
+    - 4.1721296
+    - 4.24965
+    - 4.255875
+    - 4.2818165
+    - 4.4455833
+    - 4.652445
+    - 4.9102726
+  - home: {x: 82.12891, y: 5.379051, z: 93.06641}
+    radius: 4
+    wingspan: 0.38640252
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 3.94
+    - 5.3240576
+    - 6.6368165
+    - 7.9183297
+    - 9.349998
+    - 9.623208
+    - 8.713606
+    - 3.94
+    - 5.3518925
+    - 7.625831
+    - 8.400903
+    - 8.874505
+    - 8.998534
+    - 8.391934
+    - 3.94
+    - 4.8431363
+    - 6.9890127
+    - 7.624552
+    - 7.980411
+    - 9.483852
+    - 10.2678995
+    - 3.94
+    - 4.1195793
+    - 5.2165027
+    - 5.379051
+    - 6.9921904
+    - 8.0563965
+    - 7.624976
+    - 3.94
+    - 3.94
+    - 4.5292063
+    - 4.571017
+    - 4.7137227
+    - 5.8981843
+    - 5.2613626
+    - 3.94
+    - 3.94
+    - 4.1679225
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+  - home: {x: 82.12891, y: 5.379051, z: 93.06641}
+    radius: 4
+    wingspan: 0.35816234
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 3.94
+    - 5.3240576
+    - 6.6368165
+    - 7.9183297
+    - 9.349998
+    - 9.623208
+    - 8.713606
+    - 3.94
+    - 5.3518925
+    - 7.625831
+    - 8.400903
+    - 8.874505
+    - 8.998534
+    - 8.391934
+    - 3.94
+    - 4.8431363
+    - 6.9890127
+    - 7.624552
+    - 7.980411
+    - 9.483852
+    - 10.2678995
+    - 3.94
+    - 4.1195793
+    - 5.2165027
+    - 5.379051
+    - 6.9921904
+    - 8.0563965
+    - 7.624976
+    - 3.94
+    - 3.94
+    - 4.5292063
+    - 4.571017
+    - 4.7137227
+    - 5.8981843
+    - 5.2613626
+    - 3.94
+    - 3.94
+    - 4.1679225
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+  - home: {x: 82.12891, y: 5.379051, z: 93.06641}
+    radius: 4
+    wingspan: 0.41590354
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 3.94
+    - 5.3240576
+    - 6.6368165
+    - 7.9183297
+    - 9.349998
+    - 9.623208
+    - 8.713606
+    - 3.94
+    - 5.3518925
+    - 7.625831
+    - 8.400903
+    - 8.874505
+    - 8.998534
+    - 8.391934
+    - 3.94
+    - 4.8431363
+    - 6.9890127
+    - 7.624552
+    - 7.980411
+    - 9.483852
+    - 10.2678995
+    - 3.94
+    - 4.1195793
+    - 5.2165027
+    - 5.379051
+    - 6.9921904
+    - 8.0563965
+    - 7.624976
+    - 3.94
+    - 3.94
+    - 4.5292063
+    - 4.571017
+    - 4.7137227
+    - 5.8981843
+    - 5.2613626
+    - 3.94
+    - 3.94
+    - 4.1679225
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+  - home: {x: 82.12891, y: 5.379051, z: 93.06641}
+    radius: 4
+    wingspan: 0.4634738
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 3.94
+    - 5.3240576
+    - 6.6368165
+    - 7.9183297
+    - 9.349998
+    - 9.623208
+    - 8.713606
+    - 3.94
+    - 5.3518925
+    - 7.625831
+    - 8.400903
+    - 8.874505
+    - 8.998534
+    - 8.391934
+    - 3.94
+    - 4.8431363
+    - 6.9890127
+    - 7.624552
+    - 7.980411
+    - 9.483852
+    - 10.2678995
+    - 3.94
+    - 4.1195793
+    - 5.2165027
+    - 5.379051
+    - 6.9921904
+    - 8.0563965
+    - 7.624976
+    - 3.94
+    - 3.94
+    - 4.5292063
+    - 4.571017
+    - 4.7137227
+    - 5.8981843
+    - 5.2613626
+    - 3.94
+    - 3.94
+    - 4.1679225
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+  - home: {x: 53.222656, y: 6.8943415, z: 127.63672}
+    radius: 4
+    wingspan: 0.414225
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 6.686686
+    - 6.7842293
+    - 6.842336
+    - 6.659771
+    - 6.742843
+    - 6.6288223
+    - 6.7143383
+    - 6.882439
+    - 6.9792457
+    - 6.9994497
+    - 6.8219485
+    - 6.5846915
+    - 6.657144
+    - 6.702496
+    - 6.807117
+    - 7.072025
+    - 6.9328566
+    - 6.795276
+    - 6.8119392
+    - 6.729354
+    - 6.674602
+    - 6.790515
+    - 6.9750967
+    - 6.7671976
+    - 6.8943415
+    - 6.853141
+    - 6.6167364
+    - 6.6502466
+    - 6.623818
+    - 6.736617
+    - 6.777575
+    - 6.841482
+    - 6.828175
+    - 6.5665627
+    - 6.4541903
+    - 6.4835496
+    - 6.5621653
+    - 6.646097
+    - 6.715803
+    - 6.77324
+    - 6.6371245
+    - 6.477506
+    - 6.4024906
+    - 6.2617965
+    - 6.348472
+    - 6.4931335
+    - 6.5884156
+    - 6.4063373
+    - 6.4151263
+  - home: {x: 53.222656, y: 6.8943415, z: 127.63672}
+    radius: 4
+    wingspan: 0.35118023
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 6.686686
+    - 6.7842293
+    - 6.842336
+    - 6.659771
+    - 6.742843
+    - 6.6288223
+    - 6.7143383
+    - 6.882439
+    - 6.9792457
+    - 6.9994497
+    - 6.8219485
+    - 6.5846915
+    - 6.657144
+    - 6.702496
+    - 6.807117
+    - 7.072025
+    - 6.9328566
+    - 6.795276
+    - 6.8119392
+    - 6.729354
+    - 6.674602
+    - 6.790515
+    - 6.9750967
+    - 6.7671976
+    - 6.8943415
+    - 6.853141
+    - 6.6167364
+    - 6.6502466
+    - 6.623818
+    - 6.736617
+    - 6.777575
+    - 6.841482
+    - 6.828175
+    - 6.5665627
+    - 6.4541903
+    - 6.4835496
+    - 6.5621653
+    - 6.646097
+    - 6.715803
+    - 6.77324
+    - 6.6371245
+    - 6.477506
+    - 6.4024906
+    - 6.2617965
+    - 6.348472
+    - 6.4931335
+    - 6.5884156
+    - 6.4063373
+    - 6.4151263
+  - home: {x: 53.222656, y: 6.8943415, z: 127.63672}
+    radius: 4
+    wingspan: 0.47798702
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 6.686686
+    - 6.7842293
+    - 6.842336
+    - 6.659771
+    - 6.742843
+    - 6.6288223
+    - 6.7143383
+    - 6.882439
+    - 6.9792457
+    - 6.9994497
+    - 6.8219485
+    - 6.5846915
+    - 6.657144
+    - 6.702496
+    - 6.807117
+    - 7.072025
+    - 6.9328566
+    - 6.795276
+    - 6.8119392
+    - 6.729354
+    - 6.674602
+    - 6.790515
+    - 6.9750967
+    - 6.7671976
+    - 6.8943415
+    - 6.853141
+    - 6.6167364
+    - 6.6502466
+    - 6.623818
+    - 6.736617
+    - 6.777575
+    - 6.841482
+    - 6.828175
+    - 6.5665627
+    - 6.4541903
+    - 6.4835496
+    - 6.5621653
+    - 6.646097
+    - 6.715803
+    - 6.77324
+    - 6.6371245
+    - 6.477506
+    - 6.4024906
+    - 6.2617965
+    - 6.348472
+    - 6.4931335
+    - 6.5884156
+    - 6.4063373
+    - 6.4151263
+  - home: {x: 53.222656, y: 6.8943415, z: 127.63672}
+    radius: 4
+    wingspan: 0.4017231
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 6.686686
+    - 6.7842293
+    - 6.842336
+    - 6.659771
+    - 6.742843
+    - 6.6288223
+    - 6.7143383
+    - 6.882439
+    - 6.9792457
+    - 6.9994497
+    - 6.8219485
+    - 6.5846915
+    - 6.657144
+    - 6.702496
+    - 6.807117
+    - 7.072025
+    - 6.9328566
+    - 6.795276
+    - 6.8119392
+    - 6.729354
+    - 6.674602
+    - 6.790515
+    - 6.9750967
+    - 6.7671976
+    - 6.8943415
+    - 6.853141
+    - 6.6167364
+    - 6.6502466
+    - 6.623818
+    - 6.736617
+    - 6.777575
+    - 6.841482
+    - 6.828175
+    - 6.5665627
+    - 6.4541903
+    - 6.4835496
+    - 6.5621653
+    - 6.646097
+    - 6.715803
+    - 6.77324
+    - 6.6371245
+    - 6.477506
+    - 6.4024906
+    - 6.2617965
+    - 6.348472
+    - 6.4931335
+    - 6.5884156
+    - 6.4063373
+    - 6.4151263
+  - home: {x: 103.41797, y: 5.763596, z: 77.44141}
+    radius: 4
+    wingspan: 0.4318953
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 5.335103
+    - 5.4096313
+    - 5.463774
+    - 5.5103455
+    - 5.3434052
+    - 5.2635655
+    - 5.200879
+    - 5.6824155
+    - 5.559239
+    - 5.568394
+    - 5.609169
+    - 5.548861
+    - 5.4385643
+    - 5.269733
+    - 5.6624546
+    - 5.6364527
+    - 5.7305136
+    - 5.648111
+    - 5.6767993
+    - 5.6370625
+    - 5.409204
+    - 5.645853
+    - 5.7640233
+    - 5.748825
+    - 5.763596
+    - 5.8047976
+    - 5.810597
+    - 5.63395
+    - 5.913812
+    - 5.735518
+    - 5.857658
+    - 5.747788
+    - 5.91363
+    - 5.9904165
+    - 5.761278
+    - 5.4524817
+    - 5.570043
+    - 5.6586723
+    - 5.598791
+    - 5.7502894
+    - 6.0286884
+    - 5.857841
+    - 5.0292993
+    - 4.8564987
+    - 5.034731
+    - 5.4312396
+    - 5.519746
+    - 5.859121
+    - 5.932979
+  - home: {x: 103.41797, y: 5.763596, z: 77.44141}
+    radius: 4
+    wingspan: 0.43669203
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 5.335103
+    - 5.4096313
+    - 5.463774
+    - 5.5103455
+    - 5.3434052
+    - 5.2635655
+    - 5.200879
+    - 5.6824155
+    - 5.559239
+    - 5.568394
+    - 5.609169
+    - 5.548861
+    - 5.4385643
+    - 5.269733
+    - 5.6624546
+    - 5.6364527
+    - 5.7305136
+    - 5.648111
+    - 5.6767993
+    - 5.6370625
+    - 5.409204
+    - 5.645853
+    - 5.7640233
+    - 5.748825
+    - 5.763596
+    - 5.8047976
+    - 5.810597
+    - 5.63395
+    - 5.913812
+    - 5.735518
+    - 5.857658
+    - 5.747788
+    - 5.91363
+    - 5.9904165
+    - 5.761278
+    - 5.4524817
+    - 5.570043
+    - 5.6586723
+    - 5.598791
+    - 5.7502894
+    - 6.0286884
+    - 5.857841
+    - 5.0292993
+    - 4.8564987
+    - 5.034731
+    - 5.4312396
+    - 5.519746
+    - 5.859121
+    - 5.932979
+  - home: {x: 103.41797, y: 5.763596, z: 77.44141}
+    radius: 4
+    wingspan: 0.4785757
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 5.335103
+    - 5.4096313
+    - 5.463774
+    - 5.5103455
+    - 5.3434052
+    - 5.2635655
+    - 5.200879
+    - 5.6824155
+    - 5.559239
+    - 5.568394
+    - 5.609169
+    - 5.548861
+    - 5.4385643
+    - 5.269733
+    - 5.6624546
+    - 5.6364527
+    - 5.7305136
+    - 5.648111
+    - 5.6767993
+    - 5.6370625
+    - 5.409204
+    - 5.645853
+    - 5.7640233
+    - 5.748825
+    - 5.763596
+    - 5.8047976
+    - 5.810597
+    - 5.63395
+    - 5.913812
+    - 5.735518
+    - 5.857658
+    - 5.747788
+    - 5.91363
+    - 5.9904165
+    - 5.761278
+    - 5.4524817
+    - 5.570043
+    - 5.6586723
+    - 5.598791
+    - 5.7502894
+    - 6.0286884
+    - 5.857841
+    - 5.0292993
+    - 4.8564987
+    - 5.034731
+    - 5.4312396
+    - 5.519746
+    - 5.859121
+    - 5.932979
+  - home: {x: 103.41797, y: 5.763596, z: 77.44141}
+    radius: 4
+    wingspan: 0.3791581
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 5.335103
+    - 5.4096313
+    - 5.463774
+    - 5.5103455
+    - 5.3434052
+    - 5.2635655
+    - 5.200879
+    - 5.6824155
+    - 5.559239
+    - 5.568394
+    - 5.609169
+    - 5.548861
+    - 5.4385643
+    - 5.269733
+    - 5.6624546
+    - 5.6364527
+    - 5.7305136
+    - 5.648111
+    - 5.6767993
+    - 5.6370625
+    - 5.409204
+    - 5.645853
+    - 5.7640233
+    - 5.748825
+    - 5.763596
+    - 5.8047976
+    - 5.810597
+    - 5.63395
+    - 5.913812
+    - 5.735518
+    - 5.857658
+    - 5.747788
+    - 5.91363
+    - 5.9904165
+    - 5.761278
+    - 5.4524817
+    - 5.570043
+    - 5.6586723
+    - 5.598791
+    - 5.7502894
+    - 6.0286884
+    - 5.857841
+    - 5.0292993
+    - 4.8564987
+    - 5.034731
+    - 5.4312396
+    - 5.519746
+    - 5.859121
+    - 5.932979
+  - home: {x: 138.1836, y: 3.1267169, z: 167.28516}
+    radius: 4
+    wingspan: 0.3204123
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 7.086614
+    - 6.4412885
+    - 5.310383
+    - 5.310383
+    - 5.310383
+    - 5.090151
+    - 4.060066
+    - 5.1789074
+    - 5.1789074
+    - 5.1789074
+    - 5.1789074
+    - 5.163099
+    - 4.9865694
+    - 3.96857
+    - 4.6483517
+    - 4.207348
+    - 4.1992297
+    - 4.1854963
+    - 4.154488
+    - 4.003598
+    - 3.47873
+    - 4.5909147
+    - 3.5275638
+    - 3.1496062
+    - 3.1267169
+    - 3.0946712
+    - 2.9493968
+    - 2.5394626
+    - 4.5782185
+    - 3.5209107
+    - 2.6520782
+    - 2.5625951
+    - 2.5199294
+    - 2.3617773
+    - 2.204664
+    - 4.5415945
+    - 3.4859345
+    - 2.4389908
+    - 2.395897
+    - 2.3952873
+    - 2.2564847
+    - 2.2273703
+    - 3.9983535
+    - 3.0578709
+    - 2.3509736
+    - 2.3744738
+    - 2.301411
+    - 2.1817746
+    - 2.1245208
+  - home: {x: 138.1836, y: 3.1267169, z: 167.28516}
+    radius: 4
+    wingspan: 0.3687304
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 7.086614
+    - 6.4412885
+    - 5.310383
+    - 5.310383
+    - 5.310383
+    - 5.090151
+    - 4.060066
+    - 5.1789074
+    - 5.1789074
+    - 5.1789074
+    - 5.1789074
+    - 5.163099
+    - 4.9865694
+    - 3.96857
+    - 4.6483517
+    - 4.207348
+    - 4.1992297
+    - 4.1854963
+    - 4.154488
+    - 4.003598
+    - 3.47873
+    - 4.5909147
+    - 3.5275638
+    - 3.1496062
+    - 3.1267169
+    - 3.0946712
+    - 2.9493968
+    - 2.5394626
+    - 4.5782185
+    - 3.5209107
+    - 2.6520782
+    - 2.5625951
+    - 2.5199294
+    - 2.3617773
+    - 2.204664
+    - 4.5415945
+    - 3.4859345
+    - 2.4389908
+    - 2.395897
+    - 2.3952873
+    - 2.2564847
+    - 2.2273703
+    - 3.9983535
+    - 3.0578709
+    - 2.3509736
+    - 2.3744738
+    - 2.301411
+    - 2.1817746
+    - 2.1245208
+  - home: {x: 138.1836, y: 3.1267169, z: 167.28516}
+    radius: 4
+    wingspan: 0.41903117
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 7.086614
+    - 6.4412885
+    - 5.310383
+    - 5.310383
+    - 5.310383
+    - 5.090151
+    - 4.060066
+    - 5.1789074
+    - 5.1789074
+    - 5.1789074
+    - 5.1789074
+    - 5.163099
+    - 4.9865694
+    - 3.96857
+    - 4.6483517
+    - 4.207348
+    - 4.1992297
+    - 4.1854963
+    - 4.154488
+    - 4.003598
+    - 3.47873
+    - 4.5909147
+    - 3.5275638
+    - 3.1496062
+    - 3.1267169
+    - 3.0946712
+    - 2.9493968
+    - 2.5394626
+    - 4.5782185
+    - 3.5209107
+    - 2.6520782
+    - 2.5625951
+    - 2.5199294
+    - 2.3617773
+    - 2.204664
+    - 4.5415945
+    - 3.4859345
+    - 2.4389908
+    - 2.395897
+    - 2.3952873
+    - 2.2564847
+    - 2.2273703
+    - 3.9983535
+    - 3.0578709
+    - 2.3509736
+    - 2.3744738
+    - 2.301411
+    - 2.1817746
+    - 2.1245208
+  - home: {x: 138.1836, y: 3.1267169, z: 167.28516}
+    radius: 4
+    wingspan: 0.33074427
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 7.086614
+    - 6.4412885
+    - 5.310383
+    - 5.310383
+    - 5.310383
+    - 5.090151
+    - 4.060066
+    - 5.1789074
+    - 5.1789074
+    - 5.1789074
+    - 5.1789074
+    - 5.163099
+    - 4.9865694
+    - 3.96857
+    - 4.6483517
+    - 4.207348
+    - 4.1992297
+    - 4.1854963
+    - 4.154488
+    - 4.003598
+    - 3.47873
+    - 4.5909147
+    - 3.5275638
+    - 3.1496062
+    - 3.1267169
+    - 3.0946712
+    - 2.9493968
+    - 2.5394626
+    - 4.5782185
+    - 3.5209107
+    - 2.6520782
+    - 2.5625951
+    - 2.5199294
+    - 2.3617773
+    - 2.204664
+    - 4.5415945
+    - 3.4859345
+    - 2.4389908
+    - 2.395897
+    - 2.3952873
+    - 2.2564847
+    - 2.2273703
+    - 3.9983535
+    - 3.0578709
+    - 2.3509736
+    - 2.3744738
+    - 2.301411
+    - 2.1817746
+    - 2.1245208
+  - home: {x: 152.05078, y: 3.4151254, z: 147.36328}
+    radius: 4
+    wingspan: 0.3548689
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 7.9496403
+    - 7.247515
+    - 6.5669255
+    - 5.668741
+    - 5.0045757
+    - 4.636997
+    - 4.2937174
+    - 7.504974
+    - 6.8627896
+    - 6.016909
+    - 5.0153866
+    - 4.2793155
+    - 3.883785
+    - 3.6300466
+    - 6.6892486
+    - 6.1176243
+    - 5.141059
+    - 4.3051324
+    - 3.7112253
+    - 3.2557516
+    - 3.252882
+    - 5.6211295
+    - 4.975832
+    - 4.020264
+    - 3.4151254
+    - 3.2270038
+    - 2.998963
+    - 2.896356
+    - 4.668069
+    - 4.01612
+    - 3.3012884
+    - 3.107978
+    - 3.1527195
+    - 2.9741802
+    - 2.8517988
+    - 3.7130494
+    - 3.313555
+    - 3.137519
+    - 2.9498248
+    - 2.9858391
+    - 2.8266492
+    - 2.74797
+    - 3.320454
+    - 3.0911317
+    - 2.972716
+    - 2.821645
+    - 2.7315512
+    - 2.6730766
+    - 2.630837
+  - home: {x: 152.05078, y: 3.4151254, z: 147.36328}
+    radius: 4
+    wingspan: 0.4249215
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 7.9496403
+    - 7.247515
+    - 6.5669255
+    - 5.668741
+    - 5.0045757
+    - 4.636997
+    - 4.2937174
+    - 7.504974
+    - 6.8627896
+    - 6.016909
+    - 5.0153866
+    - 4.2793155
+    - 3.883785
+    - 3.6300466
+    - 6.6892486
+    - 6.1176243
+    - 5.141059
+    - 4.3051324
+    - 3.7112253
+    - 3.2557516
+    - 3.252882
+    - 5.6211295
+    - 4.975832
+    - 4.020264
+    - 3.4151254
+    - 3.2270038
+    - 2.998963
+    - 2.896356
+    - 4.668069
+    - 4.01612
+    - 3.3012884
+    - 3.107978
+    - 3.1527195
+    - 2.9741802
+    - 2.8517988
+    - 3.7130494
+    - 3.313555
+    - 3.137519
+    - 2.9498248
+    - 2.9858391
+    - 2.8266492
+    - 2.74797
+    - 3.320454
+    - 3.0911317
+    - 2.972716
+    - 2.821645
+    - 2.7315512
+    - 2.6730766
+    - 2.630837
+  - home: {x: 152.05078, y: 3.4151254, z: 147.36328}
+    radius: 4
+    wingspan: 0.30445132
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 7.9496403
+    - 7.247515
+    - 6.5669255
+    - 5.668741
+    - 5.0045757
+    - 4.636997
+    - 4.2937174
+    - 7.504974
+    - 6.8627896
+    - 6.016909
+    - 5.0153866
+    - 4.2793155
+    - 3.883785
+    - 3.6300466
+    - 6.6892486
+    - 6.1176243
+    - 5.141059
+    - 4.3051324
+    - 3.7112253
+    - 3.2557516
+    - 3.252882
+    - 5.6211295
+    - 4.975832
+    - 4.020264
+    - 3.4151254
+    - 3.2270038
+    - 2.998963
+    - 2.896356
+    - 4.668069
+    - 4.01612
+    - 3.3012884
+    - 3.107978
+    - 3.1527195
+    - 2.9741802
+    - 2.8517988
+    - 3.7130494
+    - 3.313555
+    - 3.137519
+    - 2.9498248
+    - 2.9858391
+    - 2.8266492
+    - 2.74797
+    - 3.320454
+    - 3.0911317
+    - 2.972716
+    - 2.821645
+    - 2.7315512
+    - 2.6730766
+    - 2.630837
+  - home: {x: 152.05078, y: 3.4151254, z: 147.36328}
+    radius: 4
+    wingspan: 0.45209077
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 7.9496403
+    - 7.247515
+    - 6.5669255
+    - 5.668741
+    - 5.0045757
+    - 4.636997
+    - 4.2937174
+    - 7.504974
+    - 6.8627896
+    - 6.016909
+    - 5.0153866
+    - 4.2793155
+    - 3.883785
+    - 3.6300466
+    - 6.6892486
+    - 6.1176243
+    - 5.141059
+    - 4.3051324
+    - 3.7112253
+    - 3.2557516
+    - 3.252882
+    - 5.6211295
+    - 4.975832
+    - 4.020264
+    - 3.4151254
+    - 3.2270038
+    - 2.998963
+    - 2.896356
+    - 4.668069
+    - 4.01612
+    - 3.3012884
+    - 3.107978
+    - 3.1527195
+    - 2.9741802
+    - 2.8517988
+    - 3.7130494
+    - 3.313555
+    - 3.137519
+    - 2.9498248
+    - 2.9858391
+    - 2.8266492
+    - 2.74797
+    - 3.320454
+    - 3.0911317
+    - 2.972716
+    - 2.821645
+    - 2.7315512
+    - 2.6730766
+    - 2.630837
+  - home: {x: 36.816406, y: 4.8800583, z: 97.16797}
+    radius: 4
+    wingspan: 0.41674322
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 4.4528475
+    - 4.5633273
+    - 4.584142
+    - 4.7809925
+    - 5.0265517
+    - 5.5817623
+    - 6.1102357
+    - 4.518404
+    - 4.56876
+    - 4.5785265
+    - 4.9008727
+    - 5.359518
+    - 5.9995737
+    - 6.6133184
+    - 4.5025945
+    - 4.496124
+    - 4.645119
+    - 4.9857783
+    - 5.609228
+    - 6.053287
+    - 6.4320335
+    - 4.477385
+    - 4.5662575
+    - 4.700055
+    - 4.8800583
+    - 5.347249
+    - 6.005006
+    - 6.3554296
+    - 4.352499
+    - 4.5356774
+    - 4.679668
+    - 4.9522676
+    - 5.0642133
+    - 5.4654207
+    - 5.9065485
+    - 4.2697306
+    - 4.4422264
+    - 4.7381434
+    - 4.9096017
+    - 5.0250874
+    - 5.4519324
+    - 5.746139
+    - 4.4462547
+    - 4.486968
+    - 4.636818
+    - 4.831166
+    - 5.042604
+    - 5.3874135
+    - 5.6824765
+  - home: {x: 36.816406, y: 4.8800583, z: 97.16797}
+    radius: 4
+    wingspan: 0.30338258
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 4.4528475
+    - 4.5633273
+    - 4.584142
+    - 4.7809925
+    - 5.0265517
+    - 5.5817623
+    - 6.1102357
+    - 4.518404
+    - 4.56876
+    - 4.5785265
+    - 4.9008727
+    - 5.359518
+    - 5.9995737
+    - 6.6133184
+    - 4.5025945
+    - 4.496124
+    - 4.645119
+    - 4.9857783
+    - 5.609228
+    - 6.053287
+    - 6.4320335
+    - 4.477385
+    - 4.5662575
+    - 4.700055
+    - 4.8800583
+    - 5.347249
+    - 6.005006
+    - 6.3554296
+    - 4.352499
+    - 4.5356774
+    - 4.679668
+    - 4.9522676
+    - 5.0642133
+    - 5.4654207
+    - 5.9065485
+    - 4.2697306
+    - 4.4422264
+    - 4.7381434
+    - 4.9096017
+    - 5.0250874
+    - 5.4519324
+    - 5.746139
+    - 4.4462547
+    - 4.486968
+    - 4.636818
+    - 4.831166
+    - 5.042604
+    - 5.3874135
+    - 5.6824765
+  - home: {x: 36.816406, y: 4.8800583, z: 97.16797}
+    radius: 4
+    wingspan: 0.32328397
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 4.4528475
+    - 4.5633273
+    - 4.584142
+    - 4.7809925
+    - 5.0265517
+    - 5.5817623
+    - 6.1102357
+    - 4.518404
+    - 4.56876
+    - 4.5785265
+    - 4.9008727
+    - 5.359518
+    - 5.9995737
+    - 6.6133184
+    - 4.5025945
+    - 4.496124
+    - 4.645119
+    - 4.9857783
+    - 5.609228
+    - 6.053287
+    - 6.4320335
+    - 4.477385
+    - 4.5662575
+    - 4.700055
+    - 4.8800583
+    - 5.347249
+    - 6.005006
+    - 6.3554296
+    - 4.352499
+    - 4.5356774
+    - 4.679668
+    - 4.9522676
+    - 5.0642133
+    - 5.4654207
+    - 5.9065485
+    - 4.2697306
+    - 4.4422264
+    - 4.7381434
+    - 4.9096017
+    - 5.0250874
+    - 5.4519324
+    - 5.746139
+    - 4.4462547
+    - 4.486968
+    - 4.636818
+    - 4.831166
+    - 5.042604
+    - 5.3874135
+    - 5.6824765
+  - home: {x: 36.816406, y: 4.8800583, z: 97.16797}
+    radius: 4
+    wingspan: 0.4574161
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 4.4528475
+    - 4.5633273
+    - 4.584142
+    - 4.7809925
+    - 5.0265517
+    - 5.5817623
+    - 6.1102357
+    - 4.518404
+    - 4.56876
+    - 4.5785265
+    - 4.9008727
+    - 5.359518
+    - 5.9995737
+    - 6.6133184
+    - 4.5025945
+    - 4.496124
+    - 4.645119
+    - 4.9857783
+    - 5.609228
+    - 6.053287
+    - 6.4320335
+    - 4.477385
+    - 4.5662575
+    - 4.700055
+    - 4.8800583
+    - 5.347249
+    - 6.005006
+    - 6.3554296
+    - 4.352499
+    - 4.5356774
+    - 4.679668
+    - 4.9522676
+    - 5.0642133
+    - 5.4654207
+    - 5.9065485
+    - 4.2697306
+    - 4.4422264
+    - 4.7381434
+    - 4.9096017
+    - 5.0250874
+    - 5.4519324
+    - 5.746139
+    - 4.4462547
+    - 4.486968
+    - 4.636818
+    - 4.831166
+    - 5.042604
+    - 5.3874135
+    - 5.6824765
+  - home: {x: 77.63672, y: 7.429958, z: 137.79297}
+    radius: 4
+    wingspan: 0.39584866
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 7.6969414
+    - 7.754379
+    - 7.9291344
+    - 7.8604655
+    - 7.5630846
+    - 7.326741
+    - 6.908627
+    - 7.470732
+    - 7.7158656
+    - 7.744615
+    - 7.700911
+    - 7.7430844
+    - 7.43118
+    - 6.8813386
+    - 7.4141493
+    - 7.606421
+    - 7.430386
+    - 7.3912587
+    - 7.5048513
+    - 7.3625107
+    - 7.103888
+    - 7.258927
+    - 7.362938
+    - 7.224989
+    - 7.429958
+    - 7.2122927
+    - 7.149851
+    - 6.990295
+    - 6.975219
+    - 7.0474887
+    - 7.098028
+    - 7.0911922
+    - 7.0316777
+    - 6.845022
+    - 6.6687417
+    - 6.7043257
+    - 6.7162285
+    - 6.6910195
+    - 6.763657
+    - 6.4673114
+    - 6.5214543
+    - 6.4229984
+    - 6.467498
+    - 6.4250755
+    - 6.3724594
+    - 6.28255
+    - 6.2192535
+    - 6.293965
+    - 6.326864
+  - home: {x: 77.63672, y: 7.429958, z: 137.79297}
+    radius: 4
+    wingspan: 0.32847401
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 7.6969414
+    - 7.754379
+    - 7.9291344
+    - 7.8604655
+    - 7.5630846
+    - 7.326741
+    - 6.908627
+    - 7.470732
+    - 7.7158656
+    - 7.744615
+    - 7.700911
+    - 7.7430844
+    - 7.43118
+    - 6.8813386
+    - 7.4141493
+    - 7.606421
+    - 7.430386
+    - 7.3912587
+    - 7.5048513
+    - 7.3625107
+    - 7.103888
+    - 7.258927
+    - 7.362938
+    - 7.224989
+    - 7.429958
+    - 7.2122927
+    - 7.149851
+    - 6.990295
+    - 6.975219
+    - 7.0474887
+    - 7.098028
+    - 7.0911922
+    - 7.0316777
+    - 6.845022
+    - 6.6687417
+    - 6.7043257
+    - 6.7162285
+    - 6.6910195
+    - 6.763657
+    - 6.4673114
+    - 6.5214543
+    - 6.4229984
+    - 6.467498
+    - 6.4250755
+    - 6.3724594
+    - 6.28255
+    - 6.2192535
+    - 6.293965
+    - 6.326864
+  - home: {x: 77.63672, y: 7.429958, z: 137.79297}
+    radius: 4
+    wingspan: 0.4752236
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 7.6969414
+    - 7.754379
+    - 7.9291344
+    - 7.8604655
+    - 7.5630846
+    - 7.326741
+    - 6.908627
+    - 7.470732
+    - 7.7158656
+    - 7.744615
+    - 7.700911
+    - 7.7430844
+    - 7.43118
+    - 6.8813386
+    - 7.4141493
+    - 7.606421
+    - 7.430386
+    - 7.3912587
+    - 7.5048513
+    - 7.3625107
+    - 7.103888
+    - 7.258927
+    - 7.362938
+    - 7.224989
+    - 7.429958
+    - 7.2122927
+    - 7.149851
+    - 6.990295
+    - 6.975219
+    - 7.0474887
+    - 7.098028
+    - 7.0911922
+    - 7.0316777
+    - 6.845022
+    - 6.6687417
+    - 6.7043257
+    - 6.7162285
+    - 6.6910195
+    - 6.763657
+    - 6.4673114
+    - 6.5214543
+    - 6.4229984
+    - 6.467498
+    - 6.4250755
+    - 6.3724594
+    - 6.28255
+    - 6.2192535
+    - 6.293965
+    - 6.326864
+  - home: {x: 77.63672, y: 7.429958, z: 137.79297}
+    radius: 4
+    wingspan: 0.4772915
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 7.6969414
+    - 7.754379
+    - 7.9291344
+    - 7.8604655
+    - 7.5630846
+    - 7.326741
+    - 6.908627
+    - 7.470732
+    - 7.7158656
+    - 7.744615
+    - 7.700911
+    - 7.7430844
+    - 7.43118
+    - 6.8813386
+    - 7.4141493
+    - 7.606421
+    - 7.430386
+    - 7.3912587
+    - 7.5048513
+    - 7.3625107
+    - 7.103888
+    - 7.258927
+    - 7.362938
+    - 7.224989
+    - 7.429958
+    - 7.2122927
+    - 7.149851
+    - 6.990295
+    - 6.975219
+    - 7.0474887
+    - 7.098028
+    - 7.0911922
+    - 7.0316777
+    - 6.845022
+    - 6.6687417
+    - 6.7043257
+    - 6.7162285
+    - 6.6910195
+    - 6.763657
+    - 6.4673114
+    - 6.5214543
+    - 6.4229984
+    - 6.467498
+    - 6.4250755
+    - 6.3724594
+    - 6.28255
+    - 6.2192535
+    - 6.293965
+    - 6.326864
+  - home: {x: 111.81641, y: 6.0428495, z: 137.79297}
+    radius: 4
+    wingspan: 0.42442912
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 5.9531293
+    - 6.007323
+    - 6.5353727
+    - 7.2104015
+    - 6.884148
+    - 6.8344607
+    - 6.714522
+    - 6.854297
+    - 6.8777394
+    - 6.9291353
+    - 6.8086457
+    - 6.6236362
+    - 6.563939
+    - 6.422696
+    - 6.765609
+    - 6.577428
+    - 6.516877
+    - 6.39016
+    - 6.1731067
+    - 5.866813
+    - 5.7222114
+    - 6.5064993
+    - 6.306293
+    - 6.19685
+    - 6.0428495
+    - 5.752976
+    - 5.451871
+    - 5.333272
+    - 6.2002063
+    - 6.00995
+    - 5.8820114
+    - 5.7117743
+    - 5.4712205
+    - 5.3251543
+    - 5.310383
+    - 6.020814
+    - 5.7473598
+    - 5.6932797
+    - 5.518464
+    - 5.2931085
+    - 5.3012266
+    - 5.310383
+    - 5.920894
+    - 5.7297187
+    - 5.541354
+    - 5.368431
+    - 5.2219377
+    - 5.2487946
+    - 5.310383
+  - home: {x: 111.81641, y: 6.0428495, z: 137.79297}
+    radius: 4
+    wingspan: 0.38134447
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 5.9531293
+    - 6.007323
+    - 6.5353727
+    - 7.2104015
+    - 6.884148
+    - 6.8344607
+    - 6.714522
+    - 6.854297
+    - 6.8777394
+    - 6.9291353
+    - 6.8086457
+    - 6.6236362
+    - 6.563939
+    - 6.422696
+    - 6.765609
+    - 6.577428
+    - 6.516877
+    - 6.39016
+    - 6.1731067
+    - 5.866813
+    - 5.7222114
+    - 6.5064993
+    - 6.306293
+    - 6.19685
+    - 6.0428495
+    - 5.752976
+    - 5.451871
+    - 5.333272
+    - 6.2002063
+    - 6.00995
+    - 5.8820114
+    - 5.7117743
+    - 5.4712205
+    - 5.3251543
+    - 5.310383
+    - 6.020814
+    - 5.7473598
+    - 5.6932797
+    - 5.518464
+    - 5.2931085
+    - 5.3012266
+    - 5.310383
+    - 5.920894
+    - 5.7297187
+    - 5.541354
+    - 5.368431
+    - 5.2219377
+    - 5.2487946
+    - 5.310383
+  - home: {x: 111.81641, y: 6.0428495, z: 137.79297}
+    radius: 4
+    wingspan: 0.3229882
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 5.9531293
+    - 6.007323
+    - 6.5353727
+    - 7.2104015
+    - 6.884148
+    - 6.8344607
+    - 6.714522
+    - 6.854297
+    - 6.8777394
+    - 6.9291353
+    - 6.8086457
+    - 6.6236362
+    - 6.563939
+    - 6.422696
+    - 6.765609
+    - 6.577428
+    - 6.516877
+    - 6.39016
+    - 6.1731067
+    - 5.866813
+    - 5.7222114
+    - 6.5064993
+    - 6.306293
+    - 6.19685
+    - 6.0428495
+    - 5.752976
+    - 5.451871
+    - 5.333272
+    - 6.2002063
+    - 6.00995
+    - 5.8820114
+    - 5.7117743
+    - 5.4712205
+    - 5.3251543
+    - 5.310383
+    - 6.020814
+    - 5.7473598
+    - 5.6932797
+    - 5.518464
+    - 5.2931085
+    - 5.3012266
+    - 5.310383
+    - 5.920894
+    - 5.7297187
+    - 5.541354
+    - 5.368431
+    - 5.2219377
+    - 5.2487946
+    - 5.310383
+  - home: {x: 111.81641, y: 6.0428495, z: 137.79297}
+    radius: 4
+    wingspan: 0.3131635
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 5.9531293
+    - 6.007323
+    - 6.5353727
+    - 7.2104015
+    - 6.884148
+    - 6.8344607
+    - 6.714522
+    - 6.854297
+    - 6.8777394
+    - 6.9291353
+    - 6.8086457
+    - 6.6236362
+    - 6.563939
+    - 6.422696
+    - 6.765609
+    - 6.577428
+    - 6.516877
+    - 6.39016
+    - 6.1731067
+    - 5.866813
+    - 5.7222114
+    - 6.5064993
+    - 6.306293
+    - 6.19685
+    - 6.0428495
+    - 5.752976
+    - 5.451871
+    - 5.333272
+    - 6.2002063
+    - 6.00995
+    - 5.8820114
+    - 5.7117743
+    - 5.4712205
+    - 5.3251543
+    - 5.310383
+    - 6.020814
+    - 5.7473598
+    - 5.6932797
+    - 5.518464
+    - 5.2931085
+    - 5.3012266
+    - 5.310383
+    - 5.920894
+    - 5.7297187
+    - 5.541354
+    - 5.368431
+    - 5.2219377
+    - 5.2487946
+    - 5.310383
+  - home: {x: 112.40234, y: 6.32668, z: 92.28516}
+    radius: 4
+    wingspan: 0.3818614
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 6.299946
+    - 6.204662
+    - 6.139596
+    - 5.9177804
+    - 5.7559056
+    - 5.360313
+    - 5.376669
+    - 7.2445817
+    - 6.904292
+    - 6.39016
+    - 5.971251
+    - 5.627664
+    - 5.292071
+    - 5.2126575
+    - 7.9729557
+    - 7.551914
+    - 6.7649364
+    - 5.952147
+    - 5.646036
+    - 5.2381144
+    - 4.9158273
+    - 6.8978224
+    - 6.779467
+    - 6.4634066
+    - 6.32668
+    - 6.1208577
+    - 5.4917912
+    - 5.0148344
+    - 5.860458
+    - 5.5401897
+    - 5.519128
+    - 6.183299
+    - 6.3724594
+    - 5.8547297
+    - 5.48453
+    - 3.94
+    - 3.94
+    - 3.94
+    - 4.523835
+    - 5.2649713
+    - 5.699873
+    - 5.9325523
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 4.016297
+    - 4.6745996
+    - 5.6612334
+  - home: {x: 112.40234, y: 6.32668, z: 92.28516}
+    radius: 4
+    wingspan: 0.34659418
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 6.299946
+    - 6.204662
+    - 6.139596
+    - 5.9177804
+    - 5.7559056
+    - 5.360313
+    - 5.376669
+    - 7.2445817
+    - 6.904292
+    - 6.39016
+    - 5.971251
+    - 5.627664
+    - 5.292071
+    - 5.2126575
+    - 7.9729557
+    - 7.551914
+    - 6.7649364
+    - 5.952147
+    - 5.646036
+    - 5.2381144
+    - 4.9158273
+    - 6.8978224
+    - 6.779467
+    - 6.4634066
+    - 6.32668
+    - 6.1208577
+    - 5.4917912
+    - 5.0148344
+    - 5.860458
+    - 5.5401897
+    - 5.519128
+    - 6.183299
+    - 6.3724594
+    - 5.8547297
+    - 5.48453
+    - 3.94
+    - 3.94
+    - 3.94
+    - 4.523835
+    - 5.2649713
+    - 5.699873
+    - 5.9325523
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 4.016297
+    - 4.6745996
+    - 5.6612334
+  - home: {x: 112.40234, y: 6.32668, z: 92.28516}
+    radius: 4
+    wingspan: 0.35090905
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 6.299946
+    - 6.204662
+    - 6.139596
+    - 5.9177804
+    - 5.7559056
+    - 5.360313
+    - 5.376669
+    - 7.2445817
+    - 6.904292
+    - 6.39016
+    - 5.971251
+    - 5.627664
+    - 5.292071
+    - 5.2126575
+    - 7.9729557
+    - 7.551914
+    - 6.7649364
+    - 5.952147
+    - 5.646036
+    - 5.2381144
+    - 4.9158273
+    - 6.8978224
+    - 6.779467
+    - 6.4634066
+    - 6.32668
+    - 6.1208577
+    - 5.4917912
+    - 5.0148344
+    - 5.860458
+    - 5.5401897
+    - 5.519128
+    - 6.183299
+    - 6.3724594
+    - 5.8547297
+    - 5.48453
+    - 3.94
+    - 3.94
+    - 3.94
+    - 4.523835
+    - 5.2649713
+    - 5.699873
+    - 5.9325523
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 4.016297
+    - 4.6745996
+    - 5.6612334
+  - home: {x: 112.40234, y: 6.32668, z: 92.28516}
+    radius: 4
+    wingspan: 0.30715826
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 6.299946
+    - 6.204662
+    - 6.139596
+    - 5.9177804
+    - 5.7559056
+    - 5.360313
+    - 5.376669
+    - 7.2445817
+    - 6.904292
+    - 6.39016
+    - 5.971251
+    - 5.627664
+    - 5.292071
+    - 5.2126575
+    - 7.9729557
+    - 7.551914
+    - 6.7649364
+    - 5.952147
+    - 5.646036
+    - 5.2381144
+    - 4.9158273
+    - 6.8978224
+    - 6.779467
+    - 6.4634066
+    - 6.32668
+    - 6.1208577
+    - 5.4917912
+    - 5.0148344
+    - 5.860458
+    - 5.5401897
+    - 5.519128
+    - 6.183299
+    - 6.3724594
+    - 5.8547297
+    - 5.48453
+    - 3.94
+    - 3.94
+    - 3.94
+    - 4.523835
+    - 5.2649713
+    - 5.699873
+    - 5.9325523
+    - 3.94
+    - 3.94
+    - 3.94
+    - 3.94
+    - 4.016297
+    - 4.6745996
+    - 5.6612334
+  - home: {x: 156.73828, y: 2.348471, z: 162.40234}
+    radius: 4
+    wingspan: 0.391941
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 2.648781
+    - 2.4756145
+    - 2.5207832
+    - 2.4751878
+    - 2.4770796
+    - 2.403834
+    - 2.3378506
+    - 2.580298
+    - 2.506195
+    - 2.4456449
+    - 2.4837337
+    - 2.3545141
+    - 2.3372402
+    - 2.3363874
+    - 2.508698
+    - 2.4720747
+    - 2.4404562
+    - 2.361167
+    - 2.3815541
+    - 2.3418176
+    - 2.2369525
+    - 2.4643836
+    - 2.3809445
+    - 2.3255813
+    - 2.348471
+    - 2.293536
+    - 2.2818773
+    - 2.1898923
+    - 2.4142103
+    - 2.3774045
+    - 2.2950008
+    - 2.2660685
+    - 2.260453
+    - 2.1923938
+    - 2.1628518
+    - 2.2662506
+    - 2.2681434
+    - 2.1917846
+    - 2.234023
+    - 2.229017
+    - 2.1324527
+    - 2.064212
+    - 2.0937562
+    - 2.139109
+    - 2.136606
+    - 2.2202892
+    - 2.180126
+    - 2.0871034
+    - 2.0509064
+  - home: {x: 156.73828, y: 2.348471, z: 162.40234}
+    radius: 4
+    wingspan: 0.36167708
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 2.648781
+    - 2.4756145
+    - 2.5207832
+    - 2.4751878
+    - 2.4770796
+    - 2.403834
+    - 2.3378506
+    - 2.580298
+    - 2.506195
+    - 2.4456449
+    - 2.4837337
+    - 2.3545141
+    - 2.3372402
+    - 2.3363874
+    - 2.508698
+    - 2.4720747
+    - 2.4404562
+    - 2.361167
+    - 2.3815541
+    - 2.3418176
+    - 2.2369525
+    - 2.4643836
+    - 2.3809445
+    - 2.3255813
+    - 2.348471
+    - 2.293536
+    - 2.2818773
+    - 2.1898923
+    - 2.4142103
+    - 2.3774045
+    - 2.2950008
+    - 2.2660685
+    - 2.260453
+    - 2.1923938
+    - 2.1628518
+    - 2.2662506
+    - 2.2681434
+    - 2.1917846
+    - 2.234023
+    - 2.229017
+    - 2.1324527
+    - 2.064212
+    - 2.0937562
+    - 2.139109
+    - 2.136606
+    - 2.2202892
+    - 2.180126
+    - 2.0871034
+    - 2.0509064
+  - home: {x: 156.73828, y: 2.348471, z: 162.40234}
+    radius: 4
+    wingspan: 0.46716154
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 2.648781
+    - 2.4756145
+    - 2.5207832
+    - 2.4751878
+    - 2.4770796
+    - 2.403834
+    - 2.3378506
+    - 2.580298
+    - 2.506195
+    - 2.4456449
+    - 2.4837337
+    - 2.3545141
+    - 2.3372402
+    - 2.3363874
+    - 2.508698
+    - 2.4720747
+    - 2.4404562
+    - 2.361167
+    - 2.3815541
+    - 2.3418176
+    - 2.2369525
+    - 2.4643836
+    - 2.3809445
+    - 2.3255813
+    - 2.348471
+    - 2.293536
+    - 2.2818773
+    - 2.1898923
+    - 2.4142103
+    - 2.3774045
+    - 2.2950008
+    - 2.2660685
+    - 2.260453
+    - 2.1923938
+    - 2.1628518
+    - 2.2662506
+    - 2.2681434
+    - 2.1917846
+    - 2.234023
+    - 2.229017
+    - 2.1324527
+    - 2.064212
+    - 2.0937562
+    - 2.139109
+    - 2.136606
+    - 2.2202892
+    - 2.180126
+    - 2.0871034
+    - 2.0509064
+  - home: {x: 156.73828, y: 2.348471, z: 162.40234}
+    radius: 4
+    wingspan: 0.3848586
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 2.648781
+    - 2.4756145
+    - 2.5207832
+    - 2.4751878
+    - 2.4770796
+    - 2.403834
+    - 2.3378506
+    - 2.580298
+    - 2.506195
+    - 2.4456449
+    - 2.4837337
+    - 2.3545141
+    - 2.3372402
+    - 2.3363874
+    - 2.508698
+    - 2.4720747
+    - 2.4404562
+    - 2.361167
+    - 2.3815541
+    - 2.3418176
+    - 2.2369525
+    - 2.4643836
+    - 2.3809445
+    - 2.3255813
+    - 2.348471
+    - 2.293536
+    - 2.2818773
+    - 2.1898923
+    - 2.4142103
+    - 2.3774045
+    - 2.2950008
+    - 2.2660685
+    - 2.260453
+    - 2.1923938
+    - 2.1628518
+    - 2.2662506
+    - 2.2681434
+    - 2.1917846
+    - 2.234023
+    - 2.229017
+    - 2.1324527
+    - 2.064212
+    - 2.0937562
+    - 2.139109
+    - 2.136606
+    - 2.2202892
+    - 2.180126
+    - 2.0871034
+    - 2.0509064
+  - home: {x: 38.76953, y: 6.1344075, z: 122.75391}
+    radius: 4
+    wingspan: 0.4616392
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 5.0575
+    - 5.4654193
+    - 5.7256923
+    - 5.861381
+    - 5.925045
+    - 6.3252163
+    - 6.622229
+    - 5.2073493
+    - 5.4759808
+    - 5.8191423
+    - 5.9229693
+    - 6.018495
+    - 6.303425
+    - 6.577428
+    - 5.1105413
+    - 5.588353
+    - 5.772325
+    - 6.2544713
+    - 6.2565465
+    - 6.470488
+    - 6.632607
+    - 5.1565647
+    - 5.5633883
+    - 5.950864
+    - 6.1344075
+    - 6.323567
+    - 6.6042852
+    - 6.6211314
+    - 4.9880366
+    - 5.465604
+    - 5.8262224
+    - 6.1135936
+    - 6.2798634
+    - 6.448026
+    - 6.570775
+    - 4.8862243
+    - 5.2013063
+    - 5.744431
+    - 6.092779
+    - 6.2111945
+    - 6.5705924
+    - 6.573643
+    - 4.703534
+    - 5.1170716
+    - 5.5893927
+    - 5.9514747
+    - 6.0927796
+    - 6.2625895
+    - 6.494598
+  - home: {x: 38.76953, y: 6.1344075, z: 122.75391}
+    radius: 4
+    wingspan: 0.34225792
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 5.0575
+    - 5.4654193
+    - 5.7256923
+    - 5.861381
+    - 5.925045
+    - 6.3252163
+    - 6.622229
+    - 5.2073493
+    - 5.4759808
+    - 5.8191423
+    - 5.9229693
+    - 6.018495
+    - 6.303425
+    - 6.577428
+    - 5.1105413
+    - 5.588353
+    - 5.772325
+    - 6.2544713
+    - 6.2565465
+    - 6.470488
+    - 6.632607
+    - 5.1565647
+    - 5.5633883
+    - 5.950864
+    - 6.1344075
+    - 6.323567
+    - 6.6042852
+    - 6.6211314
+    - 4.9880366
+    - 5.465604
+    - 5.8262224
+    - 6.1135936
+    - 6.2798634
+    - 6.448026
+    - 6.570775
+    - 4.8862243
+    - 5.2013063
+    - 5.744431
+    - 6.092779
+    - 6.2111945
+    - 6.5705924
+    - 6.573643
+    - 4.703534
+    - 5.1170716
+    - 5.5893927
+    - 5.9514747
+    - 6.0927796
+    - 6.2625895
+    - 6.494598
+  - home: {x: 38.76953, y: 6.1344075, z: 122.75391}
+    radius: 4
+    wingspan: 0.34901112
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 5.0575
+    - 5.4654193
+    - 5.7256923
+    - 5.861381
+    - 5.925045
+    - 6.3252163
+    - 6.622229
+    - 5.2073493
+    - 5.4759808
+    - 5.8191423
+    - 5.9229693
+    - 6.018495
+    - 6.303425
+    - 6.577428
+    - 5.1105413
+    - 5.588353
+    - 5.772325
+    - 6.2544713
+    - 6.2565465
+    - 6.470488
+    - 6.632607
+    - 5.1565647
+    - 5.5633883
+    - 5.950864
+    - 6.1344075
+    - 6.323567
+    - 6.6042852
+    - 6.6211314
+    - 4.9880366
+    - 5.465604
+    - 5.8262224
+    - 6.1135936
+    - 6.2798634
+    - 6.448026
+    - 6.570775
+    - 4.8862243
+    - 5.2013063
+    - 5.744431
+    - 6.092779
+    - 6.2111945
+    - 6.5705924
+    - 6.573643
+    - 4.703534
+    - 5.1170716
+    - 5.5893927
+    - 5.9514747
+    - 6.0927796
+    - 6.2625895
+    - 6.494598
+  - home: {x: 38.76953, y: 6.1344075, z: 122.75391}
+    radius: 4
+    wingspan: 0.44761992
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 5.0575
+    - 5.4654193
+    - 5.7256923
+    - 5.861381
+    - 5.925045
+    - 6.3252163
+    - 6.622229
+    - 5.2073493
+    - 5.4759808
+    - 5.8191423
+    - 5.9229693
+    - 6.018495
+    - 6.303425
+    - 6.577428
+    - 5.1105413
+    - 5.588353
+    - 5.772325
+    - 6.2544713
+    - 6.2565465
+    - 6.470488
+    - 6.632607
+    - 5.1565647
+    - 5.5633883
+    - 5.950864
+    - 6.1344075
+    - 6.323567
+    - 6.6042852
+    - 6.6211314
+    - 4.9880366
+    - 5.465604
+    - 5.8262224
+    - 6.1135936
+    - 6.2798634
+    - 6.448026
+    - 6.570775
+    - 4.8862243
+    - 5.2013063
+    - 5.744431
+    - 6.092779
+    - 6.2111945
+    - 6.5705924
+    - 6.573643
+    - 4.703534
+    - 5.1170716
+    - 5.5893927
+    - 5.9514747
+    - 6.0927796
+    - 6.2625895
+    - 6.494598
+  - home: {x: 48.14453, y: 4.0606112, z: 166.69922}
+    radius: 4
+    wingspan: 0.42591274
+    variant: 0
+    tint: {r: 1, g: 0.6, b: 0.8, a: 1}
+    ground:
+    - 3.21095
+    - 3.7890491
+    - 4.1956306
+    - 4.0697675
+    - 3.706588
+    - 3.5128496
+    - 3.2349381
+    - 3.5580766
+    - 3.7172685
+    - 4.063543
+    - 4.2087517
+    - 4.018983
+    - 3.6355932
+    - 3.0625007
+    - 4.0945497
+    - 3.782397
+    - 3.9268143
+    - 4.07581
+    - 4.1505218
+    - 3.6945608
+    - 3.20802
+    - 4.504853
+    - 4.299518
+    - 4.122627
+    - 4.0606112
+    - 3.7717757
+    - 3.4292243
+    - 2.7674413
+    - 4.3830805
+    - 4.524812
+    - 4.4495506
+    - 4.119271
+    - 3.6371248
+    - 3.0692177
+    - 2.352195
+    - 4.166575
+    - 4.0202646
+    - 4.0131183
+    - 3.6244254
+    - 3.13123
+    - 2.3604286
+    - 2.1226869
+    - 4.134958
+    - 3.7214198
+    - 3.1753662
+    - 2.6346858
+    - 1.9787629
+    - 1.9044131
+    - 2.0294814
+  - home: {x: 48.14453, y: 4.0606112, z: 166.69922}
+    radius: 4
+    wingspan: 0.4581632
+    variant: 1
+    tint: {r: 0.5, g: 0.8, b: 1, a: 1}
+    ground:
+    - 3.21095
+    - 3.7890491
+    - 4.1956306
+    - 4.0697675
+    - 3.706588
+    - 3.5128496
+    - 3.2349381
+    - 3.5580766
+    - 3.7172685
+    - 4.063543
+    - 4.2087517
+    - 4.018983
+    - 3.6355932
+    - 3.0625007
+    - 4.0945497
+    - 3.782397
+    - 3.9268143
+    - 4.07581
+    - 4.1505218
+    - 3.6945608
+    - 3.20802
+    - 4.504853
+    - 4.299518
+    - 4.122627
+    - 4.0606112
+    - 3.7717757
+    - 3.4292243
+    - 2.7674413
+    - 4.3830805
+    - 4.524812
+    - 4.4495506
+    - 4.119271
+    - 3.6371248
+    - 3.0692177
+    - 2.352195
+    - 4.166575
+    - 4.0202646
+    - 4.0131183
+    - 3.6244254
+    - 3.13123
+    - 2.3604286
+    - 2.1226869
+    - 4.134958
+    - 3.7214198
+    - 3.1753662
+    - 2.6346858
+    - 1.9787629
+    - 1.9044131
+    - 2.0294814
+  - home: {x: 48.14453, y: 4.0606112, z: 166.69922}
+    radius: 4
+    wingspan: 0.41860154
+    variant: 2
+    tint: {r: 1, g: 0.72, b: 0.35, a: 1}
+    ground:
+    - 3.21095
+    - 3.7890491
+    - 4.1956306
+    - 4.0697675
+    - 3.706588
+    - 3.5128496
+    - 3.2349381
+    - 3.5580766
+    - 3.7172685
+    - 4.063543
+    - 4.2087517
+    - 4.018983
+    - 3.6355932
+    - 3.0625007
+    - 4.0945497
+    - 3.782397
+    - 3.9268143
+    - 4.07581
+    - 4.1505218
+    - 3.6945608
+    - 3.20802
+    - 4.504853
+    - 4.299518
+    - 4.122627
+    - 4.0606112
+    - 3.7717757
+    - 3.4292243
+    - 2.7674413
+    - 4.3830805
+    - 4.524812
+    - 4.4495506
+    - 4.119271
+    - 3.6371248
+    - 3.0692177
+    - 2.352195
+    - 4.166575
+    - 4.0202646
+    - 4.0131183
+    - 3.6244254
+    - 3.13123
+    - 2.3604286
+    - 2.1226869
+    - 4.134958
+    - 3.7214198
+    - 3.1753662
+    - 2.6346858
+    - 1.9787629
+    - 1.9044131
+    - 2.0294814
+  - home: {x: 48.14453, y: 4.0606112, z: 166.69922}
+    radius: 4
+    wingspan: 0.40334293
+    variant: 3
+    tint: {r: 0.85, g: 0.7, b: 1, a: 1}
+    ground:
+    - 3.21095
+    - 3.7890491
+    - 4.1956306
+    - 4.0697675
+    - 3.706588
+    - 3.5128496
+    - 3.2349381
+    - 3.5580766
+    - 3.7172685
+    - 4.063543
+    - 4.2087517
+    - 4.018983
+    - 3.6355932
+    - 3.0625007
+    - 4.0945497
+    - 3.782397
+    - 3.9268143
+    - 4.07581
+    - 4.1505218
+    - 3.6945608
+    - 3.20802
+    - 4.504853
+    - 4.299518
+    - 4.122627
+    - 4.0606112
+    - 3.7717757
+    - 3.4292243
+    - 2.7674413
+    - 4.3830805
+    - 4.524812
+    - 4.4495506
+    - 4.119271
+    - 3.6371248
+    - 3.0692177
+    - 2.352195
+    - 4.166575
+    - 4.0202646
+    - 4.0131183
+    - 3.6244254
+    - 3.13123
+    - 2.3604286
+    - 2.1226869
+    - 4.134958
+    - 3.7214198
+    - 3.1753662
+    - 2.6346858
+    - 1.9787629
+    - 1.9044131
+    - 2.0294814
+  gridSize: 7
+  toSun: {x: -0.15934493, y: 0.7880108, z: -0.5946833}
+  minHeight: 0.7
+  maxHeight: 2.4
+  speed: 1.2
+  size: 1
+  seed: 7
+--- !u!23 &936274763
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 936274760}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 862043726550ede498176e39f128f3bf, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &936274764
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 936274760}
+  m_Mesh: {fileID: 0}
 --- !u!1 &936702503
 GameObject:
   m_ObjectHideFlags: 0
@@ -64218,6 +71757,170 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -4470518156883770420, guid: 9b3bd2d0375b0d840af1944fb5d0b2da, type: 3}
+--- !u!1 &960783225
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 960783226}
+  - component: {fileID: 960783230}
+  - component: {fileID: 960783229}
+  - component: {fileID: 960783228}
+  - component: {fileID: 960783227}
+  m_Layer: 5
+  m_Name: Settings Type Name Text (TMP)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &960783226
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 960783225}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 374574348}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 22, y: 0}
+  m_SizeDelta: {x: -44, y: -12}
+  m_Pivot: {x: 0, y: 0.5}
+--- !u!114 &960783227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 960783225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41384df3fcc55c048a3e15a308701e33, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GraphicsLevelLabel
+--- !u!114 &960783228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 960783225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0560a15603cdd94a92218fac228ea8b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  key: settings.graphics_medium
+--- !u!114 &960783229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 960783225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: 'Graphics: Medium (automatic)'
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 80c19bd5a61a74838817798a99a42ac9, type: 2}
+  m_sharedMaterial: {fileID: -3845100613933225147, guid: 80c19bd5a61a74838817798a99a42ac9, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4293850874
+  m_fontColor: {r: 0.98039216, g: 0.9647059, b: 0.93333334, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 24
+  m_fontSizeBase: 24
+  m_fontWeight: 400
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 17
+  m_fontSizeMax: 24
+  m_fontStyle: 0
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &960783230
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 960783225}
+  m_CullTransparentMesh: 1
 --- !u!1 &963064017
 GameObject:
   m_ObjectHideFlags: 0
@@ -65206,6 +72909,97 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4055895699895032, guid: 9d996c33c0d2d3e41b29a77d2d39ca63, type: 3}
   m_PrefabInstance: {fileID: 982023568}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &983064712
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 983064713}
+  - component: {fileID: 983064715}
+  - component: {fileID: 983064714}
+  m_Layer: 0
+  m_Name: Giant Tree
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &983064713
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 983064712}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.000000021795783, y: 0.5843437, z: -0.0000000016171655, w: 0.8115063}
+  m_LocalPosition: {x: 80.7, y: 7.09, z: 198.7}
+  m_LocalScale: {x: 4.2103558, y: 4.2103558, z: 4.2103558}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 269515043}
+  m_LocalEulerAnglesHint: {x: 0, y: 71.513, z: 0}
+--- !u!23 &983064714
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 983064712}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 65bdea545f2a34e4d8491941cd4b76d8, type: 2}
+  - {fileID: 2100000, guid: aebedb7b47362454a9733c13b634a3e6, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &983064715
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 983064712}
+  m_Mesh: {fileID: 4300000, guid: 04077f4db1a0f92429afad5ac52e1d08, type: 3}
 --- !u!136 &984036032
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -93009,6 +100803,8 @@ Transform:
   - {fileID: 720882082}
   - {fileID: 872887938}
   - {fileID: 1009139861}
+  - {fileID: 269515043}
+  - {fileID: 936274761}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1368830016
@@ -94087,6 +101883,81 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4055895699895032, guid: 9d996c33c0d2d3e41b29a77d2d39ca63, type: 3}
   m_PrefabInstance: {fileID: 1376923850}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1377023339
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1377023340}
+  - component: {fileID: 1377023342}
+  - component: {fileID: 1377023341}
+  m_Layer: 5
+  m_Name: BG Image
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1377023340
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1377023339}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 374574348}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1377023341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1377023339}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 234482ab757d0874392a6a82996d1cee, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1377023342
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1377023339}
+  m_CullTransparentMesh: 1
 --- !u!1 &1380449761
 GameObject:
   m_ObjectHideFlags: 0
@@ -100395,6 +108266,96 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7508004933227241077, guid: b58e673bb8fe1a34ca92d7a89efc1470, type: 3}
   m_PrefabInstance: {fileID: 1490645428}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1492943045
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1492943046}
+  - component: {fileID: 1492943048}
+  - component: {fileID: 1492943047}
+  m_Layer: 0
+  m_Name: Birds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1492943046
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1492943045}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 269515043}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1492943047
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1492943045}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: af86c59d7c960c6469791fe030814cd0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1492943048
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1492943045}
+  m_Mesh: {fileID: 4300000, guid: df84213874f10e94daa5dce5884fa94f, type: 2}
 --- !u!1 &1494105690
 GameObject:
   m_ObjectHideFlags: 0
@@ -114022,6 +121983,97 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -1859517367863720176, guid: dcb42a851a22292499d3d7072e688660, type: 3}
+--- !u!1 &1604505399
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1604505400}
+  - component: {fileID: 1604505402}
+  - component: {fileID: 1604505401}
+  m_Layer: 0
+  m_Name: Pearl Giant Tree
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1604505400
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1604505399}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.0000000037952024, y: 0.9848078, z: -0.000000021523658, w: -0.17364821}
+  m_LocalPosition: {x: 193, y: 10.286074, z: 100}
+  m_LocalScale: {x: 3.705113, y: 3.705113, z: 3.705113}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 269515043}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1604505401
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1604505399}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 65bdea545f2a34e4d8491941cd4b76d8, type: 2}
+  - {fileID: 2100000, guid: 47a26dd73329ddb4f87ad154f9241260, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1604505402
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1604505399}
+  m_Mesh: {fileID: 4300000, guid: 04077f4db1a0f92429afad5ac52e1d08, type: 3}
 --- !u!1001 &1605322106
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -118237,6 +126289,97 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4911491573046830900, guid: e6d4ee3fd143c0440b21ca93a265f2fd, type: 3}
   m_PrefabInstance: {fileID: 1663644543}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1666414093
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1666414094}
+  - component: {fileID: 1666414096}
+  - component: {fileID: 1666414095}
+  m_Layer: 0
+  m_Name: Rose Giant Tree
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1666414094
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666414093}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.000000012535912, y: 0.81915206, z: -0.000000017903137, w: 0.57357645}
+  m_LocalPosition: {x: 8, y: 1.5755804, z: 118}
+  m_LocalScale: {x: 3.705113, y: 3.705113, z: 3.705113}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 269515043}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1666414095
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666414093}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 65bdea545f2a34e4d8491941cd4b76d8, type: 2}
+  - {fileID: 2100000, guid: b505fe862a2ea7a4a8471660ed4dce02, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1666414096
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666414093}
+  m_Mesh: {fileID: 4300000, guid: 04077f4db1a0f92429afad5ac52e1d08, type: 3}
 --- !u!1001 &1666889744
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -135871,6 +144014,55 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TreeImpostorMarker
   originalLastThreshold: 0.02
   originalFadeMode: 1
+--- !u!1 &1777715380
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1777715381}
+  - component: {fileID: 1777715382}
+  m_Layer: 0
+  m_Name: Glow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1777715381
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1777715380}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 269515043}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1777715382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1777715380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 50
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 5ba0bf706576e494bb52817ec8cb0eb4, type: 2}
 --- !u!1 &1779691132
 GameObject:
   m_ObjectHideFlags: 0
@@ -144946,6 +153138,96 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TreeImpostorMarker
   originalLastThreshold: 0.02
   originalFadeMode: 1
+--- !u!1 &1888825575
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1888825576}
+  - component: {fileID: 1888825578}
+  - component: {fileID: 1888825577}
+  m_Layer: 0
+  m_Name: Giant Tree Glow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1888825576
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1888825575}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 269515043}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1888825577
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1888825575}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9a89bd32ea3cfe74ba0e0391ae92377c, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1888825578
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1888825575}
+  m_Mesh: {fileID: 4300000, guid: 2b177f666b4b9a446a79cd210fb21377, type: 2}
 --- !u!1 &1891530055
 GameObject:
   m_ObjectHideFlags: 0
@@ -147501,6 +155783,7 @@ MonoBehaviour:
   maxPitch: 18
   lookAhead: 1.5
   clipReferenceSpeed: 0.6
+  viewDistance: 30
 --- !u!1 &1938131721
 GameObject:
   m_ObjectHideFlags: 0
@@ -148894,11 +157177,11 @@ GameObject:
   - component: {fileID: 1963852959}
   m_Layer: 0
   m_Name: ButterflySpawnAreas
-  m_TagString: Untagged
+  m_TagString: EditorOnly
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1963852959
 Transform:
   m_ObjectHideFlags: 0
@@ -573068,11 +581351,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6623050269426253762, guid: 3e81a4a78ff5df745a27aff884c132fe, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -38.6687
+      value: -38.66864
       objectReference: {fileID: 0}
     - target: {fileID: 7760171324329922369, guid: 3e81a4a78ff5df745a27aff884c132fe, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -38.6687
+      value: -38.66864
       objectReference: {fileID: 0}
     - target: {fileID: 9055316203412320216, guid: 3e81a4a78ff5df745a27aff884c132fe, type: 3}
       propertyPath: m_fontMaterial
@@ -573080,9 +581363,17 @@ PrefabInstance:
       objectReference: {fileID: 494251320}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 7190301549601972748, guid: 3e81a4a78ff5df745a27aff884c132fe, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 374574348}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3e81a4a78ff5df745a27aff884c132fe, type: 3}
+--- !u!224 &6589882226986475274 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 7190301549601972748, guid: 3e81a4a78ff5df745a27aff884c132fe, type: 3}
+  m_PrefabInstance: {fileID: 6589882226986475273}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &6590349988186621058
 GameObject:
   m_ObjectHideFlags: 0

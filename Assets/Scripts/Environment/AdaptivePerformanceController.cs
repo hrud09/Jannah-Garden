@@ -3,14 +3,12 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 /// <summary>
-/// Keeps the game at a steady frame rate on whatever phone it runs on.
+/// Gives every phone the best picture it can hold at a steady frame rate, with no player setting.
 ///
-/// Android devices range from flagships to 2 GB budget phones, and a single fixed quality level is
-/// either too heavy for the low end (the "laggy, hard to move" reports) or wastes the high end. This
-/// controller measures the real frame rate on the device and steps a ladder of quality tiers down
-/// (render scale, shadows, terrain grass/flowers, LOD bias, view distance) until the target holds,
-/// and back up when FrameTimingManager shows clear headroom. The tier that worked is remembered in
-/// PlayerPrefs so the next launch starts there instead of re-learning it with a stutter.
+/// Android devices range from flagships to 2 GB budget phones. <see cref="DeviceGraphicsProfile"/> guesses a
+/// starting <see cref="GraphicsLevel"/> from the GPU and memory, then <see cref="GraphicsLevelGovernor"/> moves it
+/// from the measured frame rate and the phone's heat. This component measures, applies the level (render
+/// scale, shadows, terrain grass, LOD bias, view distance) and remembers the last one that held.
 ///
 /// It bootstraps itself (no scene object needed), only runs on mobile devices or when the "Mobile"
 /// quality level is active (so the editor previews it), and restores every global setting it touched
@@ -21,13 +19,14 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
 {
     public static AdaptivePerformanceController Instance { get; private set; }
 
-    [System.Serializable]
-    public struct Tier
+    public struct Settings
     {
-        public string name;
         public float renderScale;
-        public float shadowDistance;   // 0 = main-light shadows off
-        public float detailDistance;   // terrain grass/flowers
+        public int maxShortSide;        // render-height cap: a 1440p phone gains little above ~1200 lines
+        public int msaa;
+        public float shadowDistance;    // 0 = main-light shadows off
+        public int shadowResolution;
+        public float detailDistance;    // terrain grass/flowers
         public float detailDensity;
         public float lodBias;
         public float terrainPixelError;
@@ -35,43 +34,44 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
         public int minimapInterval;
     }
 
-    // Tier 0 matches the tuned Mobile settings; every step below trades a little image quality for frame time.
-    public static readonly Tier[] Tiers =
+    // Indexed by GraphicsLevel. Medium is the look the Mobile assets were tuned to before levels existed.
+    // Low keeps a short real-time shadow until sun shade is baked into the ground.
+    private static readonly Settings[] LevelSettings =
     {
-        new Tier { name = "High",    renderScale = 0.75f, shadowDistance = 25f, detailDistance = 45f, detailDensity = 0.6f,  lodBias = 0.6f,  terrainPixelError = 10f, viewDistanceScale = 1f,    minimapInterval = 3 },
-        new Tier { name = "Medium",  renderScale = 0.68f, shadowDistance = 18f, detailDistance = 35f, detailDensity = 0.45f, lodBias = 0.5f,  terrainPixelError = 15f, viewDistanceScale = 0.85f, minimapInterval = 4 },
-        new Tier { name = "Low",     renderScale = 0.6f,  shadowDistance = 12f, detailDistance = 26f, detailDensity = 0.3f,  lodBias = 0.4f,  terrainPixelError = 22f, viewDistanceScale = 0.72f, minimapInterval = 5 },
-        new Tier { name = "Lowest",  renderScale = 0.52f, shadowDistance = 0f,  detailDistance = 18f, detailDensity = 0.2f,  lodBias = 0.3f,  terrainPixelError = 32f, viewDistanceScale = 0.6f,  minimapInterval = 6 },
+        /* Ultra  */ new Settings { renderScale = 1f,    maxShortSide = 1260, msaa = 2, shadowDistance = 40f, shadowResolution = 2048, detailDistance = 70f, detailDensity = 0.9f,  lodBias = 1f,    terrainPixelError = 5f,  viewDistanceScale = 1.3f, minimapInterval = 2 },
+        /* High   */ new Settings { renderScale = 0.85f, maxShortSide = 1080, msaa = 1, shadowDistance = 30f, shadowResolution = 1024, detailDistance = 55f, detailDensity = 0.75f, lodBias = 0.8f,  terrainPixelError = 8f,  viewDistanceScale = 1.1f, minimapInterval = 3 },
+        /* Medium */ new Settings { renderScale = 0.75f, maxShortSide = 960,  msaa = 1, shadowDistance = 25f, shadowResolution = 1024, detailDistance = 45f, detailDensity = 0.6f,  lodBias = 0.6f,  terrainPixelError = 10f, viewDistanceScale = 1f,   minimapInterval = 3 },
+        /* Low    */ new Settings { renderScale = 0.65f, maxShortSide = 756,  msaa = 1, shadowDistance = 12f, shadowResolution = 1024, detailDistance = 28f, detailDensity = 0.35f, lodBias = 0.45f, terrainPixelError = 20f, viewDistanceScale = 0.75f, minimapInterval = 5 },
+        /* Lowest */ new Settings { renderScale = 0.55f, maxShortSide = 648,  msaa = 1, shadowDistance = 0f,  shadowResolution = 1024, detailDistance = 18f, detailDensity = 0.2f,  lodBias = 0.3f,  terrainPixelError = 32f, viewDistanceScale = 0.6f, minimapInterval = 6 },
     };
 
-    private const string PrefTier = "perf.tier";
-    private const string PrefCap30 = "perf.cap30";
-    private const int TargetFps = 60;
-    private const int FallbackFps = 30;
+    private const string PrefStep = "perf.step.v2"; // old "perf.tier" numbers meant different levels
 
     private const float WarmupSeconds = 6f;       // skip scene load / shader warm-up / Addressables hitches
     private const float WindowSeconds = 2f;
     private const float CooldownSeconds = 4f;     // a render-scale change reallocates targets; let it settle
     private const float HitchSeconds = 0.25f;     // single long frames (GC, loading) are not sustained load
+    private const int MaxHitchesPerWindow = 4;    // ...but several in a row are
+    private const float ThermalPollSeconds = 5f;
 
-    // 30 FPS cap (QA v1.12.8 #2, "FPS intermittently locked at 30"). It used to engage after 6 s of slow
-    // frames (often just loading / an ad returning / the garden rebuilding) and could only lift with
-    // <10 ms frame times, which the capped phones never reach, so it stuck for the whole session.
-    private const int VerySlowWindowsToCap = 5;   // 10 s of sustained slowness, not a hitch
-    private const float FirstProbeSeconds = 60f;  // then try 60 FPS again...
-    private const float MaxProbeSeconds = 480f;   // ...backing off to at most every 8 min if it keeps failing
+    /// <summary>The level in use. Desktop and the PC quality level always run full quality.</summary>
+    public static GraphicsLevel CurrentLevel => Instance != null ? Instance.governor.Current.Level : GraphicsLevel.Ultra;
+    public static event System.Action LevelChanged;
 
-    public int CurrentTier { get; private set; } = -1;
     public float MeasuredFps { get; private set; }
-    public bool CappedTo30 { get; private set; }
+    public int TargetFps => governor.Current.Fps;
 
+    private GraphicsLevelGovernor governor;
     private float windowTime;
-    private int windowFrames;
+    private int windowFrames, windowHitches;
     private float warmupUntil;
     private float cooldownUntil;
-    private int slowWindows, verySlowWindows, fastWindows;
-    private float probeAt;
-    private float probeInterval = FirstProbeSeconds;
+    private float nextThermalPoll;
+    private int thermalStatus;
+#if UNITY_ANDROID && !UNITY_EDITOR
+    private AndroidJavaObject powerManager;
+    private bool thermalUnavailable;
+#endif
 
     private readonly FrameTiming[] timings = new FrameTiming[1];
     private double gpuMsSum, cpuMsSum;
@@ -80,6 +80,7 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
     // ---- originals, restored in OnDestroy
     private UniversalRenderPipelineAsset urp;
     private float origRenderScale, origShadowDistance;
+    private int origMsaa, origShadowResolution, origTargetFps;
     private float origLodBias, origQualityShadowDistance;
     private float origQDetailDistance, origQDetailDensity, origQPixelError;
     private bool captured;
@@ -111,18 +112,16 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
 
         UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
 
-        int saved = PlayerPrefs.GetInt(PrefTier, -1);
-        int device = DeviceStartTier();
+        DeviceGraphicsProfile.Choose(SystemInfo.graphicsDeviceName, SystemInfo.systemMemorySize, SystemInfo.processorCount,
+            Application.platform == RuntimePlatform.Android, out GraphicsLevel start, out GraphicsLevel ceiling);
+        int startIndex = PlayerPrefs.GetInt(PrefStep, GraphicsLevelGovernor.StartIndexOf(start));
 #if UNITY_EDITOR
-        if (!AdaptInEditor) { saved = -1; device = 0; }
+        if (!AdaptInEditor) { startIndex = GraphicsLevelGovernor.StartIndexOf(GraphicsLevel.Medium); ceiling = GraphicsLevel.Ultra; }
 #endif
-        // Re-probe one tier better than last session's result: a device that was throttling then may be cool now.
-        int start = saved < 0 ? device : Mathf.Max(device, saved - 1);
-        // The 30 cap is never carried into a new session: last session's thermal state says nothing about now.
-        CappedTo30 = false;
-        PlayerPrefs.DeleteKey(PrefCap30);
+        governor = new GraphicsLevelGovernor(startIndex, ceiling);
+        Debug.Log($"[AdaptivePerformance] {SystemInfo.graphicsDeviceName}, {SystemInfo.systemMemorySize} MB: start {governor.Current.Level} @ {governor.Current.Fps}, ceiling {ceiling}");
 
-        SetTier(start, save: false);
+        ApplyCurrent();
         ResetWindow(WarmupSeconds);
     }
 
@@ -132,12 +131,15 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
         Instance = null;
         UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
         RestoreOriginals();
+#if UNITY_ANDROID && !UNITY_EDITOR
+        powerManager?.Dispose();
+#endif
     }
 
     private void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
     {
         // Terrains, cameras and the environment optimizer are per scene: push the current tier onto the new ones.
-        ApplyTier(Tiers[CurrentTier]);
+        ApplySettings(LevelSettings[(int)governor.Current.Level]);
         ResetWindow(WarmupSeconds);
     }
 
@@ -165,24 +167,13 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
         return HouseAdPresenter.IsShowing;
     }
 
-    /// <summary>
-    /// A rough starting point so a 2-3 GB phone doesn't spend its first seconds stuttering at the High tier.
-    /// </summary>
-    private static int DeviceStartTier()
-    {
-        int ram = SystemInfo.systemMemorySize; // MB
-        int cores = SystemInfo.processorCount;
-        if (ram <= 3200 || cores <= 4) return 2;
-        if (ram <= 4600) return 1;
-        return 0;
-    }
-
     // ------------------------------------------------------------------ measurement
 
     private void ResetWindow(float extraDelay)
     {
         windowTime = 0f;
         windowFrames = 0;
+        windowHitches = 0;
         gpuMsSum = cpuMsSum = 0;
         timingSamples = 0;
         warmupUntil = Time.unscaledTime + extraDelay;
@@ -190,7 +181,7 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
 
     /// <summary>
     /// Editor frame rates (unfocused Game view, editor overhead) say nothing about a phone, so in the editor
-    /// the controller only applies the start tier unless this is switched on.
+    /// the controller only applies the Medium level unless this is switched on.
     /// </summary>
     public static bool AdaptInEditor = false;
 
@@ -201,17 +192,6 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
 #endif
         float now = Time.unscaledTime;
 
-        // While capped, periodically give 60 another try; EvaluateWindow re-caps if it still can't hold.
-        if (CappedTo30 && now >= probeAt)
-        {
-            Debug.Log($"[AdaptivePerformance] Probing 60 FPS again after {probeInterval:0}s at 30.");
-            probeInterval = Mathf.Min(probeInterval * 2f, MaxProbeSeconds);
-            CappedTo30 = false;
-            ApplyFrameCap();
-            ResetWindow(CooldownSeconds);
-            return;
-        }
-
         if (IsTransientLoad())
         {
             ResetWindow(1f);
@@ -221,7 +201,7 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
         if (now < warmupUntil || now < cooldownUntil) return;
 
         float dt = Time.unscaledDeltaTime;
-        if (dt <= 0f || dt > HitchSeconds) return;
+        if (dt <= 0f || (dt > HitchSeconds && ++windowHitches <= MaxHitchesPerWindow)) return;
 
         windowTime += dt;
         windowFrames++;
@@ -230,7 +210,18 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
         if (windowTime < WindowSeconds) return;
 
         MeasuredFps = windowFrames / windowTime;
-        EvaluateWindow();
+        double worstMs = timingSamples > 10 ? System.Math.Max(gpuMsSum, cpuMsSum) / timingSamples : 0;
+        bool changed = governor.Evaluate(MeasuredFps, windowTime, worstMs, PollThermalStatus(now));
+        if (PlayerPrefs.GetInt(PrefStep, -1) != governor.StableIndex)
+        {
+            PlayerPrefs.SetInt(PrefStep, governor.StableIndex);
+            PlayerPrefs.Save();
+        }
+        if (changed)
+        {
+            Debug.Log($"[AdaptivePerformance] {MeasuredFps:0} FPS, thermal {thermalStatus}: now {governor.Current.Level} @ {governor.Current.Fps}{(governor.InTrial ? " (trial)" : "")}");
+            ApplyCurrent();
+        }
         ResetWindow(0f);
     }
 
@@ -247,96 +238,64 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
         timingSamples++;
     }
 
-    private void EvaluateWindow()
+    /// <summary>Android's own heat reading (API 29+); 0 = cool or unknown.</summary>
+    private int PollThermalStatus(float now)
     {
-        int target = CappedTo30 ? FallbackFps : TargetFps;
-
-        if (MeasuredFps < target * 0.85f) { slowWindows++; fastWindows = 0; }
-        else slowWindows = 0;
-
-        verySlowWindows = MeasuredFps < 36f ? verySlowWindows + 1 : 0;
-
-        // Upgrades need proof of headroom; a capped frame rate alone can't show it.
-        if (slowWindows == 0 && timingSamples > 10)
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (thermalUnavailable || now < nextThermalPoll) return thermalStatus;
+        nextThermalPoll = now + ThermalPollSeconds;
+        try
         {
-            double budget = 1000.0 / TargetFps;
-            double worst = System.Math.Max(gpuMsSum / timingSamples, cpuMsSum / timingSamples);
-            fastWindows = worst < budget * 0.6 ? fastWindows + 1 : 0;
-        }
-
-        if (CappedTo30)
-        {
-            // Stay at the stable 30 cap unless frame timings say 60 is now comfortably reachable.
-            if (fastWindows >= 5)
+            if (powerManager == null)
             {
-                Debug.Log("[AdaptivePerformance] Headroom measured — lifting the 30 FPS cap.");
-                probeInterval = FirstProbeSeconds;
-                CappedTo30 = false; ApplyFrameCap(); Save(); fastWindows = 0; cooldownUntil = Time.unscaledTime + CooldownSeconds;
+                using (var version = new AndroidJavaClass("android.os.Build$VERSION"))
+                {
+                    if (version.GetStatic<int>("SDK_INT") < 29) { thermalUnavailable = true; return 0; }
+                }
+                using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+                {
+                    powerManager = activity.Call<AndroidJavaObject>("getSystemService", "power");
+                }
             }
-            return;
+            thermalStatus = powerManager.Call<int>("getCurrentThermalStatus");
         }
-
-        if (slowWindows >= 2 && CurrentTier < Tiers.Length - 1)
+        catch (System.Exception e)
         {
-            SetTier(CurrentTier + 1, save: true);
-            slowWindows = 0;
+            thermalUnavailable = true;
+            thermalStatus = 0;
+            Debug.LogWarning("[AdaptivePerformance] No thermal reading: " + e.Message);
         }
-        else if (CurrentTier == Tiers.Length - 1 && verySlowWindows >= VerySlowWindowsToCap)
-        {
-            // Even the lowest tier can't get near 60: a locked 30 paces far more evenly than 25-45 jitter.
-            CappedTo30 = true;
-            probeAt = Time.unscaledTime + probeInterval;
-            Debug.Log($"[AdaptivePerformance] Sustained {MeasuredFps:0} FPS at the lowest tier — capping to 30 for {probeInterval:0}s.");
-            ApplyFrameCap();
-            Save();
-            verySlowWindows = 0;
-            cooldownUntil = Time.unscaledTime + CooldownSeconds;
-        }
-        else if (fastWindows >= 5 && CurrentTier > 0)
-        {
-            SetTier(CurrentTier - 1, save: true);
-            fastWindows = 0;
-        }
+#endif
+        return thermalStatus;
     }
 
-    // ------------------------------------------------------------------ applying tiers
+    // ------------------------------------------------------------------ applying levels
 
-    private void SetTier(int tier, bool save)
+    private void ApplyCurrent()
     {
-        CurrentTier = Mathf.Clamp(tier, 0, Tiers.Length - 1);
-        if (CurrentTier < Tiers.Length - 1) CappedTo30 = false;
-        ApplyTier(Tiers[CurrentTier]);
-        ApplyFrameCap();
-        cooldownUntil = Time.unscaledTime + CooldownSeconds;
-        slowWindows = verySlowWindows = fastWindows = 0;
-        if (save) Save();
-    }
-
-    private void Save()
-    {
-        PlayerPrefs.SetInt(PrefTier, CurrentTier);
-        PlayerPrefs.SetInt(PrefCap30, CappedTo30 ? 1 : 0);
-        PlayerPrefs.Save();
-    }
-
-    private void ApplyFrameCap()
-    {
+        ApplySettings(LevelSettings[(int)governor.Current.Level]);
         QualitySettings.vSyncCount = 0;
-        Application.targetFrameRate = CappedTo30 ? FallbackFps : TargetFps;
+        Application.targetFrameRate = governor.Current.Fps;
+        cooldownUntil = Time.unscaledTime + CooldownSeconds;
+        LevelChanged?.Invoke();
     }
 
-    private void ApplyTier(Tier t)
+    private void ApplySettings(Settings t)
     {
         if (urp != null)
         {
-            urp.renderScale = Mathf.Min(origRenderScale, t.renderScale);
-            urp.shadowDistance = t.shadowDistance > 0f ? Mathf.Min(origShadowDistance, t.shadowDistance) : 0f;
+            int shortSide = Mathf.Max(1, Mathf.Min(Screen.width, Screen.height));
+            urp.renderScale = Mathf.Min(t.renderScale, (float)t.maxShortSide / shortSide);
+            urp.msaaSampleCount = t.msaa;
+            urp.shadowDistance = t.shadowDistance;
+            urp.mainLightShadowmapResolution = t.shadowResolution;
         }
 
-        QualitySettings.lodBias = Mathf.Min(origLodBias, t.lodBias);
-        QualitySettings.terrainDetailDistance = Mathf.Min(origQDetailDistance, t.detailDistance);
-        QualitySettings.terrainDetailDensityScale = Mathf.Min(origQDetailDensity, t.detailDensity);
-        QualitySettings.terrainPixelError = Mathf.Max(origQPixelError, t.terrainPixelError);
+        QualitySettings.lodBias = t.lodBias;
+        QualitySettings.terrainDetailDistance = t.detailDistance;
+        QualitySettings.terrainDetailDensityScale = t.detailDensity;
+        QualitySettings.terrainPixelError = t.terrainPixelError;
 
         // The Mobile quality level overrides the terrains' own pixel error / detail distance / density
         // (terrainQualityOverrides), so the QualitySettings values above are what the terrains use.
@@ -357,7 +316,7 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
             optimizer.minimapRenderInterval = t.minimapInterval;
         }
 
-        // GPU-instanced scenery (Spring Isles dressing) follows the same view-distance tier.
+        // GPU-instanced scenery (Spring Isles dressing) follows the same view-distance level.
         InstancedSceneryRenderer.GlobalDistanceScale = t.viewDistanceScale;
     }
 
@@ -367,7 +326,10 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
         {
             origRenderScale = urp.renderScale;
             origShadowDistance = urp.shadowDistance;
+            origMsaa = urp.msaaSampleCount;
+            origShadowResolution = urp.mainLightShadowmapResolution;
         }
+        origTargetFps = Application.targetFrameRate;
         origLodBias = QualitySettings.lodBias;
         origQualityShadowDistance = QualitySettings.shadowDistance;
         origQDetailDistance = QualitySettings.terrainDetailDistance;
@@ -383,17 +345,23 @@ public sealed class AdaptivePerformanceController : MonoBehaviour
         {
             urp.renderScale = origRenderScale;
             urp.shadowDistance = origShadowDistance;
+            urp.msaaSampleCount = origMsaa;
+            urp.mainLightShadowmapResolution = origShadowResolution;
         }
         QualitySettings.lodBias = origLodBias;
         QualitySettings.shadowDistance = origQualityShadowDistance;
         QualitySettings.terrainDetailDistance = origQDetailDistance;
         QualitySettings.terrainDetailDensityScale = origQDetailDensity;
         QualitySettings.terrainPixelError = origQPixelError;
-        Application.targetFrameRate = TargetFps;
+        Application.targetFrameRate = origTargetFps;
     }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-    /// <summary>Debug hook: force a tier (e.g. from an MCP script) to preview it.</summary>
-    public void ForceTier(int tier) => SetTier(tier, save: false);
+    /// <summary>Debug hook: preview a level (e.g. from an MCP script).</summary>
+    public void ForceLevel(GraphicsLevel level)
+    {
+        governor.Force(GraphicsLevelGovernor.StartIndexOf(level));
+        ApplyCurrent();
+    }
 #endif
 }

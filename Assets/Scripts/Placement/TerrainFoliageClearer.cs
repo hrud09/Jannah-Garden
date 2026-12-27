@@ -103,6 +103,7 @@ public static class TerrainFoliageClearer
             }
             if (any) data.SetDetailLayer(r.x, r.y, layer, block);
         }
+        TerrainDetailBatcher.DetailsChanged(_terrain, r);
     }
 
     /// <summary>
@@ -131,6 +132,7 @@ public static class TerrainFoliageClearer
             }
             if (any) data.SetDetailLayer(r.x, r.y, layer, block);
         }
+        TerrainDetailBatcher.DetailsChanged(_terrain, r);
     }
 
     /// <summary>Restores every item's foliage (the garden is being rebuilt or torn down).</summary>

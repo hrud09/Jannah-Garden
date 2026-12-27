@@ -45,10 +45,16 @@ public class PondFishSchool : MonoBehaviour
     [Tooltip("Swimming speed at which the swim clip plays at its authored rate (m/s).")]
     public float clipReferenceSpeed = 0.6f;
 
+    [Header("Cost")]
+    [Tooltip("Fish farther than this (m) from the main camera are not drawn: the water hides them. Each fish is its own draw call.")]
+    public float viewDistance = 30f;
+
     private struct Fish
     {
         public Transform t;
         public Animator animator;
+        public Renderer renderer;
+        public bool hidden;
         public Vector3 target;
         public float cruise;
         public float depth;
@@ -79,6 +85,7 @@ public class PondFishSchool : MonoBehaviour
             {
                 t = child,
                 animator = a,
+                renderer = child.GetComponentInChildren<Renderer>(true),
                 cruise = Random.Range(speedRange.x, speedRange.y),
                 depth = Random.Range(depthRange.x, depthRange.y),
                 noiseSeed = Random.value * 100f,
@@ -105,6 +112,7 @@ public class PondFishSchool : MonoBehaviour
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
         float time = Time.time;
+        Camera cam = Camera.main;
 
         for (int i = 0; i < _fish.Count; i++)
         {
@@ -146,6 +154,14 @@ public class PondFishSchool : MonoBehaviour
             f.t.SetPositionAndRotation(next, rot);
             if (f.animator != null)
                 f.animator.speed = Mathf.Clamp(f.speed / Mathf.Max(clipReferenceSpeed, 0.05f), 0.6f, 1.6f);
+
+            if (cam != null && f.renderer != null)
+            {
+                // A little farther to hide than to show, so a fish on the line does not flicker.
+                float limit = viewDistance + (f.hidden ? 0f : 2f);
+                bool hide = (cam.transform.position - next).sqrMagnitude > limit * limit;
+                if (hide != f.hidden) f.renderer.forceRenderingOff = f.hidden = hide;
+            }
 
             _fish[i] = f;
         }

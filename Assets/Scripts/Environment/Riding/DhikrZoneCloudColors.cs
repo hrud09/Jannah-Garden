@@ -65,6 +65,12 @@ public class DhikrZoneCloudColors : MonoBehaviour
     private static readonly int CloudShadow = Shader.PropertyToID("_CloudShadow");
     private static readonly int Blend = Shader.PropertyToID("_Blend");
 
+    private static readonly string[] GardenLook =
+    {
+        "_Look", "_LookGlowStrength", "_LookZenith", "_LookSky", "_LookHorizon", "_LookCloudLit",
+        "_LookCloudShadow", "_LookGlow", "_LookGlowDir",
+    };
+
     // The zone whose sky is showing, and the garden's sky to put back after it.
     private static DhikrZoneCloudColors _owner;
     private static Material _gardenSky;
@@ -134,6 +140,11 @@ public class DhikrZoneCloudColors : MonoBehaviour
             if (_owner != null) _owner.Release();
             if (_sky == null) _sky = new Material(skyMaterial) { name = name + " Sky" };
             _gardenSky = RenderSettings.skybox;
+            // The garden's own look has to be the starting point of the fade, or the sky jumps at the swap.
+            if (_gardenSky != null && _gardenSky.shader == _sky.shader)
+                foreach (string p in GardenLook)
+                    if (p == "_Look" || p == "_LookGlowStrength") _sky.SetFloat(p, _gardenSky.GetFloat(p));
+                    else _sky.SetVector(p, _gardenSky.GetVector(p));
             RenderSettings.skybox = _sky;
             _owner = this;
         }

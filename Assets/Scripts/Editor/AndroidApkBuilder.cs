@@ -32,7 +32,11 @@ public static class AndroidApkBuilder
     [MenuItem("Tools/Build/Android APK (ARM64 only, device test)")]
     public static void BuildArm64() => Build(AndroidArchitecture.ARM64, "arm64");
 
-    private static void Build(AndroidArchitecture architectures, string tag)
+    /// <summary>For measuring only: a development build, which is what includes <see cref="GardenBenchmark"/>.</summary>
+    [MenuItem("Tools/Build/Android APK (benchmark, development)")]
+    public static void BuildBenchmark() => Build(AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64, "benchmark", BuildOptions.Development);
+
+    private static void Build(AndroidArchitecture architectures, string tag, BuildOptions buildOptions = BuildOptions.None)
     {
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
         {
@@ -69,7 +73,7 @@ public static class AndroidApkBuilder
                 locationPathName = outputPath,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
-                options = BuildOptions.None,
+                options = buildOptions,
             };
 
             Debug.Log($"[AndroidApkBuilder] Building {architectures} APK -> {outputPath}");

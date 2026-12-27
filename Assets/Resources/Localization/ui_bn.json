@@ -1213,6 +1213,26 @@
             "value": "চারপাশ দেখার গতি"
         },
         {
+            "key": "settings.graphics_ultra",
+            "value": "গ্রাফিক্স: সর্বোচ্চ (স্বয়ংক্রিয়)"
+        },
+        {
+            "key": "settings.graphics_high",
+            "value": "গ্রাফিক্স: উচ্চ (স্বয়ংক্রিয়)"
+        },
+        {
+            "key": "settings.graphics_medium",
+            "value": "গ্রাফিক্স: মাঝারি (স্বয়ংক্রিয়)"
+        },
+        {
+            "key": "settings.graphics_low",
+            "value": "গ্রাফিক্স: নিম্ন (স্বয়ংক্রিয়)"
+        },
+        {
+            "key": "settings.graphics_lowest",
+            "value": "গ্রাফিক্স: সর্বনিম্ন (স্বয়ংক্রিয়)"
+        },
+        {
             "key": "settings.language_label",
             "value": "ভাষা"
         },

@@ -569,6 +569,26 @@
             "value": "LOOK AROUND SPEED"
         },
         {
+            "key": "settings.graphics_ultra",
+            "value": "Graphics: Ultra (automatic)"
+        },
+        {
+            "key": "settings.graphics_high",
+            "value": "Graphics: High (automatic)"
+        },
+        {
+            "key": "settings.graphics_medium",
+            "value": "Graphics: Medium (automatic)"
+        },
+        {
+            "key": "settings.graphics_low",
+            "value": "Graphics: Low (automatic)"
+        },
+        {
+            "key": "settings.graphics_lowest",
+            "value": "Graphics: Lowest (automatic)"
+        },
+        {
             "key": "settings.language_label",
             "value": "Language"
         },

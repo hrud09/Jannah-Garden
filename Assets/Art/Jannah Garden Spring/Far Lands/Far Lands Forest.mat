@@ -31,10 +31,10 @@ Material:
     m_Floats:
     - _Brightness: 1
     - _Cutoff: 0.5
-    - _HazeHalfDistance: 2200
-    - _HazeStart: 180
+    - _HazeHalfDistance: 1100
+    - _HazeStart: 90
     - _MaxHaze: 0.62
     m_Colors:
-    - _HazeColor: {r: 0.62, g: 0.79, b: 0.93, a: 1}
+    - _HazeColor: {r: 0.95, g: 0.92, b: 0.88, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

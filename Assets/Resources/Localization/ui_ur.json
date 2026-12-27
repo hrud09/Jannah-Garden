@@ -1213,6 +1213,26 @@
             "value": "ارد گرد دیکھنے کی رفتار"
         },
         {
+            "key": "settings.graphics_ultra",
+            "value": "گرافکس: بہترین (خودکار)"
+        },
+        {
+            "key": "settings.graphics_high",
+            "value": "گرافکس: اعلیٰ (خودکار)"
+        },
+        {
+            "key": "settings.graphics_medium",
+            "value": "گرافکس: درمیانی (خودکار)"
+        },
+        {
+            "key": "settings.graphics_low",
+            "value": "گرافکس: کم (خودکار)"
+        },
+        {
+            "key": "settings.graphics_lowest",
+            "value": "گرافکس: کم ترین (خودکار)"
+        },
+        {
             "key": "settings.language_label",
             "value": "زبان"
         },

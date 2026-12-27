@@ -56,6 +56,10 @@ public class PlayersInteractionManager : MonoBehaviour
              "button behaves exactly as it did before the per-kind buttons existed.")]
     public Button itemInteractButton;
 
+    [Tooltip("Text size of every interaction, riding and Place button. Labels never shrink to fit; a long " +
+             "label makes its button wider instead.")]
+    public float interactLabelSize = 32f;
+
     [Header("Riding")]
     [Tooltip("Offer to ride the camels (and any other GrazingAnimal marked rideable) when the player is " +
              "close to one and facing it.")]
@@ -151,6 +155,8 @@ public class PlayersInteractionManager : MonoBehaviour
         RegisterButton(autoTravelButton, OnAutoTravelButtonClicked);
         RegisterButton(cloudTravelButton, OnCloudTravelButtonClicked);
         RegisterButton(gardenReturnButton, ReturnToGarden);
+
+        FitLabels();
 
         EnsurePlacedItemActionsUI();
         LocalizationManager.OnLocaleChanged += OnLocaleChangedRefreshLabels;
@@ -430,17 +436,6 @@ public class PlayersInteractionManager : MonoBehaviour
             {
                 LocalizedRendering.SetText(_cloudTravelTmpText, CloudZoneLabel);
                 _cloudTravelTmpText.alignment = TMPro.TextAlignmentOptions.Center;
-                _cloudTravelTmpText.enableAutoSizing = true;
-                _cloudTravelTmpText.fontSizeMin = 12f;
-                if (_cloudTravelTmpText.fontSizeMax < _cloudTravelTmpText.fontSize)
-                    _cloudTravelTmpText.fontSizeMax = _cloudTravelTmpText.fontSize;
-                CacheTextLayout(_cloudTravelTmpText.rectTransform, out _cloudTravelAdTextLayout);
-            }
-            TMPro.TMP_Text centeredTemplateText = template != null ? template.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
-            if (centeredTemplateText != null)
-            {
-                CacheTextLayout(centeredTemplateText.rectTransform, out _cloudTravelCenteredTextLayout);
-                _hasCloudTravelCenteredLayout = true;
             }
             Transform adIcon = cloudTravelButton.transform.Find("Ad Icon");
             _cloudTravelAdIcon = adIcon != null ? adIcon.gameObject : null;
@@ -451,15 +446,6 @@ public class PlayersInteractionManager : MonoBehaviour
         {
             gardenReturnButton = CopyButton(template, "Garden Return Button", "dhikr_zone.return_card_name",
                                             "Jannah Garden", step * 1.2f);
-            // Two words: shrink onto one line rather than wrap.
-            TMPro.TMP_Text label = gardenReturnButton.GetComponentInChildren<TMPro.TMP_Text>(true);
-            if (label != null)
-            {
-                label.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
-                label.fontSizeMax = Mathf.Max(label.fontSize, 12f);
-                label.fontSizeMin = 12f;
-                label.enableAutoSizing = true;
-            }
         }
         if (rideInteractButton != null) _rideButtonHome = ((RectTransform)rideInteractButton.transform).anchoredPosition;
 
@@ -492,36 +478,6 @@ public class PlayersInteractionManager : MonoBehaviour
     private LocalizedText _autoTravelLabel;
     private GameObject _autoTravelAdIcon;
     private bool _autoTravelShowsStop;
-    private struct TextRectLayout
-    {
-        public Vector2 anchorMin;
-        public Vector2 anchorMax;
-        public Vector2 pivot;
-        public Vector2 anchoredPosition;
-        public Vector2 sizeDelta;
-    }
-
-    private static void CacheTextLayout(RectTransform rt, out TextRectLayout layout)
-    {
-        layout = new TextRectLayout
-        {
-            anchorMin = rt.anchorMin,
-            anchorMax = rt.anchorMax,
-            pivot = rt.pivot,
-            anchoredPosition = rt.anchoredPosition,
-            sizeDelta = rt.sizeDelta
-        };
-    }
-
-    private static void ApplyTextLayout(RectTransform rt, in TextRectLayout layout)
-    {
-        rt.anchorMin = layout.anchorMin;
-        rt.anchorMax = layout.anchorMax;
-        rt.pivot = layout.pivot;
-        rt.anchoredPosition = layout.anchoredPosition;
-        rt.sizeDelta = layout.sizeDelta;
-    }
-
     private LocalizedText _cloudTravelLabel;
     private TMPro.TMP_Text _cloudTravelTmpText;
     private GameObject _cloudTravelAdIcon;
@@ -530,13 +486,26 @@ public class PlayersInteractionManager : MonoBehaviour
     private bool _cloudTravelLabelStale;
 
     private void OnLocaleChangedRefreshLabels() => _cloudTravelLabelStale = true;
-    private TextRectLayout _cloudTravelAdTextLayout;
-    private TextRectLayout _cloudTravelCenteredTextLayout;
-    private bool _hasCloudTravelCenteredLayout;
     private float _rideRowBaseX, _rideRowBaseY;
     private Vector2 _rideButtonHome;
     private bool _rideButtonInRow;
     private readonly System.Collections.Generic.List<Button> _rideRow = new System.Collections.Generic.List<Button>(4);
+
+    /// <summary>One text size for every button that shares this part of the screen.</summary>
+    private void FitLabels()
+    {
+        InteractButtonLabel.Fit(treasureBoxInteractButton, interactLabelSize);
+        InteractButtonLabel.Fit(orbInteractButton, interactLabelSize);
+        InteractButtonLabel.Fit(placedItemInteractButton, interactLabelSize);
+        InteractButtonLabel.Fit(itemInteractButton, interactLabelSize);
+        InteractButtonLabel.Fit(rideInteractButton, interactLabelSize);
+        InteractButtonLabel.Fit(dismountButton, interactLabelSize);
+        InteractButtonLabel.Fit(autoTravelButton, interactLabelSize);
+        InteractButtonLabel.Fit(cloudTravelButton, interactLabelSize);
+        InteractButtonLabel.Fit(gardenReturnButton, interactLabelSize);
+        if (ItemPlacementManager.Instance != null)
+            InteractButtonLabel.Fit(ItemPlacementManager.Instance.placeButton, interactLabelSize);
+    }
 
     /// <summary>
     /// Lines up whichever riding buttons are showing (Dismount, Auto Travel, Cloud Travel, Jannah Garden) side by
@@ -609,25 +578,6 @@ public class PlayersInteractionManager : MonoBehaviour
         if (_cloudTravelTmpText != null)
         {
             LocalizedRendering.SetText(_cloudTravelTmpText, onCloud ? ExitDhikrLabel : CloudZoneLabel);
-            if (onCloud)
-            {
-                if (_hasCloudTravelCenteredLayout)
-                {
-                    ApplyTextLayout(_cloudTravelTmpText.rectTransform, _cloudTravelCenteredTextLayout);
-                }
-                else
-                {
-                    RectTransform rt = _cloudTravelTmpText.rectTransform;
-                    rt.anchorMin = Vector2.zero;
-                    rt.anchorMax = Vector2.one;
-                    rt.offsetMin = new Vector2(18f, 6f);
-                    rt.offsetMax = new Vector2(-18f, -6f);
-                }
-            }
-            else
-            {
-                ApplyTextLayout(_cloudTravelTmpText.rectTransform, _cloudTravelAdTextLayout);
-            }
             _cloudTravelTmpText.alignment = TMPro.TextAlignmentOptions.Center;
         }
         if (_cloudTravelAdIcon != null) _cloudTravelAdIcon.SetActive(!onCloud);
@@ -941,6 +891,7 @@ public class PlayersInteractionManager : MonoBehaviour
         ShowOnly(gardenReturnButton, showCloudButton && onCloud ? gardenReturnButton : null);
         UpdateCloudTravelLabel(onCloud);
 
+        FitLabels(); // before the row is laid out: it goes by the buttons' widths
         LayoutRideRow();
 
         // The altitude stick stays up for as long as the player rides something that flies, unless
