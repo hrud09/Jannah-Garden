@@ -22,7 +22,7 @@ MonoBehaviour:
     displayNameKey: area.northern_meadow
     unlockedFromStart: 0
     requiredLevel: 0
-    placementLimit: 0
+    placementLimit: 30
     centroid: {x: 96.60136, y: 172.94066}
     labelAnchor: {x: 103.71094, y: 174.02344}
     squareMetres: 940.55176
@@ -32,7 +32,7 @@ MonoBehaviour:
     displayNameKey: area.blossom_rise
     unlockedFromStart: 0
     requiredLevel: 0
-    placementLimit: 0
+    placementLimit: 30
     centroid: {x: 52.205826, y: 168.958}
     labelAnchor: {x: 50.585938, y: 168.94531}
     squareMetres: 942.5354
@@ -42,7 +42,7 @@ MonoBehaviour:
     displayNameKey: area.heart_garden
     unlockedFromStart: 0
     requiredLevel: 0
-    placementLimit: 0
+    placementLimit: 30
     centroid: {x: 95.57704, y: 147.93805}
     labelAnchor: {x: 105.66406, y: 148.63281}
     squareMetres: 977.6306
@@ -52,7 +52,7 @@ MonoBehaviour:
     displayNameKey: area.gateway_lawn
     unlockedFromStart: 1
     requiredLevel: 1
-    placementLimit: 0
+    placementLimit: 30
     centroid: {x: 143.4602, y: 145.75493}
     labelAnchor: {x: 147.46094, y: 143.94531}
     squareMetres: 2239.2273
@@ -62,7 +62,7 @@ MonoBehaviour:
     displayNameKey: area.western_glade
     unlockedFromStart: 0
     requiredLevel: 0
-    placementLimit: 0
+    placementLimit: 18
     centroid: {x: 41.28898, y: 145.11472}
     labelAnchor: {x: 41.601562, y: 145.50781}
     squareMetres: 493.01147
@@ -72,7 +72,7 @@ MonoBehaviour:
     displayNameKey: area.rose_terrace
     unlockedFromStart: 0
     requiredLevel: 0
-    placementLimit: 0
+    placementLimit: 16
     centroid: {x: 59.733162, y: 134.24358}
     labelAnchor: {x: 60.351562, y: 133.00781}
     squareMetres: 455.32227
@@ -82,7 +82,7 @@ MonoBehaviour:
     displayNameKey: area.edge_thicket
     unlockedFromStart: 0
     requiredLevel: 0
-    placementLimit: 0
+    placementLimit: 12
     centroid: {x: 35.45928, y: 123.27896}
     labelAnchor: {x: 34.960938, y: 123.24219}
     squareMetres: 343.62793
@@ -92,7 +92,7 @@ MonoBehaviour:
     displayNameKey: area.southern_shore
     unlockedFromStart: 0
     requiredLevel: 0
-    placementLimit: 0
+    placementLimit: 30
     centroid: {x: 100.63814, y: 95.94511}
     labelAnchor: {x: 108.39844, y: 81.05469}
     squareMetres: 1864.624
@@ -102,7 +102,7 @@ MonoBehaviour:
     displayNameKey: area.sunset_field
     unlockedFromStart: 0
     requiredLevel: 0
-    placementLimit: 0
+    placementLimit: 30
     centroid: {x: 153.85265, y: 95.30327}
     labelAnchor: {x: 155.27344, y: 95.89844}
     squareMetres: 1749.115
@@ -112,7 +112,7 @@ MonoBehaviour:
     displayNameKey: area.lakeside_walk
     unlockedFromStart: 0
     requiredLevel: 0
-    placementLimit: 0
+    placementLimit: 16
     centroid: {x: 57.759514, y: 87.31092}
     labelAnchor: {x: 57.226562, y: 90.42969}
     squareMetres: 435.33325
@@ -122,7 +122,7 @@ MonoBehaviour:
     displayNameKey: area.great_expanse
     unlockedFromStart: 0
     requiredLevel: 0
-    placementLimit: 0
+    placementLimit: 30
     centroid: {x: 37.482037, y: 81.09114}
     labelAnchor: {x: 30.664062, y: 86.13281}
     squareMetres: 1801.7578
