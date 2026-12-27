@@ -1,0 +1,16 @@
+view,camera_height,ground_patches_estimate,ground_triangles_estimate
+00_map,90.00,25,12800
+01_air_from_south,60.00,34,17408
+02_air_from_north,60.00,58,29696
+03_public_space_to_lake,7.28,38,19456
+04_lake_to_public_space,6.62,54,27648
+05_lake_south_bank,6.66,38,19456
+06_lake_from_west,7.73,70,35840
+07_waterfall,7.06,25,12800
+08_emerald_majlis,8.12,17,8704
+09_saffron_majlis,9.49,15,7680
+10_indigo_majlis,8.31,8,4096
+11_jungle_road,7.72,53,27136
+12_east_meadow,8.86,58,29696
+13_west_garden,8.73,62,31744
+# 36 views, far 170 m: triangles avg 216,647 / max 379,386; draw calls avg 144 / max 291; of which instanced triangles avg 73,805. Scene: 947 renderers, 159 LODGroups, 5 instanced renderers, terrain layers 4.

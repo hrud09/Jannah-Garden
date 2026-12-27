@@ -1,0 +1,396 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa13f33ae341901498fd6048a545add7, type: 3}
+  m_Name: Garden Terrain Design
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::GardenTerrainDesign
+  heights:
+  - {x: 120, y: 137, z: 5.33}
+  - {x: 97, y: 160, z: 5.35}
+  - {x: 143, y: 160, z: 5.35}
+  - {x: 120, y: 183, z: 5.33}
+  - {x: 103, y: 143, z: 5.5}
+  - {x: 137, y: 143, z: 5.6}
+  - {x: 103, y: 174, z: 5.5}
+  - {x: 137, y: 174, z: 5.6}
+  - {x: 99, y: 138, z: 5.6}
+  - {x: 87, y: 133, z: 5.55}
+  - {x: 78, y: 132, z: 5.9}
+  - {x: 66, y: 120, z: 6}
+  - {x: 63, y: 104, z: 5.9}
+  - {x: 76, y: 98, z: 4.7}
+  - {x: 122, y: 127, z: 6.7}
+  - {x: 128, y: 122, z: 6.6}
+  - {x: 133, y: 111, z: 6.4}
+  - {x: 124, y: 101, z: 6}
+  - {x: 112, y: 92, z: 5.7}
+  - {x: 98, y: 89, z: 5.5}
+  - {x: 88, y: 93, z: 5.1}
+  - {x: 60, y: 134, z: 6.6}
+  - {x: 42, y: 147, z: 7}
+  - {x: 36, y: 124, z: 7}
+  - {x: 52, y: 106, z: 7}
+  - {x: 34, y: 174, z: 6.95}
+  - {x: 54, y: 163, z: 6.3}
+  - {x: 73, y: 156, z: 5.9}
+  - {x: 27, y: 144, z: 7.5}
+  - {x: 27, y: 110, z: 7.6}
+  - {x: 36, y: 86, z: 7.4}
+  - {x: 57, y: 88, z: 6.7}
+  - {x: 86, y: 166, z: 5.7}
+  - {x: 150, y: 145, z: 6.4}
+  - {x: 172, y: 145, z: 7.5}
+  - {x: 165, y: 121, z: 8.2}
+  - {x: 150, y: 120, z: 7.2}
+  - {x: 164, y: 108, z: 9.6}
+  - {x: 174, y: 100, z: 9}
+  - {x: 150, y: 92, z: 7.1}
+  - {x: 172, y: 72, z: 7.5}
+  - {x: 160, y: 168, z: 6.5}
+  - {x: 100, y: 60, z: 6.2}
+  - {x: 67, y: 48, z: 6.4}
+  - {x: 126, y: 57, z: 6.4}
+  - {x: 100, y: 42, z: 6}
+  - {x: 41, y: 40, z: 6.8}
+  - {x: 98, y: 30, z: 6.2}
+  - {x: 149, y: 48, z: 6.8}
+  - {x: 170, y: 30, z: 7.4}
+  - {x: 28, y: 26, z: 7.6}
+  - {x: 70, y: 70, z: 6.3}
+  - {x: 130, y: 80, z: 6.4}
+  heightReach: 13
+  hills:
+  - {x: 157, y: 152, z: 1.5, w: 9}
+  - {x: 145, y: 133, z: 1, w: 8}
+  - {x: 46, y: 151, z: 1.1, w: 8}
+  - {x: 36, y: 100, z: 1.3, w: 8}
+  - {x: 150, y: 80, z: 1.3, w: 10}
+  - {x: 112, y: 74, z: 1.2, w: 10}
+  - {x: 86, y: 62, z: 1.1, w: 9}
+  - {x: 52, y: 140, z: 0.8, w: 7}
+  - {x: 92, y: 151, z: 0.7, w: 8}
+  - {x: 55, y: 71, z: 1, w: 8}
+  - {x: 125, y: 38, z: 1.1, w: 8}
+  - {x: 70, y: 36, z: 1.1, w: 8}
+  pads:
+  - {x: 164, y: 108, z: 10.08, w: 3.6}
+  - {x: 52, y: 106, z: 7.14, w: 3.6}
+  - {x: 34, y: 174, z: 6.94, w: 3.6}
+  - {x: 86.3, y: 131, z: 5.55, w: 1.4}
+  - {x: 121.4, y: 126.2, z: 6.72, w: 1.6}
+  roads:
+  - name: Outer north
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 120, y: 181.5}
+    - {x: 116.6, y: 180.2}
+    - {x: 115.4, y: 175.5}
+    - {x: 111, y: 172.8}
+    - {x: 103, y: 172.3}
+    - {x: 86, y: 172.3}
+    - {x: 68, y: 171}
+  - name: Outer north-west
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 68, y: 171}
+    - {x: 56, y: 169}
+    - {x: 44, y: 167}
+    - {x: 38, y: 165}
+    - {x: 37, y: 160}
+  - name: Outer west
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 37, y: 160}
+    - {x: 30, y: 153}
+    - {x: 27, y: 144}
+    - {x: 27, y: 134}
+    - {x: 28, y: 124}
+    - {x: 34, y: 114}
+  - name: Outer south-west
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 34, y: 114}
+    - {x: 28.5, y: 103}
+    - {x: 26.5, y: 90}
+    - {x: 26.5, y: 76}
+    - {x: 28, y: 62}
+    - {x: 33, y: 50}
+    - {x: 41, y: 40}
+  - name: Outer south
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 41, y: 40}
+    - {x: 52, y: 32}
+    - {x: 72, y: 28}
+    - {x: 98, y: 30}
+    - {x: 115, y: 28}
+    - {x: 130, y: 31}
+    - {x: 141, y: 37}
+    - {x: 149, y: 48}
+  - name: Outer south-east
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 149, y: 48}
+    - {x: 161, y: 60}
+    - {x: 168, y: 76}
+    - {x: 173, y: 92}
+    - {x: 173, y: 106}
+    - {x: 165, y: 120}
+  - name: Outer north-east
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 165, y: 120}
+    - {x: 171, y: 134}
+    - {x: 171.5, y: 150}
+    - {x: 167, y: 163}
+    - {x: 157, y: 170.5}
+    - {x: 143, y: 172.5}
+    - {x: 130, y: 172.5}
+    - {x: 124.8, y: 175.5}
+    - {x: 123.6, y: 180}
+    - {x: 120, y: 181.5}
+  - name: Public Space west
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 37, y: 160}
+    - {x: 48, y: 156.5}
+    - {x: 60, y: 155.5}
+    - {x: 73, y: 156}
+    - {x: 85, y: 159.5}
+    - {x: 94, y: 160}
+    - {x: 101.5, y: 160}
+  - name: Blossom Rise
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 68, y: 171}
+    - {x: 75, y: 165}
+    - {x: 73, y: 156}
+  - name: Heart Garden
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 73, y: 156}
+    - {x: 71.5, y: 145}
+    - {x: 72.5, y: 137}
+    - {x: 78, y: 132}
+  - name: Rose Terrace
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 73, y: 156}
+    - {x: 63, y: 147}
+    - {x: 52, y: 138.5}
+    - {x: 43, y: 134}
+  - name: Western Glade
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 27, y: 134}
+    - {x: 43, y: 134}
+  - name: Emerald walk
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 43, y: 134}
+    - {x: 48, y: 127}
+    - {x: 54, y: 120}
+    - {x: 58.5, y: 112}
+    - {x: 63, y: 104}
+  - name: Edge Thicket
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 34, y: 114}
+    - {x: 44, y: 115}
+    - {x: 54, y: 120}
+    - {x: 66, y: 125}
+    - {x: 78, y: 132}
+  - name: Jungle west
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 63, y: 104}
+    - {x: 53, y: 97}
+    - {x: 48, y: 87}
+    - {x: 46, y: 79}
+    - {x: 53, y: 70}
+    - {x: 57, y: 57}
+    - {x: 67, y: 48}
+  - name: Jungle east
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 133, y: 111}
+    - {x: 129, y: 98}
+    - {x: 128.5, y: 90}
+    - {x: 134.5, y: 78}
+    - {x: 131, y: 65}
+    - {x: 126, y: 57}
+  - name: Jungle middle
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 126, y: 57}
+    - {x: 113, y: 49}
+    - {x: 100, y: 42}
+    - {x: 84, y: 43}
+    - {x: 67, y: 48}
+  - name: Jungle south-west
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 67, y: 48}
+    - {x: 53, y: 41}
+    - {x: 41, y: 40}
+  - name: Jungle south
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 98, y: 30}
+    - {x: 98.5, y: 36}
+    - {x: 100, y: 42}
+  - name: Jungle south-east
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 126, y: 57}
+    - {x: 137, y: 56}
+    - {x: 149, y: 48}
+  - name: Sunset Field
+    surface: 0
+    width: 3
+    dividesAreas: 1
+    points:
+    - {x: 133, y: 111}
+    - {x: 143, y: 114.5}
+    - {x: 153, y: 121}
+    - {x: 165, y: 120}
+  - name: Lake ring north
+    surface: 0
+    width: 4
+    dividesAreas: 1
+    points:
+    - {x: 78, y: 132}
+    - {x: 87, y: 137.5}
+    - {x: 99, y: 138}
+    - {x: 112, y: 133.5}
+    - {x: 125, y: 127}
+    - {x: 131, y: 119}
+    - {x: 133, y: 111}
+  - name: Lake ring west
+    surface: 0
+    width: 4
+    dividesAreas: 1
+    points:
+    - {x: 78, y: 132}
+    - {x: 68.5, y: 124}
+    - {x: 63.5, y: 114}
+    - {x: 63, y: 104}
+  - name: Lake crossing
+    surface: 1
+    width: 3.5
+    dividesAreas: 0
+    points:
+    - {x: 63, y: 104}
+    - {x: 70, y: 99}
+    - {x: 78, y: 97.6}
+    - {x: 88, y: 92.5}
+    - {x: 100, y: 89.5}
+    - {x: 113, y: 93}
+    - {x: 124, y: 101.5}
+    - {x: 133, y: 111}
+  - name: Promenade
+    surface: 1
+    width: 5
+    dividesAreas: 1
+    points:
+    - {x: 119.8, y: 141.5}
+    - {x: 119.6, y: 138.5}
+    - {x: 117, y: 135.5}
+    - {x: 112, y: 133.5}
+  - name: Public Space east
+    surface: 1
+    width: 2.5
+    dividesAreas: 0
+    points:
+    - {x: 138, y: 160}
+    - {x: 145, y: 160.5}
+    - {x: 152, y: 164.5}
+    - {x: 157, y: 170.5}
+  - name: West stairs landing
+    surface: 1
+    width: 2.6
+    dividesAreas: 0
+    points:
+    - {x: 87.5, y: 137.5}
+    - {x: 86.6, y: 133.5}
+    - {x: 86.4, y: 130}
+  - name: East stairs landing
+    surface: 1
+    width: 3
+    dividesAreas: 0
+    points:
+    - {x: 125.5, y: 126.6}
+    - {x: 122.8, y: 127.4}
+    - {x: 120.8, y: 125.4}
+  - name: Emerald majlis
+    surface: 0
+    width: 2
+    dividesAreas: 1
+    points:
+    - {x: 58.5, y: 112}
+    - {x: 55.8, y: 109.5}
+  - name: Saffron majlis
+    surface: 0
+    width: 2
+    dividesAreas: 1
+    points:
+    - {x: 173.4, y: 102}
+    - {x: 170, y: 106}
+    - {x: 167.4, y: 108}
+  - name: Indigo majlis
+    surface: 0
+    width: 2
+    dividesAreas: 1
+    points:
+    - {x: 40, y: 166}
+    - {x: 37.2, y: 170.6}
+  noiseHeight: 0.22
+  rimHeight: 5.5
