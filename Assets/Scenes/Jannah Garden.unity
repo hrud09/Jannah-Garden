@@ -23660,7 +23660,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NoorCoinManager
   startingBalance: 5000
-  isDebug: 1
+  isDebug: 0
   debugNoorCoinsAmount: 500
 --- !u!4 &350008107
 Transform:
@@ -27007,7 +27007,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 393709094295da94ca693b3a3b889a22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AdServiceBootstrap
-  enableAdTestMode: 1
+  enableAdTestMode: 0
   grantRewardWhenAdUnavailable: 1
   maxBypassGrantsPerDay: 3
 --- !u!114 &408723310
@@ -149787,7 +149787,7 @@ MonoBehaviour:
   outerGardenButton: {fileID: 1482545343}
   cancelButton: {fileID: 0}
   outerGardenSceneName: Outer Garden
-  isDebugMode: 1
+  isDebugMode: 0
 --- !u!4 &1841064312
 Transform:
   m_ObjectHideFlags: 0

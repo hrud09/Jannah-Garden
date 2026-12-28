@@ -1829,6 +1829,18 @@
             "value": "আপনি এনেছেন"
         },
         {
+            "key": "fellowship.relation_invited_by",
+            "value": "{0} এনেছেন"
+        },
+        {
+            "key": "fellowship.relation_steps_before",
+            "value": "আপনার {0} ধাপ আগে"
+        },
+        {
+            "key": "fellowship.relation_steps_after",
+            "value": "আপনার {0} ধাপ পরে"
+        },
+        {
             "key": "fellowship.unnamed_fellow",
             "value": "একজন সঙ্গী"
         },

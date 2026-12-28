@@ -5,19 +5,14 @@ using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Networking;
+using UnityEngine.UI;
 
 /// <summary>
 /// View for a single fellow's floating profile card in the garden.
 ///
-/// Everything on the card lives in world space: the visuals are SpriteRenderers and the labels are
-/// 3D TextMeshPro. Attach to the "Fellow Profile" root and wire the references to the children:
-///   Fellow Profile            → this component
-///   ├── Name Text             → nameText
-///   ├── Member Since Text     → memberSinceText
-///   ├── Noor Coin Icon        → noorCoinIcon
-///   ├── Noor Coin Count Text  → noorCoinCountText
-///   └── Profile Picture BG    → profilePictureBG
-///       └── Circle            → profilePicture
+/// The whole card is one world-space Canvas under the "Fellow Profile" root, built from UI kit sprites:
+/// a panel, a round avatar on its top edge, and a ribbon on its bottom edge saying how this fellow is
+/// connected to the player - gold for people before the player in the chain, jade for people after.
 ///
 /// The card is populated purely through <see cref="Bind"/>, so the data source can be swapped
 /// (dummy JSON today, backend/Flutter later) without touching the prefab.
@@ -27,18 +22,29 @@ public class FellowProfileObject : MonoBehaviour
     [Header("Profile References")]
     public TMP_Text nameText;
     public TMP_Text memberSinceText;
-    public SpriteRenderer noorCoinIcon;
     public TMP_Text noorCoinCountText;
-    public SpriteRenderer profilePictureBG;
 
-    [Tooltip("The 'Circle' child under Profile Picture BG that displays the avatar.")]
-    public SpriteRenderer profilePicture;
+    [Tooltip("Displays the avatar. Cropped to fill its parent, which masks it to a circle.")]
+    public Image profilePicture;
 
-    [Tooltip("Optional. A small label saying how this fellow is connected to the player - \"Invited you\" for the person who brought them into the app, \"You invited\" for their own direct referrals. Leave unassigned to show no relation at all; the card then looks exactly as it did before.")]
+    [Tooltip("The fellow's initials, shown until an avatar is available.")]
+    public TMP_Text initialsText;
+
+    [Tooltip("Font for Latin text on the card. Other scripts use the font registry.")]
+    public TMP_FontAsset latinFont;
+
+    [Header("Relation Ribbon")]
+    public Image ribbon;
+    public Sprite uplineRibbon;
+    public Sprite downlineRibbon;
+    public Color uplineTextColor = new Color(0.23f, 0.15f, 0.05f);
+    public Color downlineTextColor = new Color(0.98f, 0.965f, 0.933f);
+
+    [Tooltip("The ribbon's label, e.g. \"Invited you\", \"You invited\", \"Invited by Fatima Zahra\".")]
     public TMP_Text relationText;
 
     [Header("Fallbacks")]
-    [Tooltip("Shown when a fellow has no avatar, or the sprite path fails to resolve.")]
+    [Tooltip("Shown when a fellow has neither an avatar nor a name to take initials from.")]
     public Sprite defaultProfilePicture;
 
     [Tooltip("Shown in place of the join date when a profile's memberSince is missing or malformed.")]
@@ -58,6 +64,9 @@ public class FellowProfileObject : MonoBehaviour
     [HideInInspector] public Transform spawnPoint;
 
     private Camera cachedCamera;
+    private string inviterName;
+    private Coroutine avatarRoutine;
+    private string downloadingUrl;
 
     /// <summary>
     /// Downloaded avatars, shared across every card. Two fellows with the same avatar URL — and the same
@@ -79,17 +88,34 @@ public class FellowProfileObject : MonoBehaviour
     /// </summary>
     private const int MaxCachedAvatars = 32;
 
+    private const int MaxInviterNameLength = 22;
+
     private void Awake()
     {
         if (billboardRoot == null) billboardRoot = transform;
     }
 
+    private void OnEnable() => LocalizationManager.OnLocaleChanged += Refresh;
+
+    private void OnDisable()
+    {
+        LocalizationManager.OnLocaleChanged -= Refresh;
+        StopAvatarDownload();
+    }
+
+    private void Refresh()
+    {
+        if (Data != null) Bind(Data, inviterName);
+    }
+
     /// <summary>
     /// Populates the card from a profile. Safe to call repeatedly (e.g. on a pooled object).
     /// </summary>
-    public void Bind(FellowProfileData data)
+    /// <param name="invitedByName">Name of the person who invited this fellow, when known.</param>
+    public void Bind(FellowProfileData data, string invitedByName = null)
     {
         Data = data;
+        inviterName = invitedByName;
 
         if (data == null)
         {
@@ -97,12 +123,10 @@ public class FellowProfileObject : MonoBehaviour
             return;
         }
 
-        // Both labels go through WorldTextLocalizer rather than LocalizedRendering: this card is a
-        // canvas-less world-space object, and LocalizedRendering's Bengali path swaps in a Graphic that
-        // only draws under a Canvas — the label would disappear instead of shaping. A fellow's name is
-        // also user data, so its font follows the name's own script, not the UI language.
-        WorldTextLocalizer.SetText(nameText, data.DisplayName);
-        WorldTextLocalizer.SetText(memberSinceText, FormatMemberSince(data));
+        // Through WorldTextLocalizer, not LocalizedRendering: a fellow's name is user data, so its font
+        // follows the name's own script, not the UI language.
+        WorldTextLocalizer.SetText(nameText, data.DisplayName, latinFont);
+        WorldTextLocalizer.SetText(memberSinceText, FormatMemberSince(data), latinFont);
 
         if (noorCoinCountText != null)
             noorCoinCountText.text = data.noorCoins.ToString("N0", CultureInfo.InvariantCulture);
@@ -112,76 +136,185 @@ public class FellowProfileObject : MonoBehaviour
         ApplyProfilePicture(data.profileImagePath);
     }
 
-    /// <summary>
-    /// Writes the "how do I know this person" line, if the prefab has a label for it.
-    ///
-    /// Only the two adjacent links get a label. Further up or down the chain the honest answer is
-    /// "a friend of a friend of a friend", which is noise on a card this small, so those stay blank and
-    /// the label is hidden entirely rather than left as an empty gap.
-    /// </summary>
+    /// <summary>Colours the ribbon by direction and writes how this fellow is connected to the player.</summary>
     private void ApplyRelationLabel(FellowProfileData data)
     {
+        string label = RelationLabel(data);
+        bool show = !string.IsNullOrEmpty(label);
+
+        if (ribbon != null)
+        {
+            ribbon.gameObject.SetActive(show);
+            ribbon.sprite = data.IsUpline ? uplineRibbon : downlineRibbon;
+        }
+
         if (relationText == null) return;
 
-        LocalizationManager loc = LocalizationManager.Instance;
-        string label = string.Empty;
-
-        if (data.IsDirectInviter)
-            label = loc != null ? loc.GetOrDefault("fellowship.relation_inviter", "Invited you") : "Invited you";
-        else if (!data.IsUpline && (data.isDirect || data.level == 1))
-            label = loc != null ? loc.GetOrDefault("fellowship.relation_invited", "You invited") : "You invited";
-
-        bool show = !string.IsNullOrEmpty(label);
         relationText.gameObject.SetActive(show);
+        if (!show) return;
 
-        if (show) WorldTextLocalizer.SetText(relationText, label);
+        relationText.color = data.IsUpline ? uplineTextColor : downlineTextColor;
+        WorldTextLocalizer.SetText(relationText, label, latinFont);
+    }
+
+    /// <summary>Empty when the app sent no level, because then the connection is not known.</summary>
+    private string RelationLabel(FellowProfileData data)
+    {
+        if (data.IsDirectInviter) return Tr("fellowship.relation_inviter", "Invited you");
+        if (!data.IsUpline && (data.isDirect || data.level == 1)) return Tr("fellowship.relation_invited", "You invited");
+        if (data.level <= 0) return string.Empty;
+
+        if (data.IsUpline)
+            return string.Format(Tr("fellowship.relation_steps_before", "{0} steps before you"), data.level);
+
+        if (!string.IsNullOrWhiteSpace(inviterName) && CanMixIntoLabel(inviterName))
+            return string.Format(Tr("fellowship.relation_invited_by", "Invited by {0}"), inviterName);
+
+        return string.Format(Tr("fellowship.relation_steps_after", "{0} steps after you"), data.level);
+    }
+
+    /// <summary>
+    /// Whether a name can sit inside the ribbon's sentence. Not when it is too long to stay readable
+    /// there, and not when it is Arabic script in a left-to-right sentence or Bengali in a right-to-left
+    /// one: each label is laid out in a single direction, which scrambles those. The step count is shown
+    /// instead.
+    /// </summary>
+    private static bool CanMixIntoLabel(string personName)
+    {
+        if (personName.Length > MaxInviterNameLength) return false;
+
+        LocalizationManager loc = LocalizationManager.Instance;
+        bool rightToLeft = loc != null && loc.IsRightToLeft;
+        AppLocale unreadable = rightToLeft ? AppLocale.bn : AppLocale.ar;
+        return WorldTextLocalizer.DetectScript(personName) != unreadable;
+    }
+
+    private static string Tr(string key, string english)
+    {
+        LocalizationManager loc = LocalizationManager.Instance;
+        return loc != null ? loc.GetOrDefault(key, english) : english;
     }
 
     /// <summary>
     /// Avatars arrive one of two ways: a Resources path (dummy/local data) or an http(s) URL (real user
-    /// avatars from Flutter). Remote ones show the default while they download.
+    /// avatars from Flutter). The initials show while one downloads, and stay if there is none.
     /// </summary>
     private void ApplyProfilePicture(string path)
     {
+        StopAvatarDownload();
+        ShowInitials();
+
+        if (string.IsNullOrEmpty(path)) return;
+
+        if (!IsRemote(path))
+        {
+            Sprite local = ResolveProfileSprite(path);
+            if (local != null) ShowPicture(local);
+            return;
+        }
+
+        if (remoteAvatarCache.TryGetValue(path, out Sprite cached) && cached != null)
+        {
+            ShowPicture(cached);
+            return;
+        }
+
+        // StartCoroutine throws on an inactive object — a pooled card bound before it is re-enabled.
+        if (isActiveAndEnabled) avatarRoutine = StartCoroutine(DownloadAvatar(path));
+        else Debug.LogWarning($"[FellowProfileObject] '{name}' is inactive; skipping avatar download.", this);
+    }
+
+    private void ShowInitials()
+    {
+        string initials = InitialsOf(Data.userName);
+        bool hasInitials = initials.Length > 0;
+
+        if (initialsText != null)
+        {
+            initialsText.gameObject.SetActive(hasInitials);
+            if (hasInitials) WorldTextLocalizer.SetText(initialsText, initials, latinFont);
+        }
+
         if (profilePicture == null) return;
+        PhotoFrame.SetActive(!hasInitials && defaultProfilePicture != null);
+        if (!hasInitials && defaultProfilePicture != null) FillWith(defaultProfilePicture);
+    }
 
-        if (string.IsNullOrEmpty(path))
+    /// <summary>The picture's circular mask, switched off with it so cards showing initials do not pay for it.</summary>
+    private GameObject PhotoFrame => profilePicture.transform.parent.gameObject;
+
+    private void ShowPicture(Sprite sprite)
+    {
+        if (profilePicture == null) return;
+        if (initialsText != null) initialsText.gameObject.SetActive(false);
+        PhotoFrame.SetActive(true);
+        FillWith(sprite);
+    }
+
+    /// <summary>Sizes the picture to cover its round frame, so a photo that is not square is cropped, not squashed.</summary>
+    private void FillWith(Sprite sprite)
+    {
+        profilePicture.sprite = sprite;
+        Vector2 frame = ((RectTransform)profilePicture.transform.parent).rect.size;
+        Vector2 size = sprite.rect.size;
+        profilePicture.rectTransform.sizeDelta = size * Mathf.Max(frame.x / size.x, frame.y / size.y);
+    }
+
+    /// <summary>
+    /// First letters of the first and last name. Only the first letter for Bengali and Arabic, where
+    /// separate letters side by side would join or read as a word.
+    /// </summary>
+    public static string InitialsOf(string personName)
+    {
+        if (string.IsNullOrWhiteSpace(personName)) return string.Empty;
+
+        string first = null, last = null;
+        foreach (string word in personName.Split((char[])null, StringSplitOptions.RemoveEmptyEntries))
         {
-            profilePicture.sprite = defaultProfilePicture;
-            return;
+            int i = 0;
+            while (i < word.Length && !char.IsLetter(word, i)) i++;
+            if (i >= word.Length) continue;
+
+            string letter = char.IsSurrogatePair(word, i) ? word.Substring(i, 2) : word.Substring(i, 1);
+            if (first == null) first = letter;
+            else last = letter;
         }
 
-        if (IsRemote(path))
-        {
-            if (remoteAvatarCache.TryGetValue(path, out Sprite cached) && cached != null)
-            {
-                profilePicture.sprite = cached;
-                return;
-            }
-
-            profilePicture.sprite = defaultProfilePicture;
-
-            // Someone else is already fetching these bytes; their completion fills the cache and this
-            // card picks the sprite up on its next bind. Not worth a second request for one frame.
-            if (avatarDownloadsInFlight.Contains(path)) return;
-
-            // StartCoroutine throws on an inactive object — a pooled card bound before it is re-enabled.
-            if (isActiveAndEnabled) StartCoroutine(DownloadAvatar(path));
-            else Debug.LogWarning($"[FellowProfileObject] '{name}' is inactive; skipping avatar download.", this);
-
-            return;
-        }
-
-        profilePicture.sprite = ResolveProfileSprite(path);
+        if (first == null) return string.Empty;
+        if (last == null || WorldTextLocalizer.DetectScript(personName) != AppLocale.en) return first.ToUpperInvariant();
+        return (first + last).ToUpperInvariant();
     }
 
     private static bool IsRemote(string path) =>
         path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
         path.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// A card can be despawned or rebound mid-download. Its URL has to be released then, or every later
+    /// card with that avatar would wait for a download that no longer exists.
+    /// </summary>
+    private void StopAvatarDownload()
+    {
+        if (avatarRoutine != null) StopCoroutine(avatarRoutine);
+        avatarRoutine = null;
+
+        if (downloadingUrl != null) avatarDownloadsInFlight.Remove(downloadingUrl);
+        downloadingUrl = null;
+    }
+
     private IEnumerator DownloadAvatar(string url)
     {
+        // Another card may already be fetching the same bytes; use its result instead of asking twice.
+        while (avatarDownloadsInFlight.Contains(url)) yield return null;
+
+        if (remoteAvatarCache.TryGetValue(url, out Sprite ready) && ready != null)
+        {
+            ShowPicture(ready);
+            yield break;
+        }
+
         avatarDownloadsInFlight.Add(url);
+        downloadingUrl = url;
 
         Texture2D texture;
 
@@ -192,6 +325,7 @@ public class FellowProfileObject : MonoBehaviour
             yield return request.SendWebRequest();
 
             avatarDownloadsInFlight.Remove(url);
+            downloadingUrl = null;
 
             if (request.result != UnityWebRequest.Result.Success)
             {
@@ -224,7 +358,7 @@ public class FellowProfileObject : MonoBehaviour
         // The card may have been rebound to a different fellow (or pooled away) mid-download.
         if (profilePicture != null && Data != null && Data.profileImagePath == url)
         {
-            profilePicture.sprite = sprite;
+            ShowPicture(sprite);
         }
     }
 
@@ -287,23 +421,12 @@ public class FellowProfileObject : MonoBehaviour
         return loc != null ? loc.Get("fellowship.member_since_format", month) : $"Member since {month}";
     }
 
-    /// <summary>
-    /// Loads the avatar from Resources, falling back to <see cref="defaultProfilePicture"/> when the
-    /// path is empty or does not resolve. Resources.Load caches internally, so repeated calls are cheap.
-    /// </summary>
+    /// <summary>Loads the avatar from Resources. Null when the path does not resolve.</summary>
     private Sprite ResolveProfileSprite(string path)
     {
-        if (string.IsNullOrEmpty(path))
-            return defaultProfilePicture;
-
         Sprite loaded = Resources.Load<Sprite>(path);
         if (loaded == null)
-        {
-            Debug.LogWarning(
-                $"[FellowProfileObject] No sprite at Resources path '{path}' for '{Data?.userName}'. Using the default avatar.",
-                this);
-            return defaultProfilePicture;
-        }
+            Debug.LogWarning($"[FellowProfileObject] No sprite at Resources path '{path}' for '{Data?.userName}'.", this);
 
         return loaded;
     }

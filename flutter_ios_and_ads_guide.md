@@ -154,8 +154,8 @@ Unity's dependency manager writes LevelPlay's pods into `ios/unityLibrary/Podfil
 your `ios/Podfile` by hand:
 
 ```ruby
-pod 'IronSourceSDK',             '9.6.1.0'
-pod 'IronSourceUnityAdsAdapter', '5.12.0.0'
+pod 'IronSourceSDK',             '9.8.0.0'
+pod 'IronSourceUnityAdsAdapter', '5.14.0.0'
 pod 'IronSourceInMobiAdapter',   '5.10.0.0'
 ```
 

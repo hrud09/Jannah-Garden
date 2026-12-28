@@ -1829,6 +1829,18 @@
             "value": "دعوته"
         },
         {
+            "key": "fellowship.relation_invited_by",
+            "value": "بدعوة من {0}"
+        },
+        {
+            "key": "fellowship.relation_steps_before",
+            "value": "الخطوة {0} قبلك"
+        },
+        {
+            "key": "fellowship.relation_steps_after",
+            "value": "الخطوة {0} بعدك"
+        },
+        {
             "key": "fellowship.unnamed_fellow",
             "value": "رفيق"
         },

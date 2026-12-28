@@ -23,7 +23,9 @@ public static class WorldTextLocalizer
     /// Sets <paramref name="label"/>'s text, picking the font and the shaping path from whichever
     /// script the string is written in. Safe on a null label.
     /// </summary>
-    public static void SetText(TMP_Text label, string text)
+    /// <param name="latinFont">UI font for Latin text. Used only when it has every character of the
+    /// string; otherwise the registry's wider-coverage Latin font is.</param>
+    public static void SetText(TMP_Text label, string text, TMP_FontAsset latinFont = null)
     {
         if (label == null) return;
 
@@ -34,7 +36,9 @@ public static class WorldTextLocalizer
         // LocalizedRendering only assigns a font on its Bengali path (the shaped child's atlas); on the
         // Arabic/Latin path it leaves the label's own font alone, so set it here from the detected
         // script rather than letting a card keep whichever face it last rendered.
-        TMP_FontAsset font = HarfBuzzFontRegistry.GetFontAsset(script);
+        TMP_FontAsset font = script == AppLocale.en && latinFont != null && latinFont.HasCharacters(text)
+            ? latinFont
+            : HarfBuzzFontRegistry.GetFontAsset(script);
         if (font != null && label.font != font) label.font = font;
 
         if (script == AppLocale.bn) ResolveAutoSize(label, text);

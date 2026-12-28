@@ -44,6 +44,12 @@ public class FellowProfileData
     /// </summary>
     public string relation;
 
+    /// <summary>
+    /// User id of the person who invited this fellow. <see cref="level"/> only says how many steps away
+    /// they are; this says through whom, which is what links one card to another. Empty when not sent.
+    /// </summary>
+    public string invitedById;
+
     /// <summary>True when the player invited this fellow themselves. Mirrors <c>level == 1</c> downline.</summary>
     public bool isDirect;
 

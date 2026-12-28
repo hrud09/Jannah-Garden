@@ -30,10 +30,10 @@ public class FellowshipVisualizationManager : MonoBehaviour
 
     [Header("Settings")]
     [Tooltip("Upper bound on profiles shown at once. The real count is also limited by the number of spawn points and available profiles.")]
-    public int maxProfiles = 8;
+    public int maxProfiles = 20;
 
-    [Tooltip("Scatter the chosen profiles across random spawn points. Turn off to fill the points in order (useful for debugging layout). This no longer affects WHICH fellows are chosen - see 'Rank By Closeness'.")]
-    public bool randomize = true;
+    [Tooltip("Scatter the chosen profiles across random spawn points. Leave OFF to fill the points in hierarchy order, which places the chain outward from the player: closest fellows on the first points. This does not affect WHICH fellows are chosen - see 'Rank By Closeness'.")]
+    public bool randomize = false;
 
     [Tooltip("Choose which fellows to show by how close they are to the player: the person who invited them first, then the people they invited personally, then the deeper chain. Turn off to take them in the order Flutter sent.")]
     public bool rankByCloseness = true;
@@ -228,7 +228,9 @@ public class FellowshipVisualizationManager : MonoBehaviour
         foreach (FellowProfileData f in fellows)
         {
             if (f == null) continue;
-            sb.Append(f.userId).Append('|').Append(f.noorCoins).Append('|').Append(f.userName).Append(';');
+            sb.Append(f.userId).Append('|').Append(f.noorCoins).Append('|').Append(f.userName)
+              .Append('|').Append(f.relation).Append('|').Append(f.level).Append('|').Append(f.isDirect)
+              .Append('|').Append(f.invitedById).Append(';');
         }
 
         return sb.ToString();
@@ -318,18 +320,16 @@ public class FellowshipVisualizationManager : MonoBehaviour
 
         if (fellows == null || fellows.Count == 0) return;
 
-        // Copy so sorting never reorders the caller's list.
-        List<FellowProfileData> pool = new List<FellowProfileData>(fellows);
-        pool.RemoveAll(f => f == null);
+        // Points are filled in hierarchy order, and ClearFellows hands them back out of order.
+        RegisterSpawnPoints();
 
-        // Which fellows are worth one of the handful of spawn points is a real decision: a player with
-        // 500 referrals only ever sees maxProfiles of them, and the ones they actually recognise are the
-        // people they invited themselves. Picking at random used to bury those under level-9 strangers.
-        if (rankByCloseness) pool.Sort(CompareByCloseness);
+        // A player with 500 referrals only ever sees maxProfiles of them, so which ones is a real
+        // decision: the chain is followed outward from the player and cut at the limit.
+        List<FellowProfileData> pool = rankByCloseness
+            ? FellowshipChain.Select(fellows, int.MaxValue)
+            : FellowshipChain.Distinct(fellows);
 
-        // Ranking already puts the inviter first, so this only bites when ranking is off or when an app
-        // build sends no levels at all — exactly the cases where the one card the player is guaranteed
-        // to recognise would otherwise be the one that falls off the end.
+        // Ranking already puts the inviter first, so this only bites when ranking is off.
         if (alwaysShowInviter) MoveInviterToFront(pool);
 
         int count = Mathf.Min(maxProfiles, pool.Count, availableSpawnPoints.Count);
@@ -344,11 +344,19 @@ public class FellowshipVisualizationManager : MonoBehaviour
 
         for (int i = 0; i < count; i++)
         {
-            SpawnFellow(pool[i]);
+            SpawnFellow(pool[i], InviterNameOf(pool[i], pool));
         }
     }
 
-    private void SpawnFellow(FellowProfileData data)
+    /// <summary>Name of whoever invited <paramref name="fellow"/>, or null when they are not in the roster.</summary>
+    private static string InviterNameOf(FellowProfileData fellow, List<FellowProfileData> roster)
+    {
+        if (string.IsNullOrEmpty(fellow.invitedById)) return null;
+        FellowProfileData inviter = roster.Find(f => f.userId == fellow.invitedById);
+        return inviter == null || string.IsNullOrWhiteSpace(inviter.userName) ? null : inviter.DisplayName;
+    }
+
+    private void SpawnFellow(FellowProfileData data, string inviterName)
     {
         if (availableSpawnPoints.Count == 0) return;
 
@@ -372,7 +380,7 @@ public class FellowshipVisualizationManager : MonoBehaviour
         }
 
         profile.spawnPoint = spawnPoint;
-        profile.Bind(data);
+        profile.Bind(data, inviterName);
 
         activeProfiles.Add(profile);
     }
@@ -392,33 +400,6 @@ public class FellowshipVisualizationManager : MonoBehaviour
         }
 
         activeProfiles.Clear();
-    }
-
-    /// <summary>
-    /// Closest link in the chain first, and at equal distance the person who invited the player before
-    /// the people they invited. Fellows from an app build that sends no level default to level 0, which
-    /// sorts last — so an old app degrades to "richest first" rather than to a crash or an empty garden.
-    /// </summary>
-    private static int CompareByCloseness(FellowProfileData a, FellowProfileData b)
-    {
-        int rankA = Rank(a);
-        int rankB = Rank(b);
-        if (rankA != rankB) return rankA.CompareTo(rankB);
-
-        return b.noorCoins.CompareTo(a.noorCoins);
-    }
-
-    /// <summary>
-    /// Lower sorts first. Distance along the chain is doubled so that upline and downline can interleave
-    /// at each step with the upline ahead: inviter = 1, direct referral = 2, inviter's inviter = 3,
-    /// second-level referral = 4, and so on. An unknown level sorts last.
-    /// </summary>
-    private static int Rank(FellowProfileData f)
-    {
-        int depth = f.isDirect ? 1 : f.level;
-        if (depth <= 0) return int.MaxValue;
-
-        return depth * 2 - (f.IsUpline ? 1 : 0);
     }
 
     /// <summary>

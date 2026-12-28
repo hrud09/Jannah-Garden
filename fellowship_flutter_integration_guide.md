@@ -19,6 +19,9 @@ There are **6 tasks**. Do them in order — task 1 is the big one.
 | **5** | On failure, send an empty list instead of sending nothing | `unity_game_screen.dart` | ~8 lines |
 | **6** | Fix the dead Exit button (`EXIT` → `REQUEST_EXIT_GAME`) | `unity_bridge.dart` | 2 lines |
 
+**Added 2026-12-28:** the garden now shows up to **20** cards (it was 8), and each fellow needs one more
+field, `invitedById`. See *Task 2b*.
+
 Everything degrades safely. If you ship only task 2, nothing breaks — you just don't get task 1's benefit.
 
 ---
@@ -65,7 +68,7 @@ in `functions/index.js`, just before the `return`:
 // ── upline: the people ABOVE the target in the chain ─────────────────────
 // uplineUids is already ordered nearest-first, so this is a plain getAll of
 // a handful of documents - no query, no index, effectively free.
-// Capped at 5: the game shows ~8 cards, and nobody feels connected to the
+// Capped at 5: the game shows at most 20 cards, and nobody feels connected to the
 // person who invited the person who invited the person who invited them.
 const MAX_UPLINE_SHOWN = 5;
 
@@ -148,7 +151,7 @@ final fellows = <Fellow>[
 - The inviter's card is shown **first**, and is **guaranteed a spot** — it can never be pushed off
   the end by the player's own 500 referrals.
 - Order becomes: *your inviter → people you invited → your inviter's inviter → ...*
-- If the card prefab is given an optional label, the inviter's card reads **"Invited you"** and your
+- The ribbon on the card says how the person is connected: the inviter's card reads **"Invited you"** and your
   direct referrals read **"You invited"**. Translations are already in for en/bn/ar/ur.
 
 ---
@@ -156,7 +159,7 @@ final fellows = <Fellow>[
 ## Task 2 — Send the chain info per fellow
 
 Right now `getReferralNetwork` returns `level`, `isDirect` and `referralCount`, and the Dart mapper
-throws them away. Unity needs them to decide which 8 of up to 500 fellows to show.
+throws them away. Unity needs them to decide which 20 of up to 500 fellows to show.
 
 Replace the `Fellow` class in `lib/features/game/unity_bridge.dart`:
 
@@ -238,6 +241,30 @@ class Fellow {
    `"true"` as strings are read as 0 and false.
 3. `relation` must be exactly `"upline"` or `"downline"` (lower case preferred; Unity compares
    case-insensitively). Anything else is treated as downline.
+
+### Task 2b — `invitedById`: who invited this person
+
+`level` says how many steps away someone is, but not *through whom*. Without it Unity cannot tell which
+of your friends brought a level-2 fellow in. With it the card's ribbon reads "Invited by Fatima Zahra";
+without it, "2 steps after you".
+
+It is the first entry of that person's own `uplineUids`. On the server, add this to **both** the `upline`
+and the `members` objects that `getReferralNetwork` returns (`u` is that person's user document):
+
+```js
+invitedById: Array.isArray(u.uplineUids) && u.uplineUids.length > 0 ? u.uplineUids[0] : "",
+```
+
+In Dart, add `final String invitedById;` to `Fellow` (constructor default `''`), then:
+
+```dart
+invitedById: (m['invitedById'] ?? '').toString(),   // in fromNetworkMember
+'invitedById': invitedById,                         // in toUnityJson
+```
+
+For people the player invited, this is the player's own uid. Empty is fine for someone who joined without
+a code. If you use `directOnly: true`, levels 2 and deeper below the player are not returned, so the
+garden can only show the first step of the downline. Use the full chain (`{}`) to fill 20 cards.
 
 ---
 
@@ -441,12 +468,12 @@ Each card shows exactly four things: **name**, **"Member since ..."**, **Noor Co
 Two of them silently break if the `users` document is incomplete.
 
 **`photoUrl` → the avatar**
-- Must be `http://` or `https://`. Unity downloads it with **no auth headers** — a Firebase Storage
+- Must be `https://` (plain `http://` is blocked by the game's settings). Unity downloads it with **no auth headers** — a Firebase Storage
   URL with `?alt=media&token=...` works; a signed/expiring URL or anything needing a bearer token
   does not.
 - Never Base64.
 - **Please check it is actually written to `users/{uid}`.** The server reads the document, not
-  Firebase Auth. If it only lives in Auth, every card shows the default avatar.
+  Firebase Auth. If it only lives in Auth, every card shows initials instead of a photo.
 - Prefer a small image. Google photo URLs: append `=s128-c`. Storage: keep a thumbnail.
 
 **`createdAt` → "Member since Mar 2024"**
@@ -485,7 +512,7 @@ avatar, a missing join date, a nameless account, Bengali and Arabic names:
 ```
 
 **Expected:** `u0` (your inviter) first, then `u1`, then `u3`, then `u2`. `u3` shows the
-"A fellow" fallback name. `u2` reads "Member since —". `u1`, `u2`, `u3` show the default avatar.
+"A fellow" fallback name. `u2` reads "Member since —". `u1` and `u2` show initials, and `u3` an ornament because it has no name.
 
 **On a real build**, filter logcat for `FellowshipVisualization`:
 
@@ -519,7 +546,7 @@ nested object. Your `_send()` already does this correctly; just don't "simplify"
 
 - [ ] `getReferralNetwork` returns an `upline` array
 - [ ] Dart merges `upline` + `members` into one `fellows` list
-- [ ] Each fellow carries `level`, `relation`, `isDirect`, `referralCount`
+- [ ] Each fellow carries `level`, `relation`, `isDirect`, `referralCount`, `invitedById`
 - [ ] Envelope carries `totalCount`, `directCount`, `truncated`
 - [ ] `getReferralNetwork` called at most once per 2 minutes, not once per `UNITY_READY`
 - [ ] A failed or empty fetch sends `{"fellows": []}` rather than nothing

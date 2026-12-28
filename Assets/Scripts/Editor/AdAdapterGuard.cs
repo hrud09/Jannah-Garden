@@ -34,7 +34,20 @@ public class AdAdapterGuard : IPreprocessBuildWithReport
     // build that is going to be rejected anyway.
     public int callbackOrder => -20000;
 
-    private const string LevelPlayEditorDir = "Assets/LevelPlay/Editor";
+    /// <summary>
+    /// Every installed LevelPlay dependency file, wherever it sits. The folder has been moved under
+    /// "Packs and Plugins" while the Network Manager keeps writing to Assets/LevelPlay, so checking one
+    /// fixed path misses adapters in the other.
+    /// </summary>
+    private static List<string> InstalledDependencyFiles() =>
+        Directory.GetFiles("Assets", "IS*Dependencies.xml", SearchOption.AllDirectories)
+            .Concat(Directory.GetFiles("Assets", "IronSource*Dependencies.xml", SearchOption.AllDirectories))
+            .Select(path => path.Replace('\\', '/'))
+            .Distinct()
+            .ToList();
+
+    private static List<string> ForbiddenFiles() =>
+        InstalledDependencyFiles().Where(path => ForbiddenAdapters.ContainsKey(Path.GetFileName(path))).ToList();
 
     /// <summary>
     /// Dependency-XML file name → why that adapter is refused. The file name is what LevelPlay's Network
@@ -84,9 +97,8 @@ public class AdAdapterGuard : IPreprocessBuildWithReport
 
         if (report.summary.platform == BuildTarget.iOS) RefuseSwiftPackages();
 
-        List<string> offenders = ForbiddenAdapters
-            .Where(entry => File.Exists(Path.Combine(LevelPlayEditorDir, entry.Key)))
-            .Select(entry => $"  • {entry.Key}\n      {entry.Value}")
+        List<string> offenders = ForbiddenFiles()
+            .Select(path => $"  • {path}\n      {ForbiddenAdapters[Path.GetFileName(path)]}")
             .ToList();
 
         if (offenders.Count == 0) return;
@@ -96,7 +108,7 @@ public class AdAdapterGuard : IPreprocessBuildWithReport
             + "build would break or endanger the Amal Flutter app it ships inside.\n\n"
             + string.Join("\n", offenders)
             + "\n\nTo fix: LevelPlay → Network Manager → uninstall those adapters (or delete the files "
-            + $"above from {LevelPlayEditorDir}), then run\n"
+            + "above), then run\n"
             + "  Assets → External Dependency Manager → Android Resolver → Force Resolve\n"
             + "and confirm Assets/Plugins/Android/mainTemplate.gradle no longer mentions them.\n\n"
             + "Do NOT work around this with a Gradle 'exclude' — the adapter calls into the classes you "
@@ -111,17 +123,13 @@ public class AdAdapterGuard : IPreprocessBuildWithReport
     [MenuItem("Jannah/Ads/Check Ad Adapters")]
     private static void CheckFromMenu()
     {
-        List<string> offenders = ForbiddenAdapters
-            .Where(entry => File.Exists(Path.Combine(LevelPlayEditorDir, entry.Key)))
-            .Select(entry => $"{entry.Key}\n{entry.Value}")
+        List<string> offenders = ForbiddenFiles()
+            .Select(path => $"{path}\n{ForbiddenAdapters[Path.GetFileName(path)]}")
             .ToList();
 
         if (offenders.Count == 0)
         {
-            string installed = Directory.Exists(LevelPlayEditorDir)
-                ? string.Join("\n", Directory.GetFiles(LevelPlayEditorDir, "*Dependencies.xml")
-                    .Select(Path.GetFileName))
-                : "(no LevelPlay Editor folder)";
+            string installed = string.Join("\n", InstalledDependencyFiles());
 
             EditorUtility.DisplayDialog(
                 "Ad adapters OK",

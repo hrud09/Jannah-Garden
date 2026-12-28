@@ -144,6 +144,7 @@ Getting this wrong fails silently — Unity logs `Error parsing Flutter message`
 | `REWARDED_AD_RESULT` | `{ status, source }` — how the ad you were asked for ended |
 | `UPDATE_AUTH_TOKEN` 🆕 | `{ uid, idToken }` — the signed-in Firebase user and a current ID token. Empty strings = signed out. See §5 |
 | `PHOTO_ACTION_RESULT` | `{ action, success, message }` — how a photo share or gallery save ended. Optional |
+| `IAP_PURCHASE_RESULT` | `{ productId, success, message }` — the answer to `REQUEST_IAP_PURCHASE`. `productId` must match the request |
 | `SET_LOCALE` 🆕 | `{ localeCode }` — the app's active language. **Not yet implemented on the Flutter side — see below.** |
 
 ### Unity → Flutter
@@ -156,6 +157,8 @@ Getting this wrong fails silently — Unity logs `Error parsing Flutter message`
 | `REQUEST_SUBSCRIBE` | The player tapped **Subscribe** on the treasure box panel. Payload: `{ source }`. | **Leave the Unity game** (pop/dismiss the `UnityWidget`) and navigate to your app's subscribe page. |
 | `REQUEST_EXIT_GAME` | The player confirmed **Exit** on the exit panel. Payload: `{ source }` (currently `"exit_panel"`). | **Leave the Unity game** (pop/dismiss the `UnityWidget`) and show your app's home screen. Do *not* close the app. |
 | `REQUEST_REWARDED_AD` | The player asked for something that costs an ad. Payload: `{ source }` (`"treasure_box"`, `"shop_item"`). | Show a rewarded ad **over** the Unity view, then answer with `REWARDED_AD_RESULT`. |
+| `REQUEST_IAP_PURCHASE` | Reserved for Noor Coin packs. **Not sent yet**: no shop item uses it. Payload: `{ productId, noorCoinReward }`. | Nothing for now. |
+| `HEALTH_EVENT` 🆕 | Load times, lag, memory, errors, rewards and cloud-save calls for the App Health → Game dashboard. The payload's `t` field names the event; the format is in your team's `UNITY_HEALTH_EVENTS.md`. | Forward it to the dashboard. Never answer it. Safe to ignore. |
 | `REQUEST_AUTH_TOKEN` 🆕 | The game needs the player's login to read or write their saves — on start, on resume, and when the token is about to expire. Payload: `{}`. | Answer with `UPDATE_AUTH_TOKEN` (`user.getIdToken()`). See §5. |
 | `REQUEST_SHARE_PHOTO` | **No longer sent on a phone** — see below. Payload: `{ filePath, caption, source, width, height }`. | Nothing. Implement only if you want to override the game's own share sheet. |
 | `REQUEST_SAVE_PHOTO` | **No longer sent at all** — see below. Same payload. | Nothing. |
@@ -393,8 +396,9 @@ Two things worth knowing about current content coverage (as of this writing):
 - **Field names are case-sensitive** and must match exactly. An unknown or misspelled field is silently
   dropped and arrives as `0` / `null` — no error.
 - **Omit nothing.** A missing field deserializes to a default (empty string / `0`), not an error.
-- **Send as many fellows as you like.** Unity shows at most `maxProfiles` (default 8) of them, limited also
-  by the number of spawn points placed in the scene, and picks the subset randomly.
+- **Send as many fellows as you like.** Unity shows at most `maxProfiles` (default 20) of them, limited also
+  by the number of spawn points placed in the scene. It picks the people closest to the player in the
+  referral chain (see `fellowship_flutter_integration_guide.md`), not a random subset.
 - Avatars should be **small** (≈128–256 px). Every card downloads its own; they are cached by URL, so
   reusing a URL across fellows costs one download.
 

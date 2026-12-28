@@ -33,6 +33,10 @@ public static class FlutterExportAutomation
         if (!arch.HasFlag(AndroidArchitecture.ARMv7) || !arch.HasFlag(AndroidArchitecture.ARM64)) problems.Add("target architectures must include ARMv7 and ARM64");
         if (PlayerSettings.GetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android) != ScriptingImplementation.IL2CPP) problems.Add("scripting backend is not IL2CPP");
 
+        if (PlayerSettings.Android.applicationEntry != AndroidApplicationEntry.Activity) problems.Add("application entry point is not Activity");
+        // Checked here as well as in ReleaseFlagGuard so a refusal comes before the old export is deleted.
+        problems.AddRange(ReleaseFlagGuard.FindProblems());
+
         var dir = new DirectoryInfo(unityLibraryPath);
         if (dir.Name != "unityLibrary" || dir.Parent == null || dir.Parent.Name != "android") problems.Add($"path must end in android/unityLibrary: {unityLibraryPath}");
 

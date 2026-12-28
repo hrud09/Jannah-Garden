@@ -1153,6 +1153,18 @@
             "value": "You invited"
         },
         {
+            "key": "fellowship.relation_invited_by",
+            "value": "Invited by {0}"
+        },
+        {
+            "key": "fellowship.relation_steps_before",
+            "value": "{0} steps before you"
+        },
+        {
+            "key": "fellowship.relation_steps_after",
+            "value": "{0} steps after you"
+        },
+        {
             "key": "fellowship.unnamed_fellow",
             "value": "A fellow"
         },

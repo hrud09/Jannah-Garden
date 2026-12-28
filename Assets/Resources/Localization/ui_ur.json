@@ -1829,6 +1829,18 @@
             "value": "آپ لائے"
         },
         {
+            "key": "fellowship.relation_invited_by",
+            "value": "{0} کی دعوت پر"
+        },
+        {
+            "key": "fellowship.relation_steps_before",
+            "value": "آپ سے {0} قدم پہلے"
+        },
+        {
+            "key": "fellowship.relation_steps_after",
+            "value": "آپ سے {0} قدم بعد"
+        },
+        {
             "key": "fellowship.unnamed_fellow",
             "value": "ایک ساتھی"
         },
