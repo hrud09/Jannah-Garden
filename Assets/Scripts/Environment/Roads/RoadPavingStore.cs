@@ -413,6 +413,10 @@ public class RoadPavingStore : MonoBehaviour
                                    Mathf.FloorToInt(t.x / ChunkSize),
                                    Mathf.FloorToInt(t.z / ChunkSize));
             if (!buckets.TryGetValue(key, out List<Matrix4x4> list)) buckets[key] = list = new List<Matrix4x4>();
+            // Tiles always lie on the ground, so follow today's: a tile laid before the terrain was reshaped
+            // carries the old height in its save.
+            if (_terrain != null)
+                t.y = _terrain.SampleHeight(t.Position) + _terrain.transform.position.y + layout.handLift;
             Quaternion rot = AlignToTerrain(_terrain, new Vector2(t.x, t.z), t.yaw);
             list.Add(Matrix4x4.TRS(t.Position, rot, Vector3.one));
         }

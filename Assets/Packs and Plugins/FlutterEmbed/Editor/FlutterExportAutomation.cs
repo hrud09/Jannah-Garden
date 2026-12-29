@@ -69,4 +69,55 @@ public static class FlutterExportAutomation
         new ProjectExporterAndroid().Export(buildPlayerOptions, new List<string>());
         return true;
     }
+
+#if UNITY_IOS
+    /// <summary>Where the iOS export goes; reused by the menu item.</summary>
+    public const string DefaultIosExportPath = "ios/unityLibrary";
+
+    [MenuItem("Flutter Embed/Export iOS to <project>/ios/unityLibrary (no dialogs)")]
+    public static void ExportIosDefault() => ExportIos(Path.GetFullPath(DefaultIosExportPath));
+
+    /// <summary>iOS counterpart of <see cref="ExportAndroid"/>: the path must end in ios/unityLibrary and
+    /// its existing contents are deleted first.</summary>
+    public static bool ExportIos(string unityLibraryPath)
+    {
+        var problems = new List<string>();
+        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.iOS) problems.Add("active build target is not iOS");
+        if (PlayerSettings.GetScriptingBackend(UnityEditor.Build.NamedBuildTarget.iOS) != ScriptingImplementation.IL2CPP) problems.Add("scripting backend is not IL2CPP");
+        if (PlayerSettings.iOS.sdkVersion != iOSSdkVersion.DeviceSDK) problems.Add("target SDK is not Device SDK");
+        problems.AddRange(ReleaseFlagGuard.FindProblems());
+
+        var dir = new DirectoryInfo(unityLibraryPath);
+        if (dir.Name != "unityLibrary" || dir.Parent == null || dir.Parent.Name != "ios") problems.Add($"path must end in ios/unityLibrary: {unityLibraryPath}");
+
+        if (problems.Count > 0)
+        {
+            Debug.LogError("[FlutterExportAutomation] Export aborted: " + string.Join("; ", problems));
+            return false;
+        }
+
+        BuildOptions options = BuildOptions.None;
+        if (EditorUserBuildSettings.development) options |= BuildOptions.Development;
+        if (EditorUserBuildSettings.connectProfiler) options |= BuildOptions.ConnectWithProfiler;
+        if (EditorUserBuildSettings.allowDebugging) options |= BuildOptions.AllowDebugging;
+
+        var buildPlayerOptions = new BuildPlayerOptions
+        {
+            scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+            target = BuildTarget.iOS,
+            locationPathName = dir.FullName,
+            options = options,
+        };
+
+        if (dir.Exists && Directory.GetFileSystemEntries(dir.FullName).Length != 0)
+        {
+            Debug.Log($"[FlutterExportAutomation] Deleting existing contents of {dir.FullName}");
+            Directory.Delete(dir.FullName, true);
+        }
+
+        Debug.Log($"[FlutterExportAutomation] Exporting iOS to {dir.FullName} ({buildPlayerOptions.scenes.Length} scenes, options {options})");
+        new ProjectExporterIos().Export(buildPlayerOptions, new List<string>());
+        return true;
+    }
+#endif
 }

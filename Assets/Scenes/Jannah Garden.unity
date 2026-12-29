@@ -581351,11 +581351,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6623050269426253762, guid: 3e81a4a78ff5df745a27aff884c132fe, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -38.6687
+      value: -38.66864
       objectReference: {fileID: 0}
     - target: {fileID: 7760171324329922369, guid: 3e81a4a78ff5df745a27aff884c132fe, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -38.6687
+      value: -38.66864
       objectReference: {fileID: 0}
     - target: {fileID: 9055316203412320216, guid: 3e81a4a78ff5df745a27aff884c132fe, type: 3}
       propertyPath: m_fontMaterial

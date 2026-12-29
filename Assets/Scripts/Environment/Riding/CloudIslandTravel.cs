@@ -368,10 +368,15 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         _pathIndex = 0;
         _flightTime = 0f;
         _hasLiftedOff = alreadyFlying;
+        _glideStarted = false;
         _smoothTurn = 0f;
         _smoothForward = 0f;
         _smoothVertical = 0f;
     }
+
+    /// <summary>Distance (metres) from the arrival point at which the flight hands over to the final glide.</summary>
+    private const float FinalGlideDistance = 16f;
+    private bool _glideStarted;
 
     public bool Drive(AnimalRider rider, out Vector2 move, out bool run, out float vertical)
     {
@@ -451,6 +456,16 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
 
         if (State == TravelState.FlyingToCloud)
         {
+            // The last stretch: glide to clear ground at the arrival point. Following the path all the way
+            // touched down wherever it first met the island, which on Zone 1 is the end of a rope bridge.
+            // The leg completes at the touchdown, above.
+            if (!_glideStarted && progress > 0.7f && flatDistToFinal <= FinalGlideDistance && pos.y > _targetPosition.y + 0.5f)
+            {
+                _glideStarted = true;
+                rider.GlideDownTo(_targetPosition);
+            }
+            if (rider.IsTransitioning) return true;
+
             // On the cloud, complete once we're over the landing spot and settled close to its surface.
             if (progress > 0.85f && flatDistToFinal <= arrivalRadius * 1.15f && Mathf.Abs(heightDiffToFinal) <= 0.75f)
             {
@@ -801,9 +816,9 @@ public class CloudIslandTravel : MonoBehaviour, IRideDriver
         bool zone2 = ActiveZone == Zone.Zone2;
         string body = zone2
             ? LocalizationManager.Tr("dhikr_zone.zone2_arrival_body",
-                "Floating islands of glowing trees, joined by rope bridges around a waterfall and a clear lake. Use the Dhikr panel to count your dhikr as you go. You can get off your Pegasus and walk across the islands freely. Tap Dhikr Zones at any time to fly to Dhikr Zone 1 or return to Jannah Garden.")
+                "Floating islands of glowing trees, joined by rope bridges around a waterfall and a clear lake. You can get off your Pegasus and walk across the islands freely. Tap Dhikr Zones at any time to fly to Dhikr Zone 1 or return to Jannah Garden.")
             : LocalizationManager.Tr("dhikr_zone.zone1_arrival_body",
-                "Floating cloud islands joined by rope bridges, with blossom trees and waterfalls. Use the Dhikr panel to count your dhikr as you go. You can get off your Pegasus and walk across the islands freely. Tap Dhikr Zones at any time to fly to Dhikr Zone 2 or return to Jannah Garden.");
+                "Floating cloud islands joined by rope bridges, with blossom trees and waterfalls. You can get off your Pegasus and walk across the islands freely. Tap Dhikr Zones at any time to fly to Dhikr Zone 2 or return to Jannah Garden.");
 
         // The audio reminder rides in the note line; muted players also get a one-tap way to turn sound on.
         string note = LocalizationManager.Tr("dhikr_zone.audio_reminder", "Please turn on your audio for the full experience.");

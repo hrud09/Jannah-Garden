@@ -68,7 +68,6 @@ public class RideAutoTravel : MonoBehaviour, IRideDriver
     private List<Vector3> _route;
     private int _index;
     private float _endTime;
-    private bool _landing;
     private float _sinceProgress;
 
     public static RideAutoTravel GetOrCreate(AnimalRider rider)
@@ -92,7 +91,6 @@ public class RideAutoTravel : MonoBehaviour, IRideDriver
         _route = loop;
         _index = 0;
         _endTime = Time.time + duration;
-        _landing = false;
         _sinceProgress = 0f;
 
         rider.Driver = this;
@@ -179,17 +177,11 @@ public class RideAutoTravel : MonoBehaviour, IRideDriver
         bool flyer = rider.Mount.canFly;
 
         // ── Time's up: a camel simply stops; a pegasus comes down to land first ──
-        if (Time.time >= _endTime || _landing)
+        if (Time.time >= _endTime)
         {
-            if (flyer && rider.IsFlying)
-            {
-                _landing = true;
-                vertical = -1f;
-                move.y = 0.2f; // A gentle glide down rather than a vertical drop.
-                return true;
-            }
-
+            bool airborne = flyer && rider.IsFlying;
             Finish(true);
+            if (airborne) rider.Land(); // Picks open ground itself.
             return false;
         }
 

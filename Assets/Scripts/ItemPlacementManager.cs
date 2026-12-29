@@ -1015,12 +1015,7 @@ public class ItemPlacementManager : MonoBehaviour
             _pendingValidity = EvaluateFenceArea(_pendingArea, centre, yaw);
         }
 
-        // Upright on the lowest ground under it, so neither end ever floats. On a slope that steps the
-        // run down post by post, the way a real fence on a hillside is built.
-        Vector3 axis = FenceSegment.AxisFor(yaw);
-        float ground = Mathf.Min(grid.SampleHeight(centre),
-            Mathf.Min(grid.SampleHeight(centre + axis * half), grid.SampleHeight(centre - axis * half)));
-        centre.y = ground - fenceGroundSink;
+        centre.y = FenceGroundHeight(centre, yaw, half);
 
         currentPlacedObject.transform.SetPositionAndRotation(centre, Quaternion.Euler(0f, yaw, 0f) * _ghostBaseRotation);
 
@@ -2126,6 +2121,7 @@ public class ItemPlacementManager : MonoBehaviour
             }
 
             PlacedItemSaveData itemData = state.items[i];
+            SeatOnGround(itemData, prefab);
             GameObject spawned = Objectpool.Instance.Spawn(prefab, itemData.position, itemData.rotation);
 
             PlaceableItem placeable = spawned.GetComponent<PlaceableItem>();
@@ -2156,9 +2152,57 @@ public class ItemPlacementManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Puts a saved item back on the ground it stands over. Saves hold a world height, so an item placed
+    /// before the terrain was reshaped would float above today's ground or be buried in it. Items can only
+    /// ever be placed on the terrain, so its height is always the right one and this is safe on every load.
+    /// </summary>
+    private void SeatOnGround(PlacedItemSaveData itemData, GameObject prefab)
+    {
+        if (grid == null || !grid.IsReady) return;
+
+        Vector3 position = itemData.position;
+        Quaternion rotation = itemData.rotation;
+
+        FenceSegment fence = prefab.GetComponent<FenceSegment>();
+        if (fence != null)
+        {
+            position.y = FenceGroundHeight(position, FenceSegment.QuantizeYaw(rotation.eulerAngles.y), fence.halfLength);
+        }
+        else
+        {
+            position.y = grid.SampleHeight(position);
+
+            if (ResolveAlignToTerrain(itemData.sourceKind, itemData.sourceItemId))
+            {
+                // Swap the tilt of the old ground for today's, keeping the facing the player chose.
+                Quaternion authored = prefab.transform.rotation;
+                Quaternion placed = rotation * Quaternion.Inverse(authored);
+                Quaternion facing = Quaternion.Inverse(Quaternion.FromToRotation(Vector3.up, placed * Vector3.up)) * placed;
+                rotation = Quaternion.FromToRotation(Vector3.up, grid.SampleNormal(position)) * facing * authored;
+            }
+        }
+
+        itemData.position = position;
+        itemData.rotation = rotation;
+    }
+
+    /// <summary>
+    /// Height for a fence section: upright on the lowest ground under it, so neither end ever floats. On a
+    /// slope that steps the run down post by post, the way a real fence on a hillside is built.
+    /// </summary>
+    private float FenceGroundHeight(Vector3 centre, float yaw, float half)
+    {
+        Vector3 axis = FenceSegment.AxisFor(yaw);
+        float ground = Mathf.Min(grid.SampleHeight(centre),
+            Mathf.Min(grid.SampleHeight(centre + axis * half), grid.SampleHeight(centre - axis * half)));
+        return ground - fenceGroundSink;
+    }
+
+    /// <summary>
     /// Claims the cells an item restored from a save is standing on.
     ///
-    /// Saved positions are used exactly as they are, never re-snapped. Gardens built before the grid
+    /// Saved X/Z positions are used exactly as they are, never re-snapped (only the height follows the
+    /// ground, see <see cref="SeatOnGround"/>). Gardens built before the grid
     /// existed sit at arbitrary offsets, and silently nudging every decoration on the next launch -
     /// then pushing that rewritten layout to Firebase for every player at once - is neither something
     /// anyone asked for nor something that could be undone afterwards. The lattice governs what

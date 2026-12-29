@@ -272,7 +272,14 @@ public class TravelHudMode : MonoBehaviour
             if (e.group == null) continue;
             // Immediate: with a deferred Destroy, switching layouts (flight -> Dhikr zone) re-hides objects in
             // the same frame through the dying group, and they pop back on screen when it goes.
-            if (e.added) { DestroyImmediate(e.group); continue; }
+            // Switch the group back on first: a Button caches whether its groups allow interaction and is not told
+            // when a group is destroyed, so removing it while off left the shop and Outer Garden buttons dead.
+            if (e.added)
+            {
+                e.group.alpha = 1f; e.group.interactable = true; e.group.blocksRaycasts = true;
+                DestroyImmediate(e.group);
+                continue;
+            }
             e.group.alpha = e.alpha; e.group.interactable = e.interactable; e.group.blocksRaycasts = e.blocks;
         }
         _hidden.Clear();

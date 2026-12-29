@@ -126,6 +126,12 @@ public class AnimalRider : MonoBehaviour
     [Range(1f, 4f)]
     public float landingSpeedScale = 2f;
 
+    [Tooltip("How far (metres) a landing may glide to reach open, fairly level ground when there is something underneath: a building, bridge, tree or placed item.")]
+    public float landingSearchRadius = 45f;
+
+    [Tooltip("Steepest ground (degrees) a requested landing picks while anything flatter is in reach.")]
+    public float landingMaxSlope = 18f;
+
     [Header("Audio")]
     [Range(0f, 1f)]
     public float hoofVolume = 0.6f;
@@ -375,6 +381,22 @@ public class AnimalRider : MonoBehaviour
     }
 
     /// <summary>
+    /// For a <see cref="Driver"/> at the end of its flight: glides the rest of the way down to open ground at
+    /// (or nearest to) <paramref name="target"/>. The driver keeps the reins and sees the touchdown itself.
+    /// </summary>
+    public void GlideDownTo(Vector3 target)
+    {
+        if (!IsRiding || !_flying || _landingRequested || _landingToDismount) return;
+        if (!TryFindLandingSpot(target, out Vector3 spot)) return;
+
+        ClearLandingSpot();
+        _landingRequested = true;
+        _landingSpotChosen = true;
+        _hasLandingSpot = true;
+        _landingSpot = spot;
+    }
+
+    /// <summary>
     /// Climbs down beside the animal. <paramref name="instant"/> skips the climb once grounded; an
     /// airborne mount always lands with its rider first.
     /// </summary>
@@ -554,7 +576,8 @@ public class AnimalRider : MonoBehaviour
     {
         float dt = Time.deltaTime;
 
-        float moveScale = _landingRequested || _landingToDismount ? landingSpeedScale : CanChangeRideSpeed ? RideSpeed : 1f;
+        // A driver sets its own pace (IRideDriver.SpeedScale), its landing included.
+        float moveScale = Driver != null ? 1f : _landingRequested || _landingToDismount ? landingSpeedScale : CanChangeRideSpeed ? RideSpeed : 1f;
         _moveScale = Mathf.MoveTowards(_moveScale, moveScale, 4f * dt);
 
         IRideDriver driver = Driver;
@@ -822,6 +845,7 @@ public class AnimalRider : MonoBehaviour
         _landingRequested = false;
         _landingToDismount = false;
         _instantDismountAfterLanding = false;
+        ClearLandingSpot();
         _airSpeed = 0f;
         _climbRate = 0f;
         _pitch = 0f;
@@ -844,6 +868,7 @@ public class AnimalRider : MonoBehaviour
         Transform t = Mount.transform;
         _flying = false;
         _landingRequested = false;
+        ClearLandingSpot();
         _speed = Mathf.Min(_airSpeed, Mount.canFly ? Mount.rideWalkSpeed : Mount.rideRunSpeed);
         _airSpeed = 0f;
         _climbRate = 0f;
@@ -861,9 +886,16 @@ public class AnimalRider : MonoBehaviour
         GrazingAnimal animal = Mount;
         Transform t = animal.transform;
 
+        // ── Landing: head for open ground rather than whatever happens to be underneath ──
+        bool approaching = UpdateLandingApproach(t.position, dt, out Vector3 toSpot, out float spotDistance);
+
         // ── Airspeed ──
         float targetSpeed;
-        if (_landingRequested || _landingToDismount)
+        if (approaching)
+        {
+            targetSpeed = spotDistance > 0.05f ? Mathf.Clamp(spotDistance, 1f, animal.rideFlySpeed) : 0f;
+        }
+        else if (_landingRequested || _landingToDismount)
         {
             targetSpeed = Mathf.Min(_airSpeed, animal.rideWalkSpeed * 1.5f);
         }
@@ -881,7 +913,16 @@ public class AnimalRider : MonoBehaviour
 
         // ── Climb and dive ──
         float targetClimb;
-        if (_landingRequested || _landingToDismount)
+        if (approaching)
+        {
+            // Come down along a steep line to the spot, climbing first if it starts below that line or
+            // something is in the way.
+            float off = _landingSpot.y + Mathf.Clamp((spotDistance - 0.4f) * 1.5f, 0f, 8f) - t.position.y;
+            targetClimb = _landingBlocked ? animal.rideClimbSpeed
+                        : spotDistance <= 0.4f ? -animal.rideDiveSpeed * 0.6f
+                        : Mathf.Clamp(off * 1.5f, -animal.rideDiveSpeed * 0.6f, animal.rideClimbSpeed);
+        }
+        else if (_landingRequested || _landingToDismount)
         {
             targetClimb = -animal.rideDiveSpeed * 0.6f;
         }
@@ -907,7 +948,19 @@ public class AnimalRider : MonoBehaviour
         float yaw = t.eulerAngles.y;
         float manualTurn = input.x * animal.rideTurnSpeed * dt;
         float lookTurn = 0f;
-        if (Driver == null && lookSteering > 0f && _camera != null && _airSpeed > 0.3f && Mathf.Abs(input.x) < 0.2f)
+        if (approaching)
+        {
+            manualTurn = 0f;
+            if (spotDistance > 3f)
+            {
+                float off = Mathf.DeltaAngle(yaw, Quaternion.LookRotation(toSpot).eulerAngles.y);
+                float most = animal.rideTurnSpeed * dt;
+                lookTurn = Mathf.Clamp(off, -most, most);
+                // The view turns with it, so the rider sees where they are being taken.
+                if (_camera != null) _camera.SetLookAngles(_camera.Yaw + lookTurn, _camera.Pitch);
+            }
+        }
+        else if (Driver == null && lookSteering > 0f && _camera != null && _airSpeed > 0.3f && Mathf.Abs(input.x) < 0.2f)
         {
             float off = Mathf.DeltaAngle(yaw, _camera.Yaw);
             if (Mathf.Abs(off) < lookSteeringMaxAngle)
@@ -922,14 +975,31 @@ public class AnimalRider : MonoBehaviour
         Vector3 from = t.position;
         Vector3 heading = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
         Vector3 horizontal = heading * (_airSpeed * moveDt);
+        if (approaching) horizontal = toSpot * Mathf.Min(_airSpeed * moveDt, spotDistance);
+        _landingBlocked = false;
         if (horizontal.sqrMagnitude > 0f && IsBlockedInFlight(horizontal.normalized, horizontal.magnitude))
         {
             horizontal = Vector3.zero;
             _airSpeed = Mathf.Min(_airSpeed, 1f);
+            _landingBlocked = approaching;
         }
 
         Vector3 next = from + horizontal + Vector3.up * (_climbRate * moveDt);
         if (_climbRate > 0f && IsBlockedInFlight(Vector3.up, _climbRate * moveDt)) next.y = from.y;
+
+        // Steered down onto a roof, bridge or tree: stop on top of it instead of sinking through. Keep
+        // pushing down and it goes to land on the nearest open ground.
+        if (Driver == null && !_landingRequested && !_landingToDismount && _climbRate < 0f && IsBlockedBelow(-_climbRate * moveDt))
+        {
+            next.y = from.y;
+            _climbRate = 0f;
+            if (vertical < -0.1f) _pushingDownTime += dt;
+            if (_pushingDownTime > 0.5f) _landingRequested = true;
+        }
+        else if (vertical > -0.1f)
+        {
+            _pushingDownTime = 0f;
+        }
         if (!IgnoreFlightBounds)
         {
             next = ClampToFlightArea(next);
@@ -955,7 +1025,7 @@ public class AnimalRider : MonoBehaviour
             next.y = Mathf.Min(next.y, Mathf.Max(cloudCeiling, floor));
             if (next.y >= cloudCeiling - 0.05f && _climbRate > 0f) _climbRate = 0f;
 
-            if (Driver == null && ManualFlightHeights.HasValue && next.y < ManualFlightHeights.Value.x)
+            if (Driver == null && !approaching && ManualFlightHeights.HasValue && next.y < ManualFlightHeights.Value.x)
             {
                 // Open sky below: hover here, and drop a landing request that has nothing to land on.
                 next.y = Mathf.Max(next.y, Mathf.Min(from.y, ManualFlightHeights.Value.x));
@@ -965,7 +1035,20 @@ public class AnimalRider : MonoBehaviour
             }
         }
 
-        if (next.y <= floor + 0.02f && _climbRate <= 0.01f)
+        bool touching = next.y <= floor + 0.02f && _climbRate <= 0.01f;
+        if (touching && approaching && spotDistance > 0.4f)
+        {
+            touching = false; // Skimming a rise on the way to the spot.
+        }
+        else if (touching && Driver == null && !_landingRequested && !_landingToDismount && !IsWater(next) &&
+                 !IsClearLanding(next, strict: false, out _) && TryFindLandingSpot(next, out _))
+        {
+            // Steered down into something: carry on to open ground instead of standing in it.
+            touching = false;
+            _landingRequested = true;
+        }
+
+        if (touching)
         {
             // Touched down (or settled onto the water to swim).
             next.y = floor;
@@ -992,6 +1075,179 @@ public class AnimalRider : MonoBehaviour
         t.rotation = Quaternion.Euler(_pitch, yaw, _bank);
 
         animal.SetFlightGait(_airSpeed, _climbRate, next.y - GroundHeight(next));
+    }
+
+    // ─── Choosing where to land ──────────────────────────────────────
+
+    private Vector3 _landingSpot;
+    private bool _landingSpotChosen;  // looked for one since the landing was asked for
+    private bool _hasLandingSpot;
+    private bool _landingBlocked;     // something solid is between the animal and the spot
+    private float _landingTime;
+    private float _pushingDownTime;
+    private const float LandingTimeout = 12f;
+
+    private static readonly RaycastHit[] LandingHits = new RaycastHit[32];
+    private static readonly Collider[] LandingOverlaps = new Collider[32];
+
+    private void ClearLandingSpot()
+    {
+        _landingSpotChosen = _hasLandingSpot = _landingBlocked = false;
+        _landingTime = 0f;
+        _pushingDownTime = 0f;
+    }
+
+    /// <summary>
+    /// While a landing is requested: picks the spot once, then reports the way to it. False when not
+    /// landing, or when there is no better spot in reach (or it can't be reached), so it comes straight down.
+    /// </summary>
+    private bool UpdateLandingApproach(Vector3 from, float dt, out Vector3 direction, out float distance)
+    {
+        direction = Vector3.forward;
+        distance = 0f;
+        if (!_landingRequested && !_landingToDismount)
+        {
+            if (_landingSpotChosen) ClearLandingSpot();
+            return false;
+        }
+
+        if (!_landingSpotChosen)
+        {
+            _landingSpotChosen = true;
+            _landingTime = 0f;
+            _hasLandingSpot = TryFindLandingSpot(from, out _landingSpot);
+        }
+
+        _landingTime += dt;
+        if (!_hasLandingSpot || _landingTime > LandingTimeout) return false;
+
+        Vector3 to = _landingSpot - from;
+        to.y = 0f;
+        distance = to.magnitude;
+        if (distance > 0.01f) direction = to / distance;
+        return true;
+    }
+
+    /// <summary>The nearest open, fairly level ground to <paramref name="from"/>, searched outward in rings.</summary>
+    private bool TryFindLandingSpot(Vector3 from, out Vector3 spot)
+    {
+        if (IsClearLanding(from, strict: true, out spot)) return true;
+
+        for (float radius = 2f; radius <= landingSearchRadius; radius += 2f)
+        {
+            int directions = radius < 8f ? 12 : 20;
+            for (int i = 0; i < directions; i++)
+            {
+                float a = i * Mathf.PI * 2f / directions;
+                Vector3 p = from + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * radius;
+                if (IsInsideFlightArea(p) && IsClearLanding(p, strict: true, out spot)) return true;
+            }
+        }
+
+        spot = from;
+        return false;
+    }
+
+    private bool IsInsideFlightArea(Vector3 p)
+    {
+        if (!IgnoreFlightBounds)
+        {
+            Vector3 c = ClampToFlightArea(p);
+            return Mathf.Abs(c.x - p.x) < 0.01f && Mathf.Abs(c.z - p.z) < 0.01f;
+        }
+        if (!ManualFlightArea.HasValue) return true;
+        Bounds a = ManualFlightArea.Value;
+        return p.x >= a.min.x && p.x <= a.max.x && p.z >= a.min.z && p.z <= a.max.z;
+    }
+
+    /// <summary>
+    /// Can the animal stand at <paramref name="p"/> with room round it for the rider to climb off?
+    /// <paramref name="strict"/> also asks for open sky, dry and fairly level ground: that is what a
+    /// requested landing looks for, while a player steering down themselves only has to miss solid things.
+    /// </summary>
+    private bool IsClearLanding(Vector3 p, bool strict, out Vector3 spot)
+    {
+        spot = p;
+        // Measured from the body's length: its width includes the spread wings, which fold on the ground.
+        float reach = Mount.BodyLength * 0.5f + PlayerRadius * 2f + 0.5f;
+
+        if (strict)
+        {
+            if (!TryOpenGround(p, out spot.y) || IsWater(spot)) return false;
+
+            float rise = Mathf.Tan(landingMaxSlope * Mathf.Deg2Rad) * reach;
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * Mathf.PI * 0.25f;
+                Vector3 edge = spot + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * reach;
+                if (!TryOpenGround(edge, out float y) || Mathf.Abs(y - spot.y) > rise) return false;
+            }
+        }
+        else
+        {
+            spot.y = GroundHeight(p);
+        }
+
+        float height = strict ? 8f : 3f;
+        const float lift = 0.4f; // Clears kerbs, pebbles and the ground's own unevenness.
+        int count = Physics.OverlapBoxNonAlloc(spot + Vector3.up * (lift + height * 0.5f),
+                                               new Vector3(reach, height * 0.5f, reach), LandingOverlaps,
+                                               Quaternion.identity, obstacleMask, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            if (IsLandingObstacle(LandingOverlaps[i])) return false;
+        }
+        return true;
+    }
+
+    /// <summary>Height of natural ground under <paramref name="p"/>, if nothing solid covers it.</summary>
+    private bool TryOpenGround(Vector3 p, out float y)
+    {
+        y = p.y;
+        Vector3 origin = p;
+        // From above the tallest trees, whatever height the animal is at.
+        origin.y = Mathf.Max(p.y, Mount.transform.position.y) + 40f;
+        int count = Physics.RaycastNonAlloc(origin, Vector3.down, LandingHits, 160f, ~0, QueryTriggerInteraction.Ignore);
+
+        Collider top = null;
+        for (int i = 0; i < count; i++)
+        {
+            Collider c = LandingHits[i].collider;
+            if (c == null || c.transform.IsChildOf(transform) || c.transform.IsChildOf(Mount.transform) || IsBoundaryCollider(c)) continue;
+            // In the garden the Dhikr zones float overhead (and the other way about): not this place's ground or roof.
+            if (IsCloudIslandCollider(c.transform) != IgnoreFlightBounds) continue;
+            if (top != null && LandingHits[i].point.y <= y) continue;
+            top = c;
+            y = LandingHits[i].point.y;
+        }
+        return top != null && IsNaturalGround(top);
+    }
+
+    /// <summary>The terrain, or an island's own surface in a Dhikr zone. Bridges, rocks and buildings are not.</summary>
+    private bool IsNaturalGround(Collider c)
+    {
+        if (!IgnoreFlightBounds) return c is TerrainCollider;
+        return c.name.StartsWith("Cloud_", System.StringComparison.OrdinalIgnoreCase) || c.name == "Grass Top";
+    }
+
+    private bool IsLandingObstacle(Collider c)
+    {
+        if (c == null || c is TerrainCollider || IsNaturalGround(c) || IsBoundaryCollider(c)) return false;
+        return !c.transform.IsChildOf(transform) && !c.transform.IsChildOf(Mount.transform);
+    }
+
+    /// <summary>Is there something solid, other than the ground, right under the animal's feet?</summary>
+    private bool IsBlockedBelow(float step)
+    {
+        Vector3 origin = Mount.SeatPosition;
+        float reach = Mathf.Max(0f, origin.y - Mount.transform.position.y - obstacleProbeRadius) + step + 0.05f;
+        int count = Physics.SphereCastNonAlloc(origin, obstacleProbeRadius, Vector3.down, LandingHits, reach,
+                                               obstacleMask, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            if (LandingHits[i].distance > 0f && IsLandingObstacle(LandingHits[i].collider)) return true;
+        }
+        return false;
     }
 
     /// <summary>Is anything solid within <paramref name="step"/> of the flying body along <paramref name="direction"/>?</summary>

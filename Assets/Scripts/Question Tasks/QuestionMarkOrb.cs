@@ -112,19 +112,7 @@ public class QuestionMarkOrb : MonoBehaviour
                 .Append(mark.DOScale(_markRestScale, 0.25f).SetEase(Ease.OutBack, 2f));
         }
 
-        int chance = Random.Range(0, 2);
-
-        if (chance == 0 && MCQManager.Instance != null)
-        {
-            MCQManager.Instance.StartQuiz(this);
-        }
-        else if (chance == 1 && DhikrManager.Instance != null)
-        {
-            DhikrManager.Instance.StartDhikr(this);
-        }
-        else if (MCQManager.Instance != null)
-        {
-            MCQManager.Instance.StartQuiz(this);
-        }
+        // Orbs only ever ask questions; the dhikr counter is no longer offered.
+        if (MCQManager.Instance != null) MCQManager.Instance.StartQuiz(this);
     }
 }
