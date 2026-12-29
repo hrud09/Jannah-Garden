@@ -17,6 +17,10 @@ public class PlacementBlocker : MonoBehaviour
              "(LOD1+ and inactive ones skipped).")]
     public Renderer[] footprintRenderers;
 
+    [Tooltip("Optional: the structure's own collider. Set it for anything that isn't roughly a box (the " +
+             "cross-shaped Public Space), so the open ground in its corners stays free.")]
+    public Collider shape;
+
     private static readonly List<PlacementBlocker> Active = new List<PlacementBlocker>();
 
     private Rect _footprint;
@@ -35,6 +39,15 @@ public class PlacementBlocker : MonoBehaviour
     {
         _hasFootprint = false;
         Bounds b = default;
+
+        if (shape != null)
+        {
+            b = shape.bounds;
+            _hasFootprint = true;
+            _footprint = Rect.MinMaxRect(b.min.x - padding, b.min.z - padding, b.max.x + padding, b.max.z + padding);
+            return;
+        }
+
         IEnumerable<Renderer> source = footprintRenderers != null && footprintRenderers.Length > 0
             ? footprintRenderers
             : GetComponentsInChildren<Renderer>(false);
@@ -65,7 +78,51 @@ public class PlacementBlocker : MonoBehaviour
         for (int i = 0; i < Active.Count; i++)
         {
             PlacementBlocker blocker = Active[i];
-            if (blocker != null && blocker._hasFootprint && blocker._footprint.Overlaps(worldXZ)) return true;
+            if (blocker != null && blocker.Overlaps(worldXZ, blocker.padding)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// True when the world XZ rectangle reaches into a structure itself, ignoring the clearance kept
+    /// around it. Finds items from old saves that a structure was later built on top of.
+    /// </summary>
+    public static bool IsInsideAny(Rect worldXZ)
+    {
+        for (int i = 0; i < Active.Count; i++)
+        {
+            PlacementBlocker blocker = Active[i];
+            if (blocker != null && blocker.Overlaps(worldXZ, 0f)) return true;
+        }
+        return false;
+    }
+
+    /// <param name="clearance">Metres kept free around the structure, up to <see cref="padding"/>.</param>
+    private bool Overlaps(Rect worldXZ, float clearance)
+    {
+        if (!_hasFootprint) return false;
+
+        float trim = padding - clearance;
+        Rect footprint = Rect.MinMaxRect(_footprint.xMin + trim, _footprint.yMin + trim,
+                                         _footprint.xMax - trim, _footprint.yMax - trim);
+        if (!footprint.Overlaps(worldXZ)) return false;
+        if (shape == null) return true;
+
+        // Probe the real outline from above. Half a metre is finer than any gap in these structures.
+        const float probeSpacing = 0.5f;
+        float xMin = worldXZ.xMin - clearance, zMin = worldXZ.yMin - clearance;
+        float width = worldXZ.width + clearance * 2f, depth = worldXZ.height + clearance * 2f;
+        int stepsX = Mathf.Max(1, Mathf.CeilToInt(width / probeSpacing));
+        int stepsZ = Mathf.Max(1, Mathf.CeilToInt(depth / probeSpacing));
+        Bounds b = shape.bounds;
+
+        for (int x = 0; x <= stepsX; x++)
+        {
+            for (int z = 0; z <= stepsZ; z++)
+            {
+                var from = new Vector3(xMin + width * x / stepsX, b.max.y + 1f, zMin + depth * z / stepsZ);
+                if (shape.Raycast(new Ray(from, Vector3.down), out _, b.size.y + 2f)) return true;
+            }
         }
         return false;
     }

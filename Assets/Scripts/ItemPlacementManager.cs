@@ -2109,7 +2109,7 @@ public class ItemPlacementManager : MonoBehaviour
             yield return null;
         }
 
-        for (int i = 0; i < count; i++)
+        foreach (int i in RebuildOrder(state, resolvedPrefabs))
         {
             GameObject prefab = resolvedPrefabs[i];
             if (prefab == null)
@@ -2121,6 +2121,7 @@ public class ItemPlacementManager : MonoBehaviour
             }
 
             PlacedItemSaveData itemData = state.items[i];
+            if (IsTrappedInStructure(itemData, prefab)) MoveOutOfStructure(itemData, prefab);
             SeatOnGround(itemData, prefab);
             GameObject spawned = Objectpool.Instance.Spawn(prefab, itemData.position, itemData.rotation);
 
@@ -2149,6 +2150,82 @@ public class ItemPlacementManager : MonoBehaviour
 
         _isRebuildingGarden = false;
         TrimAddressableCache();
+    }
+
+    /// <summary>
+    /// The order to rebuild saved items in: everything that keeps its spot first, then the items a
+    /// structure was built on top of, so those look for free ground with every neighbour already in place.
+    /// </summary>
+    private List<int> RebuildOrder(SaveStateCollection state, GameObject[] prefabs)
+    {
+        var order = new List<int>(state.items.Count);
+        var trapped = new List<int>();
+        for (int i = 0; i < state.items.Count; i++)
+        {
+            if (prefabs[i] != null && IsTrappedInStructure(state.items[i], prefabs[i])) trapped.Add(i);
+            else order.Add(i);
+        }
+        order.AddRange(trapped);
+        return order;
+    }
+
+    /// <summary>
+    /// True when a fixed structure added after this item was placed (the Public Space) now stands on it.
+    /// Only the middle half of the footprint counts: a tree whose canopy brushes a wall is where the
+    /// player put it and stays there. Fences stay too, since moving one section would break its run.
+    /// </summary>
+    private bool IsTrappedInStructure(PlacedItemSaveData itemData, GameObject prefab)
+    {
+        if (grid == null || !grid.IsReady || prefab.GetComponent<FenceSegment>() != null) return false;
+
+        Vector2 core = (Vector2)LoadedFootprint(prefab, itemData) * (grid.CellSize * 0.5f);
+        Vector3 position = itemData.position;
+        return PlacementBlocker.IsInsideAny(new Rect(position.x - core.x * 0.5f, position.z - core.y * 0.5f, core.x, core.y));
+    }
+
+    /// <summary>Furthest a trapped item is moved. The Public Space is 42 m across, so this clears it from anywhere inside.</summary>
+    private const float MaxRescueDistance = 40f;
+
+    /// <summary>
+    /// Moves a trapped item to the nearest ground it could be placed on today. The zone item limit is
+    /// waived because the player already owns the item. With nowhere free in reach it stays put.
+    /// </summary>
+    private void MoveOutOfStructure(PlacedItemSaveData itemData, GameObject prefab)
+    {
+        Vector2Int footprint = LoadedFootprint(prefab, itemData);
+        Vector3 from = itemData.position;
+        GardenAreaManager areas = GardenAreaManager.Instance;
+
+        for (float radius = 1f; radius <= MaxRescueDistance; radius += 1f)
+        {
+            int steps = Mathf.CeilToInt(2f * Mathf.PI * radius);
+            for (int s = 0; s < steps; s++)
+            {
+                float angle = 2f * Mathf.PI * s / steps;
+                Vector3 probe = from + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
+                if (areas != null && !areas.IsPlaceableAt(probe, true)) continue; // Cheap test before the full one.
+
+                var area = new RectInt(grid.NearestAnchor(probe, footprint), footprint);
+                if (grid.Evaluate(area, Vector3.zero, -1f, checkOccupancy: true, ignoreAreaLocks: true,
+                        ignoreZoneCap: true) != PlacementValidity.Valid) continue;
+
+                itemData.position = grid.CellAreaCenter(area.min, footprint);
+                Debug.Log($"[ItemPlacementManager] '{itemData.prefabName}' was inside a structure - moved {radius:0} m to free ground.");
+                return;
+            }
+        }
+
+        Debug.LogWarning($"[ItemPlacementManager] '{itemData.prefabName}' is inside a structure and no free ground was found nearby.");
+    }
+
+    /// <summary>Cells a saved item covers at the facing it was saved with.</summary>
+    private Vector2Int LoadedFootprint(GameObject prefab, PlacedItemSaveData itemData)
+    {
+        int steps = ItemFootprint.StepsFromRotation(itemData.rotation, prefab.transform.rotation);
+        return ItemFootprint.Compute(
+            prefab, steps, grid.CellSize,
+            ResolveFootprintOverride(itemData.sourceKind, itemData.sourceItemId),
+            ResolveFootprintScale(itemData.sourceKind, itemData.sourceItemId));
     }
 
     /// <summary>
@@ -2201,8 +2278,9 @@ public class ItemPlacementManager : MonoBehaviour
     /// <summary>
     /// Claims the cells an item restored from a save is standing on.
     ///
-    /// Saved X/Z positions are used exactly as they are, never re-snapped (only the height follows the
-    /// ground, see <see cref="SeatOnGround"/>). Gardens built before the grid
+    /// Saved X/Z positions are used exactly as they are, never re-snapped (the height follows the
+    /// ground, see <see cref="SeatOnGround"/>, and only an item a structure now stands on is moved, see
+    /// <see cref="MoveOutOfStructure"/>). Gardens built before the grid
     /// existed sit at arbitrary offsets, and silently nudging every decoration on the next launch -
     /// then pushing that rewritten layout to Firebase for every player at once - is neither something
     /// anyone asked for nor something that could be undone afterwards. The lattice governs what
@@ -2212,11 +2290,7 @@ public class ItemPlacementManager : MonoBehaviour
     {
         if (grid == null || !grid.IsReady || placeable == null || prefab == null) return;
 
-        int steps = ItemFootprint.StepsFromRotation(itemData.rotation, prefab.transform.rotation);
-        Vector2Int footprint = ItemFootprint.Compute(
-            prefab, steps, grid.CellSize,
-            ResolveFootprintOverride(itemData.sourceKind, itemData.sourceItemId),
-            ResolveFootprintScale(itemData.sourceKind, itemData.sourceItemId));
+        Vector2Int footprint = LoadedFootprint(prefab, itemData);
 
         // Fence sections are only ever placed on the lattice, centred on a grid line — exactly where
         // AreaCovering's floor could tip either way on a float. Rounding to the nearest anchor is exact.

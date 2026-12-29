@@ -11261,6 +11261,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementBlocker
   padding: 1
   footprintRenderers: []
+  shape: {fileID: 0}
 --- !u!1 &183815668
 GameObject:
   m_ObjectHideFlags: 0
@@ -30899,6 +30900,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementBlocker
   padding: 1
   footprintRenderers: []
+  shape: {fileID: 0}
 --- !u!1 &476334836
 GameObject:
   m_ObjectHideFlags: 0
@@ -87889,6 +87891,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 88fcc12966ba8324584f2bf7e5df4780, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1384307266}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 88fcc12966ba8324584f2bf7e5df4780, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1384307269}
   m_SourcePrefab: {fileID: 100100000, guid: 88fcc12966ba8324584f2bf7e5df4780, type: 3}
 --- !u!4 &1229335760 stripped
 Transform:
@@ -102077,6 +102082,21 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -1337904547380897457, guid: 88fcc12966ba8324584f2bf7e5df4780, type: 3}
+--- !u!114 &1384307269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1384307263}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df325fc6362374af3bf6ce116eb524da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementBlocker
+  padding: 0.5
+  footprintRenderers: []
+  shape: {fileID: 1384307266}
 --- !u!1001 &1384947824
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -124898,6 +124918,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementBlocker
   padding: 1
   footprintRenderers: []
+  shape: {fileID: 0}
 --- !u!1 &1647724022
 GameObject:
   m_ObjectHideFlags: 0
@@ -129947,7 +129968,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 7018265d1bcc2fa42805112d91416d17, type: 3}
   - {fileID: 8300000, guid: e4fda6a3994aec64f9f8f556a8d585ed, type: 3}
   dhikrZoneMusics:
-  - {fileID: 8300000, guid: 6a9450648eed6b648a5edf087b333888, type: 3}
+  - {fileID: 8300000, guid: b801db3f68f6ff54aa55b556e34369c2, type: 3}
   musicCrossfadeDuration: 1.2
   masterVolume: 1
   uiVolume: 1

@@ -44,6 +44,7 @@ public class TravelHudMode : MonoBehaviour
     private RectTransform _bannerIcon;
     private Vector2 _labelOffsetMin, _labelOffsetMax;
     private int _bannerMode = -1; // 0 = auto travel, 1 = Dhikr zone title
+    private CloudIslandTravel.Zone _bannerZone; // the zone the title names
     private Button _muteButton;
     private Image _muteIcon;
     private Sprite _soundOnSprite, _soundOffSprite;
@@ -102,7 +103,9 @@ public class TravelHudMode : MonoBehaviour
 
         bool showBanner = autoFlown || dhikr;
         if (_banner != null && _banner.gameObject.activeSelf != showBanner) _banner.gameObject.SetActive(showBanner);
-        if (showBanner && (dhikr ? 1 : 0) != _bannerMode) RefreshBannerText();
+        // Flying from zone to zone never leaves zone mode, so the title must also follow the active zone.
+        if (showBanner && ((dhikr ? 1 : 0) != _bannerMode || (dhikr && _bannerZone != CloudIslandTravel.ActiveZone)))
+            RefreshBannerText();
         RefreshMuteIcon();
     }
 
@@ -613,6 +616,7 @@ public class TravelHudMode : MonoBehaviour
         if (_bannerText == null) return;
         bool dhikr = InDhikrZone;
         _bannerMode = dhikr ? 1 : 0;
+        _bannerZone = CloudIslandTravel.ActiveZone;
 
         string text;
         if (dhikr) text = CloudIslandTravel.ZoneName;
