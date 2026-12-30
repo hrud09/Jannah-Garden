@@ -15,6 +15,7 @@ namespace FlutterIntegration.Editor
             FlutterCommands.UpdateAuthToken,
             FlutterCommands.PhotoActionResult,
             FlutterCommands.SetLocale,
+            FlutterCommands.UpdatePremiumStatus,
             "CUSTOM"
         };
         
@@ -147,6 +148,9 @@ namespace FlutterIntegration.Editor
                     break;
                 case FlutterCommands.SetLocale:
                     jsonPayloadInput = "{\n  \"localeCode\": \"ar\"\n}";
+                    break;
+                case FlutterCommands.UpdatePremiumStatus:
+                    jsonPayloadInput = "{\n  \"isPremium\": true\n}";
                     break;
                 case "CUSTOM":
                     jsonPayloadInput = "{\n  \"key\": \"value\"\n}";

@@ -354,7 +354,9 @@ public class JungleOrbRun : MonoBehaviour
     {
         // Read the clock before the field is cleared: clearing it stops the clock.
         float elapsed = Elapsed;
-        int coins = CoinsFor(elapsed);
+        // Members get the doubled prize outright: there is no ad to earn it with.
+        bool premium = PremiumMembership.IsPremium;
+        int coins = CoinsFor(elapsed) * (premium ? 2 : 1);
         string took = Clock(elapsed);
 
         ClearField();
@@ -368,6 +370,20 @@ public class JungleOrbRun : MonoBehaviour
         }
 
         RideFeatures features = RideFeatures.Instance;
+
+        if (premium)
+        {
+            panel.Show(
+                RideFeatures.Loc("orb_run.complete_title"),
+                RideFeatures.Loc("orb_run.complete_body", _total, took, coins),
+                null,
+                features != null ? features.coinIcon : null,
+                RideFeatures.Loc("orb_run.collect", coins), false, () => Grant(coins),
+                null, null,
+                () => Grant(coins));
+            return;
+        }
+
         panel.Show(
             RideFeatures.Loc("orb_run.complete_title"),
             RideFeatures.Loc("orb_run.complete_body", _total, took, coins),

@@ -180,6 +180,8 @@ public static class GameEvents
     /// </summary>
     public static void AdRequested(string placement, string sdk = AdSdk.LevelPlay)
     {
+        if (PremiumMembership.IsPremium) return; // The reward is free: no ad is requested.
+
         _adPlacement = string.IsNullOrEmpty(placement) ? AdPlacement.Unknown : placement;
         Ad(GAAdAction.Request, sdk);
     }

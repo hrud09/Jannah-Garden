@@ -420,6 +420,12 @@ public class LevelPlayAdService : IAdService
         _rewardedAd.OnAdClosed += adInfo => DeferredSettleIfUnrewarded();
 
         SafeLoadAd();
+
+        // Loading is skipped while premium; catch up if the membership ends mid-session.
+        PremiumMembership.OnChanged += () =>
+        {
+            if (!PremiumMembership.IsPremium && !IsNetworkAdReady) SafeLoadAd();
+        };
     }
 
     /// <summary>
@@ -592,6 +598,9 @@ public class LevelPlayAdService : IAdService
     /// </summary>
     private void SafeLoadAd()
     {
+        // Premium members never see an ad, so don't fetch one for them.
+        if (PremiumMembership.IsPremium) return;
+
         try
         {
             _rewardedAd?.LoadAd();

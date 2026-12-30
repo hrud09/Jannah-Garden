@@ -114,6 +114,15 @@ public class DhikrZonePickerPanel : MonoBehaviour
     {
         if (_instance != null && _instance != this) { Destroy(gameObject); return; }
         _instance = this;
+        PremiumMembership.OnChanged += RedrawIfOpen;
+    }
+
+    private void OnDestroy() => PremiumMembership.OnChanged -= RedrawIfOpen;
+
+    /// <summary>Membership changed while the picker is up: redraw it with or without the ad wording and icons.</summary>
+    private void RedrawIfOpen()
+    {
+        if (IsOpen) Show(_onPick, _onClose, _currentZone, _onReturnHome);
     }
 
     private void Build(RidePromptPanel style)
@@ -368,7 +377,7 @@ public class DhikrZonePickerPanel : MonoBehaviour
         group.childControlWidth = group.childControlHeight = true;
         group.childForceExpandWidth = group.childForceExpandHeight = false;
 
-        if (showAdIcon && _adIcon != null)
+        if (showAdIcon && _adIcon != null && !PremiumMembership.IsPremium)
         {
             GameObject icon = NewUI("Ad Icon", bRt);
             var iconImage = AddImage(icon, _adIcon, Color.white);

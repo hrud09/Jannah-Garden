@@ -97,6 +97,12 @@ public class AdsManager : MonoBehaviour
     /// </param>
     public void ShowRewardedAd(Action onReward, string source = "game")
     {
+        if (PremiumMembership.IsPremium)
+        {
+            onReward?.Invoke();
+            return;
+        }
+
         if (_adInFlight)
         {
             Debug.LogWarning("[AdsManager] A rewarded ad is already in flight — ignoring this request.");

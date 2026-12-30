@@ -2347,6 +2347,26 @@
         {
             "key": "placement.fence_out_of_coins",
             "value": "باڑ کے ایک اور حصے کے لیے نور کوائنز کافی نہیں ہیں"
+        },
+        {
+            "key": "treasurebox.confirm.watch_ad_button.premium",
+            "value": "کھولیں"
+        },
+        {
+            "key": "treasurebox.confirm.ad_or_subscribe_prompt.premium",
+            "value": "اپنی پریمیم رکنیت کے ساتھ مفت کھولیں"
+        },
+        {
+            "key": "placed_item.relocate_button.premium",
+            "value": "منتقل کریں"
+        },
+        {
+            "key": "dhikr_zone.choose_subtitle.premium",
+            "value": "اپنے پیگاسس پر اڑنے کے لیے ایک زون منتخب کریں۔"
+        },
+        {
+            "key": "shop.coin_popup_generic.premium",
+            "value": "اپنے مفت نور کوائنز حاصل کریں"
         }
     ]
 }

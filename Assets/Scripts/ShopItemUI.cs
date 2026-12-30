@@ -464,6 +464,7 @@ public class ShopItemUI : MonoBehaviour
         DailyOfferManager.OnOffersChanged += OnOffersChanged;
         ItemPlacementManager.OnDownloadStateChanged += SetInteractionBlocked;
         LocalizationManager.OnLocaleChanged += RefreshLocalizedLabels;
+        PremiumMembership.OnChanged += RefreshAffordabilityVisual;
 
         // Catch up on a download that started before this card existed. Categories build their cards the
         // first time they are opened, so a player who buys an item and then switches tabs mid-download
@@ -481,6 +482,7 @@ public class ShopItemUI : MonoBehaviour
         DailyOfferManager.OnOffersChanged -= OnOffersChanged;
         ItemPlacementManager.OnDownloadStateChanged -= SetInteractionBlocked;
         LocalizationManager.OnLocaleChanged -= RefreshLocalizedLabels;
+        PremiumMembership.OnChanged -= RefreshAffordabilityVisual;
     }
 
     private void OnBalanceChanged(int _) => RefreshAffordabilityVisual();
@@ -647,7 +649,8 @@ public class ShopItemUI : MonoBehaviour
             return;
         }
 
-        SetButtonLabel(ItemData.acquisitionType == ShopAcquisitionType.RewardedAd ? watchAdLabel : selectLabel);
+        SetButtonLabel(ItemData.acquisitionType == ShopAcquisitionType.RewardedAd && !PremiumMembership.IsPremium
+            ? watchAdLabel : selectLabel);
 
         // A claimed daily offer is the only idle state that locks the card — an item the player cannot
         // currently afford stays tappable, because tapping it is now what opens the Noor Coin store.
@@ -716,7 +719,9 @@ public class ShopItemUI : MonoBehaviour
                     // The price slot advertises the payout instead of a cost — the button already says
                     // it costs an ad. A prefab-granting offer has no coin payout, so it falls back to
                     // the ad label.
-                    LocalizedRendering.SetText(itemPriceText, watchAdLabel);
+                    // For premium members it costs nothing at all.
+                    LocalizedRendering.SetText(itemPriceText, PremiumMembership.IsPremium
+                        ? LocalizationManager.Instance.Get("shop.label_free") : watchAdLabel);
                     itemPriceText.color = affordableColor;
                 }
                 break;

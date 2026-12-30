@@ -73,10 +73,6 @@ public class TreasureBoxManager : MonoBehaviour
              "tier's TreasureBoxData.exclusiveRewardItemIDs back into TreasureBoxRewardItemData.")]
     public TreasureBoxRewardItemsData rewardsDatabase;
 
-    [Header("Subscriber Setting")]
-    [Tooltip("Subscribers bypass rewarded ads and open all available boxes instantly.")]
-    public bool isSubscriber = false;
-
     [Header("Reset Configuration")]
     [Tooltip("x = hour (0-23), y = minute (0-59) for daily reset.")]
     public Vector2 dailyResetTime = new Vector2(0, 0);
@@ -731,7 +727,7 @@ public class TreasureBoxManager : MonoBehaviour
         }
 
         // ── Subscriber fast-path ──────────────────────────────────────────────
-        if (isSubscriber)
+        if (PremiumMembership.IsPremium)
         {
             GameEvents.TreasureBoxOpenRequested(tier.ToString(), slotIndex, true);
             CompleteBoxOpen(tier, slotIndex, onResult);

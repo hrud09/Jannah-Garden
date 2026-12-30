@@ -49,8 +49,18 @@ public class AdServiceBootstrap : MonoBehaviour
     ///
     /// Never null: falls back to <see cref="NullAdService"/> until <see cref="Start"/> runs, so a caller
     /// that asks for an ad during another object's Awake gets the no-op rather than a crash.
+    ///
+    /// Premium members always get <see cref="PremiumAdService"/>, decided at the moment of asking, so
+    /// don't hold on to the returned object: the membership can change mid-session.
     /// </summary>
-    public static IAdService Service { get; private set; } = new NullAdService();
+    public static IAdService Service
+    {
+        get => PremiumMembership.IsPremium ? _premiumService : _service;
+        private set => _service = value;
+    }
+
+    private static readonly IAdService _premiumService = new PremiumAdService();
+    private static IAdService _service = new NullAdService();
 
     [Tooltip("Turns on LevelPlay adapter debug logging and the integration check on device builds. " +
              "Their logcat output is what tells you why a network returns no fill — a missing adapter, " +
@@ -117,7 +127,9 @@ public class AdServiceBootstrap : MonoBehaviour
 
         if (TreasureBoxManager.Instance != null)
         {
-            TreasureBoxManager.Instance.AdService = Service;
+            // The real network service, not Service: that could be the premium one right now, and the box
+            // manager would keep it after the membership ends. It checks PremiumMembership itself.
+            TreasureBoxManager.Instance.AdService = _service;
         }
         else
         {

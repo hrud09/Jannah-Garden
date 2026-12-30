@@ -77,6 +77,14 @@ namespace FlutterIntegration
         /// </summary>
         public const string PhotoActionResult = "PHOTO_ACTION_RESULT";
 
+        /// <summary>
+        /// Flutter tells the game whether the player is a premium member. Members see no ads and no ad
+        /// icons, and get everything that costs an ad for free. Send it in answer to
+        /// <see cref="RequestPremiumStatus"/> — with false too — and unprompted whenever it changes
+        /// (subscribed, expired, signed out, switched account). Payload: <see cref="PremiumStatusPayload"/>.
+        /// </summary>
+        public const string UpdatePremiumStatus = "UPDATE_PREMIUM_STATUS";
+
         // ─── Unity → Flutter ──────────────────────────────────────────────────
         /// <summary>Sent once the bridge is alive, so Flutter knows it is safe to push data.</summary>
         public const string UnityReady = "UNITY_READY";
@@ -132,6 +140,13 @@ namespace FlutterIntegration
         /// Payload: <see cref="EmptyPayload"/>. Answered with <see cref="UpdateAdSdkState"/>.
         /// </summary>
         public const string RequestAdSdkState = "REQUEST_AD_SDK_STATE";
+
+        /// <summary>
+        /// Asks Flutter whether the player is a premium member. Sent on every game start and resume, and
+        /// repeated until Flutter answers with <see cref="UpdatePremiumStatus"/>.
+        /// Payload: <see cref="EmptyPayload"/>.
+        /// </summary>
+        public const string RequestPremiumStatus = "REQUEST_PREMIUM_STATUS";
 
         /// <summary>
         /// Asks Flutter for the signed-in player's Firebase uid and a fresh ID token. Sent when the game
@@ -295,6 +310,13 @@ namespace FlutterIntegration
     {
         public string status;
         public string source;
+    }
+
+    /// <summary>Flutter → Unity: see <see cref="FlutterCommands.UpdatePremiumStatus"/>.</summary>
+    [Serializable]
+    public class PremiumStatusPayload
+    {
+        public bool isPremium;
     }
 
     /// <summary>Flutter → Unity: whether a rewarded ad is loaded and ready to show right now.</summary>

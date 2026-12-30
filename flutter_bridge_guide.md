@@ -141,6 +141,7 @@ Getting this wrong fails silently — Unity logs `Error parsing Flutter message`
 | `UPDATE_COINS` | `{ newBalance }` — authoritative coin balance |
 | `UPDATE_FELLOWSHIP_PROFILES` | `{ fellows: [...] }` — the roster of *other* users |
 | `UPDATE_AD_AVAILABILITY` | `{ rewardedReady }` — whether you have a rewarded ad loaded right now |
+| `UPDATE_PREMIUM_STATUS` 🆕 | `{ isPremium }` — whether the player is a premium member (no ads). **Not yet implemented on the Flutter side** — see [`flutter_premium_guide.md`](flutter_premium_guide.md) |
 | `REWARDED_AD_RESULT` | `{ status, source }` — how the ad you were asked for ended |
 | `UPDATE_AUTH_TOKEN` 🆕 | `{ uid, idToken }` — the signed-in Firebase user and a current ID token. Empty strings = signed out. See §5 |
 | `PHOTO_ACTION_RESULT` | `{ action, success, message }` — how a photo share or gallery save ended. Optional |
@@ -154,6 +155,7 @@ Getting this wrong fails silently — Unity logs `Error parsing Flutter message`
 | `UNITY_READY` | The bridge is alive and listening. **Sent more than once** — see below. | Push the user profile, coins, and the fellowship roster. |
 | `REQUEST_COIN_BALANCE` | The game started (or the player re-entered it) and needs the player's Noor Coin balance. Payload: `{}`. | Send `UPDATE_COINS` (or `UPDATE_USER_PROFILE`, which also carries `noorCoins`). |
 | `REQUEST_FELLOWSHIP_PROFILES` | A scene needs the roster and has none cached. | Send `UPDATE_FELLOWSHIP_PROFILES`. |
+| `REQUEST_PREMIUM_STATUS` 🆕 | The game started or resumed and needs to know whether the player is premium. Payload: `{}`. | Answer with `UPDATE_PREMIUM_STATUS`, `false` included. See [`flutter_premium_guide.md`](flutter_premium_guide.md). |
 | `REQUEST_SUBSCRIBE` | The player tapped **Subscribe** on the treasure box panel. Payload: `{ source }`. | **Leave the Unity game** (pop/dismiss the `UnityWidget`) and navigate to your app's subscribe page. |
 | `REQUEST_EXIT_GAME` | The player confirmed **Exit** on the exit panel. Payload: `{ source }` (currently `"exit_panel"`). | **Leave the Unity game** (pop/dismiss the `UnityWidget`) and show your app's home screen. Do *not* close the app. |
 | `REQUEST_REWARDED_AD` | The player asked for something that costs an ad. Payload: `{ source }` (`"treasure_box"`, `"shop_item"`). | Show a rewarded ad **over** the Unity view, then answer with `REWARDED_AD_RESULT`. |

@@ -64,6 +64,22 @@ public class RidePromptPanel : MonoBehaviour
         if (closeButton != null) closeButton.onClick.AddListener(() => Choose(_onClose));
 
         SetVisible(false, animate: false);
+        PremiumMembership.OnChanged += DropAdOffer;
+    }
+
+    private void OnDestroy() => PremiumMembership.OnChanged -= DropAdOffer;
+
+    private bool _offersAd;
+
+    /// <summary>The player became a member with an ad offer on screen: the same button now gives it for free.</summary>
+    private void DropAdOffer()
+    {
+        if (!IsOpen || !_offersAd || !PremiumMembership.IsPremium) return;
+        _offersAd = false;
+        if (primaryAdIcon != null) primaryAdIcon.SetActive(false);
+        AlignAdIcon(false);
+        if (noteText != null) noteText.gameObject.SetActive(false);
+        SetText(primaryLabel, LocalizationManager.Tr("shop.label_free", "Free"));
     }
 
     /// <summary>
@@ -96,6 +112,8 @@ public class RidePromptPanel : MonoBehaviour
             icon.preserveAspect = true;
         }
 
+        primaryIsAd &= !PremiumMembership.IsPremium;
+        _offersAd = primaryIsAd;
         SetText(primaryLabel, primary);
         if (primaryAdIcon != null) primaryAdIcon.SetActive(primaryIsAd);
         AlignAdIcon(primaryIsAd);

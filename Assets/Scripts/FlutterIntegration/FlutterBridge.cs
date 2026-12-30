@@ -105,6 +105,7 @@ namespace FlutterIntegration
 
         private Coroutine _handshake;
         private bool _awaitingCoinBalance;
+        private bool _awaitingPremiumStatus;
 
         // ─── Bootstrap ────────────────────────────────────────────────────────────
 
@@ -170,6 +171,7 @@ namespace FlutterIntegration
         private void BeginHandshake(string reason)
         {
             _awaitingCoinBalance = true;
+            _awaitingPremiumStatus = true;
 
             if (_handshake != null) StopCoroutine(_handshake);
             _handshake = StartCoroutine(HandshakeUntilCoinsArrive(reason));
@@ -179,27 +181,38 @@ namespace FlutterIntegration
         {
             for (int attempt = 1; attempt <= HandshakeMaxAttempts; attempt++)
             {
-                Debug.Log($"[FlutterBridge] Handshake ({reason}) attempt {attempt}/{HandshakeMaxAttempts} — announcing {FlutterCommands.UnityReady} and requesting the Noor Coin balance.");
+                // Only while the balance is missing: UNITY_READY makes Flutter push everything again, so a
+                // host that doesn't answer the premium question yet must not trigger that repeatedly.
+                if (_awaitingCoinBalance)
+                {
+                    Debug.Log($"[FlutterBridge] Handshake ({reason}) attempt {attempt}/{HandshakeMaxAttempts} — announcing {FlutterCommands.UnityReady} and requesting the Noor Coin balance.");
 
-                SendMessageToFlutterApp(FlutterCommands.UnityReady, new EmptyPayload());
-                HealthReporter.NotifyUnityReadySent();
-                SendMessageToFlutterApp(FlutterCommands.RequestCoinBalance, new EmptyPayload());
+                    SendMessageToFlutterApp(FlutterCommands.UnityReady, new EmptyPayload());
+                    HealthReporter.NotifyUnityReadySent();
+                    SendMessageToFlutterApp(FlutterCommands.RequestCoinBalance, new EmptyPayload());
 
-                // Asked here as well as from LevelPlayAdService: whichever of the two comes up first gets
-                // the answer, and re-asking is free. Without an answer the game shows no rewarded ads.
-                SendMessageToFlutterApp(FlutterCommands.RequestAdSdkState, new EmptyPayload());
+                    // Asked here as well as from LevelPlayAdService: whichever of the two comes up first gets
+                    // the answer, and re-asking is free. Without an answer the game shows no rewarded ads.
+                    SendMessageToFlutterApp(FlutterCommands.RequestAdSdkState, new EmptyPayload());
+                }
+
+                if (_awaitingPremiumStatus)
+                    SendMessageToFlutterApp(FlutterCommands.RequestPremiumStatus, new EmptyPayload());
 
                 // Realtime: a paused/slowed game (timeScale 0 behind a panel) must still retry.
                 yield return new WaitForSecondsRealtime(HandshakeRetrySeconds);
 
-                if (!_awaitingCoinBalance)
+                if (!_awaitingCoinBalance && !_awaitingPremiumStatus)
                 {
                     _handshake = null;
                     yield break;
                 }
             }
 
-            Debug.LogWarning($"[FlutterBridge] Flutter sent no Noor Coin balance after {HandshakeMaxAttempts} attempts — the game is running on its local balance. Check that the Flutter side answers {FlutterCommands.UnityReady} / {FlutterCommands.RequestCoinBalance} with UPDATE_COINS or UPDATE_USER_PROFILE.");
+            if (_awaitingPremiumStatus)
+                Debug.LogWarning($"[FlutterBridge] Flutter never answered {FlutterCommands.RequestPremiumStatus} — keeping premium {(PremiumMembership.IsPremium ? "on" : "off")}.");
+            if (_awaitingCoinBalance)
+                Debug.LogWarning($"[FlutterBridge] Flutter sent no Noor Coin balance after {HandshakeMaxAttempts} attempts — the game is running on its local balance. Check that the Flutter side answers {FlutterCommands.UnityReady} / {FlutterCommands.RequestCoinBalance} with UPDATE_COINS or UPDATE_USER_PROFILE.");
             _handshake = null;
         }
 
@@ -355,6 +368,24 @@ namespace FlutterIntegration
 
                     AdSdkInitialized = state.initialized;
                     OnAdSdkStateChanged?.Invoke(state.initialized);
+                    break;
+                }
+
+                case FlutterCommands.UpdatePremiumStatus:
+                {
+                    // JsonUtility reads a missing or misspelt field as false, which would quietly take
+                    // premium away from a paying member. Insist the field is there.
+                    if (string.IsNullOrEmpty(dataJson) || !dataJson.Contains("\"isPremium\""))
+                    {
+                        Debug.LogError($"[FlutterBridge] {FlutterCommands.UpdatePremiumStatus} had no 'isPremium' field — ignoring.");
+                        break;
+                    }
+
+                    PremiumStatusPayload status = JsonUtility.FromJson<PremiumStatusPayload>(dataJson);
+                    if (status == null) break;
+
+                    _awaitingPremiumStatus = false;
+                    PremiumMembership.Set(status.isPremium);
                     break;
                 }
 

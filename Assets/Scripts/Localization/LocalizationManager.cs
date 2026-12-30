@@ -207,6 +207,20 @@ public class LocalizationManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Premium members never watch ads, so a string that mentions one has a second version under
+    /// "{key}.premium". Members get that one wherever the key is used.
+    /// </summary>
+    private bool TryGetPremium(string key, out string value)
+    {
+        value = null;
+        if (!PremiumMembership.IsPremium) return false;
+
+        string premiumKey = key + ".premium";
+        return (_activeTable.TryGetValue(premiumKey, out value) && !string.IsNullOrEmpty(value))
+            || (_fallbackTable.TryGetValue(premiumKey, out value) && !string.IsNullOrEmpty(value));
+    }
+
+    /// <summary>
     /// Looks up a UI string by key: active locale first, then English, then the key itself (so a missing
     /// translation is visibly wrong in-game and searchable, instead of silently blank).
     /// </summary>
@@ -214,6 +228,7 @@ public class LocalizationManager : MonoBehaviour
     {
         if (string.IsNullOrEmpty(key)) return string.Empty;
 
+        if (TryGetPremium(key, out string premium)) return premium;
         if (_activeTable.TryGetValue(key, out string value) && !string.IsNullOrEmpty(value)) return value;
         if (_fallbackTable.TryGetValue(key, out string fallback) && !string.IsNullOrEmpty(fallback)) return fallback;
 
@@ -231,6 +246,7 @@ public class LocalizationManager : MonoBehaviour
     {
         if (string.IsNullOrEmpty(key)) return defaultValue;
 
+        if (TryGetPremium(key, out string premium)) return premium;
         if (_activeTable.TryGetValue(key, out string value) && !string.IsNullOrEmpty(value)) return value;
         if (_fallbackTable.TryGetValue(key, out string fallback) && !string.IsNullOrEmpty(fallback)) return fallback;
 

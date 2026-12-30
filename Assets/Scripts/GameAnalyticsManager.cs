@@ -68,6 +68,7 @@ public class GameAnalyticsManager : MonoBehaviour
         IAPManager.OnPurchaseSucceeded += HandleIapSucceeded;
         IAPManager.OnPurchaseFailed += HandleIapFailed;
         LocalizationManager.OnLocaleChanged += HandleLocaleChanged;
+        PremiumMembership.OnChanged += RefreshGlobalContext;
         QuickActionDrawerController.OnDrawerToggled += GameEvents.QuickActionDrawerToggled;
         SceneManager.sceneLoaded += HandleSceneLoaded;
 
@@ -89,6 +90,7 @@ public class GameAnalyticsManager : MonoBehaviour
         IAPManager.OnPurchaseSucceeded -= HandleIapSucceeded;
         IAPManager.OnPurchaseFailed -= HandleIapFailed;
         LocalizationManager.OnLocaleChanged -= HandleLocaleChanged;
+        PremiumMembership.OnChanged -= RefreshGlobalContext;
         QuickActionDrawerController.OnDrawerToggled -= GameEvents.QuickActionDrawerToggled;
         SceneManager.sceneLoaded -= HandleSceneLoaded;
 
@@ -230,8 +232,7 @@ public class GameAnalyticsManager : MonoBehaviour
     {
         int level = PlayerXPManager.Instance != null ? PlayerXPManager.Instance.xpLevel : 0;
         string locale = LocalizationManager.Instance != null ? LocalizationManager.Instance.CurrentLocale.ToString() : "unknown";
-        bool subscriber = TreasureBoxManager.Instance != null && TreasureBoxManager.Instance.isSubscriber;
-        GameEvents.SetGlobalContext(level, locale, subscriber);
+        GameEvents.SetGlobalContext(level, locale, PremiumMembership.IsPremium);
     }
 
     private void HandleLocaleChanged()

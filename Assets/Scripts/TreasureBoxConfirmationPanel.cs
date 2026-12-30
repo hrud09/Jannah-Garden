@@ -95,6 +95,7 @@ public class TreasureBoxConfirmationPanel : MonoBehaviour
         if (bgImage != null && bgImage.TryGetComponent(out UIPanelMotion legacy)) legacy.enabled = false;
 
         CaptureRest();
+        PremiumMembership.OnChanged += RefreshSubscribeButton;
 
         // Initially hide the panel visuals — the root itself stays active.
         SetVisualsActive(false);
@@ -407,8 +408,17 @@ public class TreasureBoxConfirmationPanel : MonoBehaviour
             }
         }
 
+        RefreshSubscribeButton();
         ResolveVisualRoots();
         SetVisualsActive(true, animate: true);
+    }
+
+    private void OnDestroy() => PremiumMembership.OnChanged -= RefreshSubscribeButton;
+
+    /// <summary>A member has nothing to subscribe to; the other button already reads "Open" for them.</summary>
+    private void RefreshSubscribeButton()
+    {
+        if (subscribeButton != null) subscribeButton.gameObject.SetActive(!PremiumMembership.IsPremium);
     }
 
     private void OnWatchAdClicked()

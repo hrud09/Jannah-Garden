@@ -2347,6 +2347,26 @@
         {
             "key": "placement.fence_out_of_coins",
             "value": "আরেকটি বেড়ার অংশের জন্য পর্যাপ্ত নূর কয়েন নেই"
+        },
+        {
+            "key": "treasurebox.confirm.watch_ad_button.premium",
+            "value": "খুলুন"
+        },
+        {
+            "key": "treasurebox.confirm.ad_or_subscribe_prompt.premium",
+            "value": "আপনার প্রিমিয়াম সদস্যতায় বিনামূল্যে খুলুন"
+        },
+        {
+            "key": "placed_item.relocate_button.premium",
+            "value": "সরান"
+        },
+        {
+            "key": "dhikr_zone.choose_subtitle.premium",
+            "value": "একটি জোন বেছে নিয়ে আপনার পেগাসাসে চড়ে সেখানে উড়ে যান।"
+        },
+        {
+            "key": "shop.coin_popup_generic.premium",
+            "value": "আপনার ফ্রি নূর কয়েন সংগ্রহ করুন"
         }
     ]
 }

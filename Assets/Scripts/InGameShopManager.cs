@@ -880,7 +880,8 @@ public class InGameShopManager : MonoBehaviour
         GameSfx.Play(SoundEffect.ItemPurchase);
         item.PlayPurchased();
 
-        string method = data.acquisitionType == ShopAcquisitionType.RewardedAd ? "Ad"
+        string method = data.acquisitionType == ShopAcquisitionType.RewardedAd
+                ? (PremiumMembership.IsPremium ? "Premium" : "Ad")
             : data.acquisitionType == ShopAcquisitionType.InAppPurchase ? "IAP"
             : data.noorCoinCost > 0 ? "Coins" : "Free";
         GameEvents.ShopItemAcquired(method, data.itemID, data.itemCategory.ToString(),

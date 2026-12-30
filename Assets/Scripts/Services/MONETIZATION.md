@@ -8,6 +8,15 @@ Mediation is **Unity LevelPlay** (`com.unity.services.levelplay`, Ads Mediation 
 only ad SDK in the project. Unity Ads and InMobi reach the game as LevelPlay *adapters* — their
 SDKs are never imported directly, and their IDs are never compiled into the app.
 
+## Premium members — no ads at all
+
+Flutter sends `UPDATE_PREMIUM_STATUS`; `PremiumMembership` holds the answer. While it is on,
+`AdServiceBootstrap.Service` returns `PremiumAdService`, which grants every reward at once, and no network
+ad is loaded. New ad surfaces must hide their ad icon when `PremiumMembership.IsPremium`, and any string that
+mentions an ad needs a second entry named `<key>.premium` in each `ui_*.json`.
+
+To test: Play Mode, **Window → Flutter Bridge Manager**, `UPDATE_PREMIUM_STATUS`.
+
 ## When mediation has no ad — house ads
 
 `LevelPlayAdService` falls back in this order when it cannot show a network ad (no fill, SDK not up, or a

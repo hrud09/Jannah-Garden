@@ -2347,6 +2347,26 @@
         {
             "key": "placement.fence_out_of_coins",
             "value": "لا توجد عملات نور كافية لقطعة سياج أخرى"
+        },
+        {
+            "key": "treasurebox.confirm.watch_ad_button.premium",
+            "value": "فتح"
+        },
+        {
+            "key": "treasurebox.confirm.ad_or_subscribe_prompt.premium",
+            "value": "افتحه مجانًا مع عضويتك المميزة"
+        },
+        {
+            "key": "placed_item.relocate_button.premium",
+            "value": "نقل"
+        },
+        {
+            "key": "dhikr_zone.choose_subtitle.premium",
+            "value": "اختر منطقة لتطير بحصانك المجنّح إليها."
+        },
+        {
+            "key": "shop.coin_popup_generic.premium",
+            "value": "اجمع عملات نور المجانية"
         }
     ]
 }

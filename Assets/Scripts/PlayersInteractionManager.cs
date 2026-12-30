@@ -160,11 +160,14 @@ public class PlayersInteractionManager : MonoBehaviour
 
         EnsurePlacedItemActionsUI();
         LocalizationManager.OnLocaleChanged += OnLocaleChangedRefreshLabels;
+        PremiumMembership.OnChanged += RefreshAdIcons;
+        RefreshAdIcons();
     }
 
     private void OnDestroy()
     {
         LocalizationManager.OnLocaleChanged -= OnLocaleChangedRefreshLabels;
+        PremiumMembership.OnChanged -= RefreshAdIcons;
         UnregisterButton(treasureBoxInteractButton, OnTreasureBoxButtonClicked);
         UnregisterButton(orbInteractButton, OnOrbButtonClicked);
         UnregisterButton(placedItemInteractButton, OnPlacedItemButtonClicked);
@@ -262,7 +265,8 @@ public class PlayersInteractionManager : MonoBehaviour
                 RideFeatures.Toast(RideFeatures.Loc("auto_travel.no_route"), ToastTone.Warning);
         }
 
-        RidePromptPanel panel = RidePromptPanel.Instance;
+        // The panel exists to offer the ad, so members skip it.
+        RidePromptPanel panel = PremiumMembership.IsPremium ? null : RidePromptPanel.Instance;
         if (panel == null)
         {
             RideAdGate.ShowAd(earned => { if (earned) StartTour(); });
@@ -563,7 +567,17 @@ public class PlayersInteractionManager : MonoBehaviour
         {
             _autoTravelLabel.SetKey(travelling ? "interaction.auto_travel_stop" : "interaction.auto_travel_button");
         }
-        if (_autoTravelAdIcon != null) _autoTravelAdIcon.SetActive(!travelling);
+        RefreshAdIcons();
+    }
+
+    /// <summary>The TV mark shows only where pressing the button really plays an ad: never for members.</summary>
+    private void RefreshAdIcons()
+    {
+        bool ads = !PremiumMembership.IsPremium;
+        Transform boxIcon = treasureBoxInteractButton != null ? treasureBoxInteractButton.transform.Find("Ad Icon") : null;
+        if (boxIcon != null) boxIcon.gameObject.SetActive(ads);
+        if (_autoTravelAdIcon != null) _autoTravelAdIcon.SetActive(ads && !_autoTravelShowsStop);
+        if (_cloudTravelAdIcon != null) _cloudTravelAdIcon.SetActive(ads && !_cloudTravelShowsGarden);
     }
 
     private void UpdateCloudTravelLabel(bool onCloud)
@@ -580,7 +594,7 @@ public class PlayersInteractionManager : MonoBehaviour
             LocalizedRendering.SetText(_cloudTravelTmpText, onCloud ? ExitDhikrLabel : CloudZoneLabel);
             _cloudTravelTmpText.alignment = TMPro.TextAlignmentOptions.Center;
         }
-        if (_cloudTravelAdIcon != null) _cloudTravelAdIcon.SetActive(!onCloud);
+        RefreshAdIcons();
     }
 
     private void UpdateDismountLabel(bool flying)

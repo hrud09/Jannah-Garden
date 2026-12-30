@@ -36,12 +36,14 @@ public class LocalizedText : MonoBehaviour
     private void OnEnable()
     {
         LocalizationManager.OnLocaleChanged += Apply;
+        PremiumMembership.OnChanged += Apply;
         Apply();
     }
 
     private void OnDisable()
     {
         LocalizationManager.OnLocaleChanged -= Apply;
+        PremiumMembership.OnChanged -= Apply;
     }
 
     /// <summary>Re-reads the current key from the active locale. Also called by OnLocaleChanged.</summary>
