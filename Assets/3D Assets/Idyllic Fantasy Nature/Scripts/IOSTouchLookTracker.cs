@@ -10,6 +10,9 @@ namespace IdyllicFantasyNature
     /// can't take over the camera later, however far it wanders, and it can't get in the way of the
     /// finger that should be looking.
     ///
+    /// The newest finger allowed to look always takes the camera. iOS can lose a finger's release, and
+    /// that dead touch (or a resting thumb) would otherwise block every later swipe.
+    ///
     /// Call <see cref="Report"/> for every touch in progress, then <see cref="EndFrame"/> once.
     /// </summary>
     internal sealed class IOSTouchLookTracker
@@ -26,13 +29,18 @@ namespace IdyllicFantasyNature
         private readonly Dictionary<int, TrackedTouch> _touches = new Dictionary<int, TrackedTouch>();
         private readonly List<int> _ids = new List<int>();
         private int _lookingId = NoTouch;
+        private int _newLookId = NoTouch;
         private Vector2 _lastPosition;
         private bool _ignoreHeldTouches;
 
         public void Report(int touchId, Vector2 startPosition, Vector2 position, Func<Vector2, bool> isBlocked)
         {
             if (!_touches.TryGetValue(touchId, out TrackedTouch touch))
+            {
                 touch.CanLook = !_ignoreHeldTouches && !isBlocked(startPosition);
+                if (touch.CanLook)
+                    _newLookId = touchId;
+            }
 
             touch.SeenThisFrame = true;
             touch.Position = position;
@@ -66,6 +74,13 @@ namespace IdyllicFantasyNature
                     nextLookingId = id;
             }
 
+            if (_newLookId != NoTouch)
+            {
+                nextLookingId = _newLookId;
+                _lookingId = NoTouch;
+                _newLookId = NoTouch;
+            }
+
             if (_lookingId == NoTouch)
             {
                 // Start from the finger's current position so taking over never makes the view jump.
@@ -92,6 +107,7 @@ namespace IdyllicFantasyNature
         {
             _touches.Clear();
             _lookingId = NoTouch;
+            _newLookId = NoTouch;
             _ignoreHeldTouches = true;
         }
     }

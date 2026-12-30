@@ -82,8 +82,10 @@ public class Joystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoint
     public virtual void OnPointerDown(PointerEventData eventData)
     {
 #if IOS_JOYSTICK_TOUCH
+        // The newest finger always takes the stick. iOS can lose a finger's release while the Input System
+        // still reports it as down, and refusing new fingers would then leave the player walking for good.
         if (IsOtherFingerHolding(eventData))
-            return;
+            Debug.Log($"[Joystick] New finger took the stick from touch {iosTouchId}, which never reported a release.");
         iosPointerId = eventData.pointerId;
         iosTouchId = (eventData as ExtendedPointerEventData)?.touchId ?? 0;
 #endif
@@ -175,7 +177,7 @@ public class Joystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoint
 
     /// <summary>
     /// True when this event belongs to a different finger from the one holding the joystick. On iOS
-    /// only the holding finger may move or release the stick; elsewhere this is always false.
+    /// only the holding finger may move or release the stick (a new press takes it over); elsewhere this is always false.
     /// </summary>
     protected bool IsOtherFingerHolding(PointerEventData eventData)
     {

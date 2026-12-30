@@ -86,6 +86,9 @@ namespace IdyllicFantasyNature
         private int _activeTouchId = -1;
         private Vector2 _lastTouchPosition;
 
+        private RectTransform _joystickRect;
+        private Canvas _joystickCanvas;
+
 #if IOS_TOUCH_LOOK
         private readonly IOSTouchLookTracker _iosLook = new IOSTouchLookTracker();
         private readonly List<RaycastResult> _iosUiHits = new List<RaycastResult>();
@@ -401,8 +404,7 @@ namespace IdyllicFantasyNature
         /// </summary>
         private bool IsIOSTouchStartBlocked(Vector2 screenPosition)
         {
-            // The left side of the screen is dedicated to the movement joystick zone
-            if (screenPosition.x < Screen.width * 0.35f)
+            if (IsInJoystickZone(screenPosition))
                 return true;
 
             EventSystem eventSystem = EventSystem.current;
@@ -430,12 +432,32 @@ namespace IdyllicFantasyNature
 #endif
 
         /// <summary>
+        /// True inside the area where the movement joystick takes touches. Measured from the joystick itself,
+        /// so no strip of screen is left that neither walks nor looks.
+        /// </summary>
+        private bool IsInJoystickZone(Vector2 screenPosition)
+        {
+            if (_joystickRect == null)
+            {
+                Joystick joystick = FindFirstObjectByType<Joystick>();
+                if (joystick == null)
+                    return screenPosition.x < Screen.width * 0.35f;
+
+                _joystickRect = joystick.GetComponent<RectTransform>();
+                _joystickCanvas = joystick.GetComponentInParent<Canvas>();
+            }
+
+            Canvas root = _joystickCanvas != null ? _joystickCanvas.rootCanvas : null;
+            Camera uiCamera = root != null && root.renderMode != RenderMode.ScreenSpaceOverlay ? root.worldCamera : null;
+            return RectTransformUtility.RectangleContainsScreenPoint(_joystickRect, screenPosition, uiCamera);
+        }
+
+        /// <summary>
         /// Checks if a touch position/ID is over blocking UI (buttons, panels) or in the movement joystick area.
         /// </summary>
         private bool IsTouchOverBlockingUI(int fingerId, Vector2 screenPosition)
         {
-            // The left side of the screen is dedicated to the movement joystick zone
-            if (screenPosition.x < Screen.width * 0.35f)
+            if (IsInJoystickZone(screenPosition))
             {
                 return true;
             }
